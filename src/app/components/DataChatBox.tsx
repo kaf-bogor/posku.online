@@ -290,23 +290,23 @@ export default function DataChatBox({
       <Box
         position="fixed"
         bottom={{
-          base: 'calc(env(safe-area-inset-bottom, 0px) + 86px)',
+          base: 'calc(env(safe-area-inset-bottom, 0px) + 76px)',
           md: 'calc(env(safe-area-inset-bottom, 0px) + 86px)',
           lg: 6,
         }}
-        right={{ base: 4, md: 6 }}
+        right={{ base: 4, md: 'calc(50% - 296px)' }}
         zIndex={1200}
       >
         <IconButton
           aria-label="Buka chat"
           onClick={() => setIsOpen(true)}
           borderRadius="full"
-          w={14}
-          h={14}
+          w={{ base: 12, md: 14 }}
+          h={{ base: 12, md: 14 }}
           color="white"
           border="1px solid"
           borderColor={fabBorder}
-          icon={<FiMessageSquare size={24} />}
+          icon={<FiMessageSquare size={22} />}
           _hover={{ transform: 'translateY(-2px)' }}
           _active={{ transform: 'translateY(0) scale(0.96)' }}
           transition="all .18s ease"

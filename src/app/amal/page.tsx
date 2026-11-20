@@ -1,24 +1,25 @@
 'use client';
 
 import {
-  VStack,
-  Heading,
-  Text,
-  Spinner,
+  Badge,
+  Box,
   Center,
-  useColorModeValue,
-  IconButton,
+  Heading,
+  SimpleGrid,
+  Spinner,
   Tab,
   TabList,
   TabPanel,
   TabPanels,
   Tabs,
+  Text,
+  VStack,
+  useColorModeValue,
 } from '@chakra-ui/react';
 import { useEffect, useMemo, useState } from 'react';
-import { FaArrowLeft, FaHandsHelping } from 'react-icons/fa';
+import { FaHandsHelping } from 'react-icons/fa';
 
 import DonationCard from '../admin/components/DonationCard';
-import ContentWrapper from '../components/ContentWrapper';
 import { listDonations } from '~/lib/services/donationService';
 import type { DonationPage } from '~/lib/types/donation';
 
@@ -49,12 +50,12 @@ function writeCache(data: DonationPage[]) {
 }
 
 const AmalPage = () => {
-  // Color theme - Must be called first and in consistent order
   const textColor = useColorModeValue('gray.600', 'gray.300');
   const titleColor = useColorModeValue('gray.800', 'white');
+  const cardBg = useColorModeValue('white', 'gray.800');
+  const mutedColor = useColorModeValue('gray.500', 'gray.400');
   const accentColor = useColorModeValue('green.500', 'green.400');
 
-  // State hooks
   const [campaigns, setCampaigns] = useState<DonationPage[]>([]);
   const [loading, setLoading] = useState(true);
   const [mounted, setMounted] = useState(false);
@@ -63,8 +64,6 @@ const AmalPage = () => {
   useEffect(() => {
     setMounted(true);
 
-    // Tampilkan cache dulu agar instan, tapi tetap revalidasi ke API supaya
-    // perubahan dari admin (aktif/arsip) tidak tertinggal.
     const cached = readCache();
     if (cached) {
       setCampaigns(cached);
@@ -74,17 +73,12 @@ const AmalPage = () => {
     const fetchCampaigns = async () => {
       try {
         setError(null);
-
-        // Ambil semua campaign dari worker D1 (data ternormalisasi), lalu
-        // dipisah menjadi amal aktif dan arsip di sisi klien.
         const data = await listDonations();
-
         writeCache(data);
         setCampaigns(data);
       } catch (err) {
         // eslint-disable-next-line no-console
         console.error('Failed to fetch donations for /amal', err);
-        // Bila cache tersedia, biarkan tampil; hanya tampilkan error tanpa data.
         if (!cached) {
           setCampaigns([]);
           setError(err instanceof Error ? err.message : 'Unknown error');
@@ -107,24 +101,25 @@ const AmalPage = () => {
 
   const renderCampaigns = (items: DonationPage[]) =>
     items.length > 0 ? (
-      <VStack spacing={6} align="stretch">
+      <VStack spacing={{ base: 4, md: 5 }} align="stretch">
         {items.map((campaign) => (
           <DonationCard key={campaign.id} donation={campaign} />
         ))}
       </VStack>
     ) : (
-      <Center py={10}>
-        <Text color={textColor}>Belum ada amal pada kategori ini.</Text>
-      </Center>
+      <Box bg={cardBg} shadow="soft" rounded="card" p={8} textAlign="center">
+        <Text color={textColor} fontSize="sm">
+          Belum ada amal pada kategori ini.
+        </Text>
+      </Box>
     );
 
-  // Prevent hydration mismatch by not rendering until mounted
   if (!mounted) {
     return (
       <Center minH="60vh">
         <VStack spacing={4}>
           <Spinner size="xl" color="green.500" thickness="4px" />
-          <Text color="gray.500">Loading...</Text>
+          <Text color={mutedColor}>Memuat kampanye...</Text>
         </VStack>
       </Center>
     );
@@ -132,94 +127,101 @@ const AmalPage = () => {
 
   if (loading) {
     return (
-      <ContentWrapper>
-        <VStack spacing={6}>
-          <IconButton
-            aria-label="Kembali"
-            icon={<FaArrowLeft />}
-            variant="ghost"
-            size="sm"
-            alignSelf="flex-start"
-            onClick={() => {
-              if (typeof window !== 'undefined') {
-                window.history.back();
-              }
-            }}
-          />
+      <Center minH="60vh">
+        <VStack spacing={4}>
           <Spinner size="xl" color="green.500" thickness="4px" />
           <Text color={textColor}>Memuat kampanye Amal...</Text>
         </VStack>
-      </ContentWrapper>
+      </Center>
     );
   }
 
   if (error) {
     return (
-      <ContentWrapper>
-        <VStack spacing={6}>
-          <VStack spacing={4} textAlign="center">
-            <Heading size="lg" color={titleColor}>
-              Gagal memuat kampanye Amal
-            </Heading>
-            <Text color={textColor} maxW="520px">
-              {error}
-            </Text>
-          </VStack>
+      <Box bg={cardBg} shadow="soft" rounded="card" p={{ base: 6, md: 8 }}>
+        <VStack spacing={3} textAlign="center">
+          <Heading size="lg" color={titleColor}>
+            Gagal memuat kampanye Amal
+          </Heading>
+          <Text color={textColor} maxW="520px">
+            {error}
+          </Text>
         </VStack>
-      </ContentWrapper>
+      </Box>
     );
   }
 
   if (!campaigns.length) {
     return (
-      <ContentWrapper>
-        <VStack spacing={6}>
-          <VStack spacing={4} textAlign="center">
-            <FaHandsHelping fontSize="64px" color={accentColor} />
-            <Heading size="lg" color={titleColor}>
-              Belum Ada Kampanye Amal
-            </Heading>
-            <Text color={textColor} maxW="400px">
-              Saat ini belum ada kampanye amal yang tersedia. Silakan kembali
-              lagi nanti.
-            </Text>
-          </VStack>
+      <Box bg={cardBg} shadow="soft" rounded="card" p={{ base: 6, md: 10 }}>
+        <VStack spacing={4} textAlign="center">
+          <FaHandsHelping fontSize="56px" color={accentColor} />
+          <Heading size="lg" color={titleColor}>
+            Belum Ada Kampanye Amal
+          </Heading>
+          <Text color={textColor} maxW="400px">
+            Saat ini belum ada kampanye amal yang tersedia. Silakan kembali lagi
+            nanti.
+          </Text>
         </VStack>
-      </ContentWrapper>
+      </Box>
     );
   }
 
   return (
-    <ContentWrapper withBg={false} withPadding={false}>
-      <VStack spacing={6} align="stretch">
-        <VStack w="100%" justify="space-between" align="center">
-          <Heading
-            size="2xl"
-            color={titleColor}
-            textAlign="center"
-            fontWeight="bold"
-          >
-            Amal
-          </Heading>
-          <Text color={textColor} fontSize="md" textAlign="center">
-            Wujudkan peradaban yang mulia melalui sinergi wakaf, ta’awun, dan
-            infaq
-          </Text>
-        </VStack>
-
-        <Tabs variant="soft-rounded" colorScheme="green" isLazy>
-          <TabList>
-            <Tab>Amal Aktif ({activeCampaigns.length})</Tab>
-            <Tab>Arsip ({archivedCampaigns.length})</Tab>
-          </TabList>
-
-          <TabPanels>
-            <TabPanel px={0}>{renderCampaigns(activeCampaigns)}</TabPanel>
-            <TabPanel px={0}>{renderCampaigns(archivedCampaigns)}</TabPanel>
-          </TabPanels>
-        </Tabs>
+    <VStack spacing={{ base: 6, md: 8 }} align="stretch">
+      <VStack align="start" spacing={2}>
+        <Badge colorScheme="green" variant="subtle" px={3} py={1}>
+          Amal & Kebaikan
+        </Badge>
+        <Heading as="h1" size="xl" color={titleColor}>
+          Amal
+        </Heading>
+        <Text color={textColor} fontSize="sm" lineHeight="1.65" maxW="52ch">
+          Wujudkan peradaban yang mulia melalui sinergi wakaf, ta’awun, dan
+          infaq.
+        </Text>
       </VStack>
-    </ContentWrapper>
+
+      <SimpleGrid columns={2} spacing={3}>
+        <Box bg={cardBg} shadow="soft" rounded="card" p={4}>
+          <Text fontSize="xs" color={mutedColor} fontWeight={500}>
+            Program aktif
+          </Text>
+          <Text fontSize="2xl" fontWeight={700} color={accentColor}>
+            {activeCampaigns.length}
+          </Text>
+        </Box>
+        <Box bg={cardBg} shadow="soft" rounded="card" p={4}>
+          <Text fontSize="xs" color={mutedColor} fontWeight={500}>
+            Arsip program
+          </Text>
+          <Text fontSize="2xl" fontWeight={700} color={titleColor}>
+            {archivedCampaigns.length}
+          </Text>
+        </Box>
+      </SimpleGrid>
+
+      <Tabs variant="soft-rounded" colorScheme="green" isLazy>
+        <TabList gap={1} overflowX="auto" pb={1}>
+          <Tab fontSize="sm" whiteSpace="nowrap">
+            Amal Aktif ({activeCampaigns.length})
+          </Tab>
+          <Tab fontSize="sm" whiteSpace="nowrap">
+            Arsip ({archivedCampaigns.length})
+          </Tab>
+        </TabList>
+
+        <TabPanels>
+          <TabPanel px={0} pt={5}>
+            {renderCampaigns(activeCampaigns)}
+          </TabPanel>
+          <TabPanel px={0} pt={5}>
+            {renderCampaigns(archivedCampaigns)}
+          </TabPanel>
+        </TabPanels>
+      </Tabs>
+    </VStack>
   );
 };
 

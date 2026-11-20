@@ -13,7 +13,7 @@ export const siteConfig = {
   isDisplayPromo: false,
   bgColor: 'white',
   borderColor: 'gray.200',
-  textColor: 'black',
+  textColor: 'gray.900',
 };
 
 type LayoutContextType = {
@@ -56,9 +56,9 @@ export const AppProvider: FC<LayoutProviderProps> = ({ children }) => {
     siteConfig.isDisplayPromo
   );
 
-  const bgColor = useColorModeValue('white', 'gray.900');
+  const bgColor = useColorModeValue('white', 'gray.800');
   const borderColor = useColorModeValue('gray.200', 'gray.700');
-  const textColor = useColorModeValue('black', 'gray.100');
+  const textColor = useColorModeValue('gray.900', 'gray.100');
 
   const contextValue = useMemo(
     () => ({

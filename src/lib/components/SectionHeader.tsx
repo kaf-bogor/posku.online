@@ -1,11 +1,12 @@
 import {
+  Flex,
   HStack,
-  Text,
-  Button,
-  useColorModeValue,
+  Heading,
   Icon,
+  Text,
+  useColorModeValue,
 } from '@chakra-ui/react';
-import Link from 'next/link';
+import NextLink from 'next/link';
 import type { IconType } from 'react-icons';
 import { FaChevronRight } from 'react-icons/fa';
 
@@ -20,36 +21,73 @@ const SectionHeader = ({
   title,
   icon,
   viewAllLink,
-  viewAllText = 'Lihat Semua',
+  viewAllText = 'Lihat semua',
 }: SectionHeaderProps) => {
-  const titleColor = useColorModeValue('gray.800', 'white');
-  const linkColor = useColorModeValue('purple.600', 'purple.300');
-  const hoverColor = useColorModeValue('purple.50', 'purple.900');
+  const iconBg = useColorModeValue('gray.100', 'gray.700');
+  const iconColor = useColorModeValue('purple.600', 'purple.200');
+  const titleColor = useColorModeValue('gray.800', 'gray.50');
+  const linkColor = useColorModeValue('purple.600', 'purple.200');
+  const hoverBg = useColorModeValue('purple.50', 'gray.700');
 
   return (
-    <HStack justify="space-between" align="center" mb={3}>
-      <HStack spacing={2}>
-        {icon && <Icon as={icon} color={linkColor} fontSize="lg" />}
-        <Text fontSize="lg" fontWeight="bold" color={titleColor}>
-          {title}
-        </Text>
-      </HStack>
-      {viewAllLink && (
-        <Link href={viewAllLink} passHref>
-          <Button
-            variant="ghost"
-            color={linkColor}
-            size="sm"
-            rightIcon={<FaChevronRight />}
-            _hover={{
-              bg: hoverColor,
-            }}
+    <Flex
+      justify="space-between"
+      align="center"
+      gap={3}
+      mb={{ base: 3, md: 4 }}
+    >
+      <HStack spacing={2.5} minW={0}>
+        {icon && (
+          <Flex
+            boxSize="32px"
+            flexShrink={0}
+            align="center"
+            justify="center"
+            borderRadius="lg"
+            bg={iconBg}
+            color={iconColor}
           >
+            <Icon as={icon} boxSize={3.5} />
+          </Flex>
+        )}
+        <Heading
+          as="h2"
+          fontSize={{ base: 'lg', md: 'xl' }}
+          fontWeight={600}
+          color={titleColor}
+          lineHeight="1.15"
+          noOfLines={2}
+        >
+          {title}
+        </Heading>
+      </HStack>
+
+      {viewAllLink && (
+        <HStack
+          as={NextLink}
+          href={viewAllLink}
+          spacing={1}
+          minH="44px"
+          px={2}
+          ml="auto"
+          flexShrink={0}
+          borderRadius="lg"
+          color={linkColor}
+          fontSize="xs"
+          fontWeight={600}
+          transition="background-color 160ms ease"
+          _hover={{ bg: hoverBg }}
+        >
+          <Text as="span" display={{ base: 'none', sm: 'inline' }}>
             {viewAllText}
-          </Button>
-        </Link>
+          </Text>
+          <Text as="span" display={{ base: 'inline', sm: 'none' }}>
+            Lihat semua
+          </Text>
+          <Icon as={FaChevronRight} boxSize={2.5} />
+        </HStack>
       )}
-    </HStack>
+    </Flex>
   );
 };
 

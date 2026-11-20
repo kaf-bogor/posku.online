@@ -1,69 +1,40 @@
 import {
   Box,
   Flex,
-  Text,
   Link as ChakraLink,
+  Text,
   useColorModeValue,
 } from '@chakra-ui/react';
-import Link from 'next/link';
+import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useContext } from 'react';
-import { FaHome, FaHandsHelping, FaLink, FaUser, FaBook } from 'react-icons/fa';
+import { FaBook, FaHandsHelping, FaHome, FaLink } from 'react-icons/fa';
 
-import { AppContext } from '~/lib/context/app';
+type NavItem = {
+  label: string;
+  href: string;
+  icon: string;
+};
 
-const navItems = [
-  {
-    label: 'Beranda',
-    href: '/',
-    icon: 'home',
-  },
-  {
-    label: 'Amal',
-    href: '/amal',
-    icon: 'donate',
-  },
-  {
-    label: 'Links',
-    href: '/links',
-    icon: 'links',
-  },
-  {
-    label: 'Belajar',
-    href: '/belajar',
-    icon: 'book',
-  },
-  {
-    label: 'Admin',
-    href: '/admin',
-    icon: 'admin',
-  },
+const navItems: NavItem[] = [
+  { label: 'Beranda', href: '/', icon: 'home' },
+  { label: 'Amal', href: '/amal', icon: 'donate' },
+  { label: 'Links', href: '/links', icon: 'links' },
+  { label: 'Belajar', href: '/belajar', icon: 'book' },
 ];
 
 export default function BottomNav() {
-  const { textColor } = useContext(AppContext);
   const pathname = usePathname();
 
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname.startsWith(href);
 
-  // Liquid glass (iOS)
-  const glassBg = useColorModeValue(
-    'rgba(255,255,255,0.6)',
-    'rgba(13,16,24,0.5)'
+  const shellBg = useColorModeValue(
+    'rgba(255, 255, 255, 0.94)',
+    'rgba(26, 32, 44, 0.94)'
   );
-  const glassBorder = useColorModeValue(
-    'rgba(255,255,255,0.65)',
-    'rgba(255,255,255,0.12)'
-  );
-  const glassShadow = useColorModeValue(
-    '0 -6px 30px rgba(15,23,42,0.12)',
-    '0 -6px 30px rgba(0,0,0,0.4)'
-  );
-  const itemActiveBg = useColorModeValue(
-    'rgba(124,58,237,0.12)',
-    'rgba(167,139,250,0.16)'
-  );
+  const activeBg = useColorModeValue('purple.100', 'purple.900');
+  const activeColor = useColorModeValue('purple.600', 'purple.200');
+  const inactiveColor = useColorModeValue('gray.600', 'gray.400');
 
   return (
     <Box
@@ -73,62 +44,52 @@ export default function BottomNav() {
       transform="translateX(-50%)"
       zIndex={100}
       w="100%"
-      maxWidth={800}
-      style={{
-        backgroundColor: glassBg,
-        borderTop: `1px solid ${glassBorder}`,
-        boxShadow: glassShadow,
-        backdropFilter: 'blur(22px) saturate(180%)',
-        WebkitBackdropFilter: 'blur(22px) saturate(180%)',
-      }}
-      px={{ base: 1, md: 2 }}
-      py={{ base: 2, md: 1 }}
+      maxWidth="640px"
+      bg={shellBg}
+      boxShadow="0 -4px 20px rgba(15, 23, 42, 0.06)"
+      style={{ backdropFilter: 'blur(20px) saturate(160%)' }}
+      px={2}
+      pt={2}
+      pb="max(8px, env(safe-area-inset-bottom))"
     >
-      <Flex justify="space-around" align="center">
+      <Flex justify="space-around" align="center" gap={1}>
         {navItems.map(({ label, href, icon }) => {
           const active = isActive(href);
           return (
-            <Link href={href} passHref key={label} legacyBehavior>
-              <ChakraLink
-                display="flex"
-                flexDirection="column"
-                alignItems="center"
-                fontSize="xs"
-                color={active ? 'purple.500' : textColor}
-                fontWeight={active ? 'bold' : 'medium'}
-                _hover={{ color: 'purple.600' }}
-                minW={{ base: '70px', md: '60px' }}
-                minH={{ base: '50px', md: 'auto' }}
-                py={1}
-                px={2}
-                borderRadius="lg"
-                bg={active ? itemActiveBg : 'transparent'}
-                transition="all 0.2s"
-                _active={{
-                  bg: 'purple.100',
-                  transform: 'scale(0.95)',
-                }}
-              >
-                {icon === 'home' && (
-                  <FaHome fontSize={20} style={{ marginBottom: 2 }} />
-                )}
-                {icon === 'donate' && (
-                  <FaHandsHelping fontSize={20} style={{ marginBottom: 2 }} />
-                )}
-                {icon === 'links' && (
-                  <FaLink fontSize={20} style={{ marginBottom: 2 }} />
-                )}
-                {icon === 'book' && (
-                  <FaBook fontSize={20} style={{ marginBottom: 2 }} />
-                )}
-                {icon === 'admin' && (
-                  <FaUser fontSize={20} style={{ marginBottom: 2 }} />
-                )}
-                <Text fontSize="xs" fontWeight="medium">
-                  {label}
-                </Text>
-              </ChakraLink>
-            </Link>
+            <ChakraLink
+              as={NextLink}
+              key={label}
+              href={href}
+              display="flex"
+              flexDirection="column"
+              alignItems="center"
+              justifyContent="center"
+              gap={0.5}
+              minW="64px"
+              minH="48px"
+              px={3}
+              py={1}
+              borderRadius="xl"
+              color={active ? activeColor : inactiveColor}
+              fontWeight={600}
+              bg={active ? activeBg : 'transparent'}
+              transition="background-color 160ms ease, color 160ms ease, transform 120ms ease"
+              _hover={{
+                color: activeColor,
+                bg: active ? activeBg : 'purple.50',
+              }}
+              _active={{ transform: 'scale(0.96)' }}
+            >
+              <Box as="span" display="flex" aria-hidden="true">
+                {icon === 'home' && <FaHome size={19} />}
+                {icon === 'donate' && <FaHandsHelping size={19} />}
+                {icon === 'links' && <FaLink size={18} />}
+                {icon === 'book' && <FaBook size={18} />}
+              </Box>
+              <Text fontSize="11px" lineHeight="1" letterSpacing="0.01em">
+                {label}
+              </Text>
+            </ChakraLink>
           );
         })}
       </Flex>

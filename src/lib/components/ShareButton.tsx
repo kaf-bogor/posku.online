@@ -33,7 +33,13 @@ const ShareButton: React.FC = () => {
 
   return (
     <>
-      <IconButton icon={<FaShareAlt />} aria-label="Share" onClick={onOpen} />
+      <IconButton
+        icon={<FaShareAlt />}
+        aria-label="Share"
+        onClick={onOpen}
+        variant="ghost"
+        size={{ base: 'sm', md: 'md' }}
+      />
 
       <Modal isOpen={isOpen} onClose={onClose}>
         <ModalOverlay />

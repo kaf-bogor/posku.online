@@ -9,9 +9,7 @@ import {
   useColorModeValue,
   VStack,
 } from '@chakra-ui/react';
-import { useContext } from 'react';
 
-import { AppContext } from '~/lib/context/app';
 import type { DonationPage } from '~/lib/types/donation';
 import { formatIDR } from '~/lib/utils/currency';
 import { generateSlug } from '~/lib/utils/slug';
@@ -26,8 +24,6 @@ export default function DonationCard({
 }: DonationCardProps) {
   const { id, slug, donors, title, target, imageUrls } = donation;
   const effectiveSlug = slug || generateSlug(title) || id;
-
-  const { borderColor } = useContext(AppContext);
 
   const cardBg = useColorModeValue('white', 'gray.800');
   const titleColor = useColorModeValue('gray.800', 'white');
@@ -49,24 +45,22 @@ export default function DonationCard({
       width="full"
       key={id}
       bg={cardBg}
-      borderRadius="2xl"
+      borderRadius="card"
       overflow="hidden"
-      boxShadow="xl"
-      transition="all 0.3s ease"
+      boxShadow="card"
+      transition="transform 180ms ease, box-shadow 180ms ease"
       _hover={{
-        transform: 'translateY(-4px)',
-        boxShadow: '2xl',
+        transform: 'translateY(-2px)',
+        boxShadow: 'lift',
       }}
-      border="1px solid"
-      borderColor={borderColor}
     >
       <Flex direction={{ base: 'column', md: 'row' }} align="stretch">
         {/* Campaign Image */}
         <Box
           position="relative"
           overflow="hidden"
-          w={{ base: '100%', md: '320px' }}
-          maxH="300px"
+          w={{ base: '100%', md: '300px' }}
+          h={{ base: '200px', md: 'auto' }}
           alignSelf="stretch"
           flexShrink={0}
         >
@@ -127,8 +121,8 @@ export default function DonationCard({
 
         {/* Campaign Content */}
         <VStack
-          spacing={5}
-          p={6}
+          spacing={4}
+          p={{ base: 4, md: 5 }}
           align="stretch"
           flex={1}
           justify="space-between"

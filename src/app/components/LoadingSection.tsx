@@ -1,15 +1,17 @@
-import { Center, VStack, Spinner, Text } from '@chakra-ui/react';
+import { Center, Spinner, Text, VStack } from '@chakra-ui/react';
 
 export default function LoadingSection({
-  resourceName,
+  resourceName = 'data',
 }: {
-  resourceName: string;
+  resourceName?: string;
 }) {
   return (
-    <Center py={16}>
-      <VStack spacing={4}>
-        <Spinner size="xl" color="purple.500" />
-        <Text color="purple.500">Memuat {resourceName}...</Text>
+    <Center py={10}>
+      <VStack spacing={3}>
+        <Spinner size="lg" color="purple.500" thickness="3px" />
+        <Text color="purple.500" fontSize="sm" fontWeight={500}>
+          Memuat {resourceName}...
+        </Text>
       </VStack>
     </Center>
   );

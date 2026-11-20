@@ -3,18 +3,17 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 
 import {
-  Button,
-  VStack,
-  HStack,
-  Heading,
-  Box,
-  Text,
-  SimpleGrid,
-  Icon,
-  useColorModeValue,
   Badge,
+  Box,
+  Flex,
+  Heading,
+  HStack,
+  Icon,
+  SimpleGrid,
+  Text,
+  VStack,
+  useColorModeValue,
 } from '@chakra-ui/react';
-import Link from 'next/link';
 import {
   FaInstagram,
   FaWhatsapp,
@@ -27,11 +26,6 @@ import {
   FaBookOpen,
 } from 'react-icons/fa';
 
-import ContentWrapper from '../components/ContentWrapper';
-
-const HOVER_TRANSFORM = 'translateY(-2px)';
-
-// Enhanced categorized links with descriptions and additional metadata
 const categorizedLinks = [
   {
     category: 'Formulir',
@@ -62,7 +56,7 @@ const categorizedLinks = [
       {
         label: 'Belajar Yuk!',
         description:
-          'SPOK Bahasa Indonesia & matematika dasar (tambah, kurang, kali, bagi)',
+          'SPOK, matematika dasar, bangun datar 3D, & jelajah Baghdad 3D',
         href: '/belajar',
         icon: FaBookOpen,
       },
@@ -145,59 +139,62 @@ const categorizedLinks = [
 ];
 
 const LinksPage = () => {
-  // Color theme
   const cardBg = useColorModeValue('white', 'gray.800');
   const textColor = useColorModeValue('gray.600', 'gray.300');
   const titleColor = useColorModeValue('gray.800', 'white');
-  const borderColor = useColorModeValue('gray.200', 'gray.600');
+  const eyebrowColor = useColorModeValue('purple.600', 'purple.300');
 
   return (
-    <ContentWrapper withBg={false} withPadding={false}>
-      {/* Header */}
-      <VStack spacing={4} textAlign="center" mb={6}>
-        <Heading size="2xl" color={titleColor} fontWeight="bold">
+    <VStack align="stretch" spacing={{ base: 6, md: 8 }}>
+      <VStack align="start" spacing={2}>
+        <Text
+          fontSize="10px"
+          fontWeight={700}
+          letterSpacing="0.12em"
+          textTransform="uppercase"
+          color={eyebrowColor}
+        >
+          Tautan & Kontak
+        </Text>
+        <Heading as="h1" size="xl" color={titleColor}>
           Tautan Penting
         </Heading>
-        <Text fontSize="lg" color={textColor} maxW="600px" lineHeight="relaxed">
+        <Text fontSize="sm" color={textColor} maxW="52ch" lineHeight="1.65">
           Akses cepat ke formulir, kontak, media sosial, dan website resmi POSKU
-          Al-Fatih Bogor
+          Al-Fatih Bogor.
         </Text>
       </VStack>
 
-      {/* Links Grid */}
-      <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={8}>
+      <SimpleGrid columns={{ base: 1, md: 2 }} spacing={{ base: 4, md: 5 }}>
         {categorizedLinks.map(
           ({ category, description, icon: CategoryIcon, color, links }) => (
             <Box
               key={category}
               bg={cardBg}
-              borderRadius="2xl"
-              p={6}
-              boxShadow="lg"
-              border="1px solid"
-              borderColor={borderColor}
-              transition="all 0.3s ease"
-              _hover={{
-                transform: 'translateY(-4px)',
-                boxShadow: '2xl',
-              }}
+              borderRadius="card"
+              p={{ base: 4, md: 5 }}
+              boxShadow="card"
+              transition="box-shadow 180ms ease, transform 180ms ease"
+              _hover={{ boxShadow: 'lift', transform: 'translateY(-2px)' }}
             >
-              {/* Category Header */}
               <VStack spacing={4} align="stretch">
-                <HStack spacing={4} align="center">
-                  <Box
-                    p={3}
-                    borderRadius="xl"
-                    bg={`${color}.50`}
-                    color={`${color}.500`}
+                <HStack spacing={3} align="center">
+                  <Flex
+                    boxSize="40px"
+                    align="center"
+                    justify="center"
+                    borderRadius="full"
+                    bg={useColorModeValue(`${color}.50`, `${color}.900`)}
+                    color={useColorModeValue(`${color}.600`, `${color}.200`)}
+                    flexShrink={0}
                   >
-                    <CategoryIcon size={24} />
-                  </Box>
-                  <VStack align="start" spacing={1} flex={1}>
-                    <Heading as="h3" size="md" color={titleColor}>
+                    <CategoryIcon size={18} />
+                  </Flex>
+                  <VStack align="start" spacing={0} flex={1} minW={0}>
+                    <Heading as="h2" size="md" color={titleColor}>
                       {category}
                     </Heading>
-                    <Text fontSize="sm" color={textColor}>
+                    <Text fontSize="xs" color={textColor} noOfLines={2}>
                       {description}
                     </Text>
                   </VStack>
@@ -205,114 +202,89 @@ const LinksPage = () => {
                     colorScheme={color}
                     variant="subtle"
                     borderRadius="full"
-                    px={3}
-                    py={1}
+                    px={2.5}
+                    flexShrink={0}
                   >
-                    {links.length} link{links.length > 1 ? 's' : ''}
+                    {links.length}
                   </Badge>
                 </HStack>
 
-                {/* Links */}
-                <VStack spacing={3} align="stretch">
+                <VStack spacing={2} align="stretch">
                   {links.map(
                     ({
                       href,
                       label,
                       description: linkDesc,
                       icon: LinkIcon,
-                    }) => (
-                      <Link href={href} key={href} passHref legacyBehavior>
-                        <Button
+                    }) => {
+                      const isExternal = href.startsWith('http');
+                      return (
+                        <Flex
+                          key={href}
                           as="a"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          h="auto"
-                          p={4}
-                          justifyContent="flex-start"
-                          textAlign="left"
-                          bg={useColorModeValue(`${color}.50`, `${color}.900`)}
-                          color={useColorModeValue(
-                            `${color}.700`,
-                            `${color}.200`
-                          )}
-                          borderColor={useColorModeValue(
-                            `${color}.200`,
-                            `${color}.600`
-                          )}
-                          border="1px solid"
+                          href={href}
+                          target={isExternal ? '_blank' : undefined}
+                          rel={isExternal ? 'noopener noreferrer' : undefined}
+                          align="flex-start"
+                          gap={3}
+                          minH="56px"
+                          p={3}
                           borderRadius="xl"
-                          transition="all 0.3s ease"
+                          bg={useColorModeValue('gray.50', 'whiteAlpha.100')}
+                          transition="background-color 160ms ease, box-shadow 160ms ease"
                           _hover={{
-                            bg: useColorModeValue(
-                              `${color}.100`,
-                              `${color}.800`
-                            ),
-                            borderColor: useColorModeValue(
-                              `${color}.300`,
-                              `${color}.500`
-                            ),
-                            transform: HOVER_TRANSFORM,
-                            boxShadow: 'md',
-                          }}
-                          _active={{
-                            transform: 'translateY(0)',
+                            bg: useColorModeValue('gray.100', 'whiteAlpha.200'),
+                            boxShadow: 'soft',
                           }}
                         >
-                          <HStack spacing={4} align="start" w="100%">
-                            <Box
-                              p={2}
-                              borderRadius="lg"
-                              bg={useColorModeValue(
-                                `${color}.100`,
-                                `${color}.700`
-                              )}
-                              color={useColorModeValue(
-                                `${color}.600`,
-                                `${color}.300`
-                              )}
-                              flexShrink={0}
+                          <Flex
+                            boxSize="32px"
+                            align="center"
+                            justify="center"
+                            borderRadius="lg"
+                            bg={useColorModeValue(
+                              `${color}.50`,
+                              `${color}.900`
+                            )}
+                            color={useColorModeValue(
+                              `${color}.600`,
+                              `${color}.200`
+                            )}
+                            flexShrink={0}
+                            mt={0.5}
+                          >
+                            <LinkIcon size={14} />
+                          </Flex>
+                          <Box flex={1} minW={0}>
+                            <Text
+                              fontSize="sm"
+                              fontWeight={600}
+                              color={titleColor}
+                              lineHeight="short"
+                              noOfLines={2}
                             >
-                              <LinkIcon size={18} />
-                            </Box>
-                            <VStack align="start" spacing={1} flex={1} minW={0}>
-                              <HStack
-                                justify="space-between"
-                                w="100%"
-                                align="center"
-                              >
-                                <Text
-                                  fontWeight="semibold"
-                                  fontSize="sm"
-                                  noOfLines={1}
-                                  flex={1}
-                                >
-                                  {label}
-                                </Text>
-                                <Icon
-                                  as={FaExternalLinkAlt}
-                                  boxSize={3}
-                                  opacity={0.6}
-                                  flexShrink={0}
-                                />
-                              </HStack>
-                              <Text
-                                fontSize="xs"
-                                opacity={0.8}
-                                lineHeight="short"
-                                noOfLines={1}
-                                whiteSpace="normal"
-                                sx={{
-                                  WebkitLineClamp: 2,
-                                  WebkitBoxOrient: 'vertical',
-                                }}
-                              >
-                                {linkDesc}
-                              </Text>
-                            </VStack>
-                          </HStack>
-                        </Button>
-                      </Link>
-                    )
+                              {label}
+                            </Text>
+                            <Text
+                              fontSize="xs"
+                              color={textColor}
+                              mt={0.5}
+                              lineHeight="short"
+                              noOfLines={2}
+                            >
+                              {linkDesc}
+                            </Text>
+                          </Box>
+                          <Icon
+                            as={FaExternalLinkAlt}
+                            boxSize={3}
+                            color="gray.400"
+                            mt={1.5}
+                            flexShrink={0}
+                          />
+                        </Flex>
+                      );
+                    }
                   )}
                 </VStack>
               </VStack>
@@ -320,7 +292,7 @@ const LinksPage = () => {
           )
         )}
       </SimpleGrid>
-    </ContentWrapper>
+    </VStack>
   );
 };
 

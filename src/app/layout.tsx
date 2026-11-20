@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { cookies, headers } from 'next/headers';
 
-import ServiceWorkerCleanup from '~/app/components/ServiceWorkerCleanup';
 import TurnstileGate from '~/app/components/TurnstileGate';
 import Providers from '~/app/providers';
 import { AppProvider } from '~/lib/context/app';
@@ -58,7 +57,6 @@ const RootLayout = async ({ children }: RootLayoutProps) => {
             {passed ? <Layout>{children}</Layout> : <TurnstileGate />}
           </AppProvider>
         </Providers>
-        <ServiceWorkerCleanup />
         {CF_ANALYTICS_TOKEN ? (
           <script
             async

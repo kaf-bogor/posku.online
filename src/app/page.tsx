@@ -24,9 +24,9 @@ import {
   FaHourglassHalf,
   FaCalendarCheck,
   FaUserCheck,
-  FaUserGraduate,
-  FaAddressBook,
   FaBookOpen,
+  FaChevronRight,
+  FaGraduationCap,
 } from 'react-icons/fa';
 import { FiHelpCircle } from 'react-icons/fi';
 
@@ -40,7 +40,6 @@ import {
   mixSuggestions,
 } from '~/lib/data/chatSuggestions';
 import rawKalender from '~/lib/data/kalender_posku.json';
-import useAuth from '~/lib/hooks/useAuth';
 import { listEvents, listNews } from '~/lib/services/contentService';
 import type { EventItem } from '~/lib/types/event';
 import type { NewsItem } from '~/lib/types/news';
@@ -70,7 +69,6 @@ const KalenderSection = ({
   const { bgColor } = useContext(AppContext);
   const dateColor = useColorModeValue('gray.600', 'gray.300');
   const mutedColor = useColorModeValue('gray.500', 'gray.400');
-  const borderColor = useColorModeValue('gray.200', 'gray.600');
   const alwaysOn = ongoing.filter((o) =>
     /menyusul|belum ditentukan|insidental/i.test(o.cadence)
   );
@@ -100,14 +98,12 @@ const KalenderSection = ({
             <Flex
               key={`${ev.name}-${ev.start}`}
               bg={bgColor}
-              w={{ base: '200px', md: '220px' }}
+              w={{ base: '190px', md: '210px' }}
               flexShrink={0}
-              p={3}
+              p={3.5}
               flexDir="column"
-              rounded="xl"
-              boxShadow="md"
-              border="1px solid"
-              borderColor={borderColor}
+              rounded="card"
+              boxShadow="soft"
             >
               <HStack spacing={1.5} mb={2}>
                 <Box
@@ -145,12 +141,10 @@ const KalenderSection = ({
             <Flex
               key={o.name}
               bg={bgColor}
-              p={2.5}
-              rounded="xl"
+              p={3}
+              rounded="card"
               alignItems="center"
-              boxShadow="md"
-              border="1px solid"
-              borderColor={borderColor}
+              boxShadow="soft"
               borderLeft="4px solid"
               borderLeftColor="teal.400"
             >
@@ -192,16 +186,24 @@ const KalenderSection = ({
 
 const LoadingSection = () => (
   <Center py={8}>
-    <Spinner size="md" color="purple.500" />
+    <Spinner size="md" color="purple.500" thickness="3px" />
   </Center>
 );
 
 const EmptySection = ({ message }: { message: string }) => {
-  const emptyBg = useColorModeValue('gray.50', 'gray.600');
-  const emptyTextColor = useColorModeValue('gray.500', 'gray.400');
+  const emptyBg = useColorModeValue('gray.50', 'gray.800');
+  const emptyBorder = useColorModeValue('gray.200', 'gray.700');
+  const emptyTextColor = useColorModeValue('gray.600', 'gray.400');
 
   return (
-    <Box bg={emptyBg} borderRadius="xl" p={8} textAlign="center">
+    <Box
+      bg={emptyBg}
+      border="1px dashed"
+      borderColor={emptyBorder}
+      borderRadius="card"
+      p={6}
+      textAlign="center"
+    >
       <Text color={emptyTextColor} fontSize="sm">
         {message}
       </Text>
@@ -216,7 +218,6 @@ const NewsSection = ({
   newsItems: NewsItem[];
   loading: boolean;
 }) => {
-  const { bgColor } = useContext(AppContext);
   const publishedNews = newsItems
     .filter((news) => news.isPublished)
     .sort(
@@ -224,7 +225,10 @@ const NewsSection = ({
         new Date(b.publishDate).getTime() - new Date(a.publishDate).getTime()
     )
     .slice(0, 10);
+  const cardBg = useColorModeValue('white', 'gray.800');
   const dateColor = useColorModeValue('gray.600', 'gray.300');
+  const titleColor = useColorModeValue('gray.800', 'gray.50');
+  const mutedColor = useColorModeValue('gray.400', 'gray.500');
 
   return (
     <Box>
@@ -234,43 +238,71 @@ const NewsSection = ({
         viewAllLink="/news"
         viewAllText="Lihat Semua Berita"
       />
-      {/* Conditional rendering without nested ternaries */}
-      {(() => {
-        if (loading) {
-          return <LoadingSection />;
-        }
-        if (publishedNews.length > 0) {
-          return (
-            <VStack>
-              {publishedNews.map((news) => (
-                <Link
-                  href={contentDetailHref('/news', news.slug)}
-                  key={news.id}
-                  style={{ width: '100%' }}
+      {loading && <LoadingSection />}
+      {!loading && publishedNews.length > 0 && (
+        <VStack spacing={2.5} align="stretch">
+          {publishedNews.map((news) => (
+            <Box
+              as={Link}
+              href={contentDetailHref('/news', news.slug)}
+              key={news.id}
+              bg={cardBg}
+              borderRadius="card"
+              boxShadow="soft"
+              p={3.5}
+              transition="box-shadow 160ms ease, transform 160ms ease"
+              _hover={{ boxShadow: 'card', transform: 'translateY(-1px)' }}
+            >
+              <HStack align="flex-start" spacing={3}>
+                <Flex
+                  boxSize="38px"
+                  align="center"
+                  justify="center"
+                  borderRadius="lg"
+                  bg="blue.50"
+                  color="blue.500"
+                  flexShrink={0}
                 >
-                  <Flex
-                    bg={bgColor}
-                    p={2}
-                    rounded="xl"
-                    alignItems="center"
-                    boxShadow="md"
+                  <Icon as={FaNewspaper} boxSize={4} />
+                </Flex>
+                <Box flex={1} minW={0}>
+                  <Text
+                    fontSize="10px"
+                    fontWeight={700}
+                    letterSpacing="0.08em"
+                    textTransform="uppercase"
+                    color={dateColor}
                   >
-                    <Icon as={FaNewspaper} boxSize={3.5} mr={2} />
-                    <Text as="span" color={dateColor} mr={2}>
-                      {format(new Date(news.publishDate), 'dd MMMM yyyy', {
-                        locale: localeID,
-                      })}
-                      :
-                    </Text>
+                    {format(new Date(news.publishDate), 'dd MMM yyyy', {
+                      locale: localeID,
+                    })}
+                  </Text>
+                  <Text
+                    mt={0.5}
+                    fontSize="sm"
+                    fontWeight={600}
+                    lineHeight="short"
+                    color={titleColor}
+                    noOfLines={2}
+                  >
                     {news.title}
-                  </Flex>
-                </Link>
-              ))}
-            </VStack>
-          );
-        }
-        return <EmptySection message="Belum ada berita yang dipublikasikan" />;
-      })()}
+                  </Text>
+                </Box>
+                <Icon
+                  as={FaChevronRight}
+                  boxSize={3}
+                  mt={1.5}
+                  color={mutedColor}
+                  flexShrink={0}
+                />
+              </HStack>
+            </Box>
+          ))}
+        </VStack>
+      )}
+      {!loading && publishedNews.length === 0 && (
+        <EmptySection message="Belum ada berita yang dipublikasikan" />
+      )}
     </Box>
   );
 };
@@ -282,7 +314,6 @@ const EventsSection = ({
   eventItems: EventItem[];
   loading: boolean;
 }) => {
-  const { bgColor } = useContext(AppContext);
   const activeEvents = eventItems
     .filter((event) => event.isActive)
     .sort(
@@ -290,9 +321,11 @@ const EventsSection = ({
         new Date(b.startDate).getTime() - new Date(a.startDate).getTime()
     )
     .slice(0, 10);
-  const dateColor = useColorModeValue('gray.600', 'gray.300');
+  const cardBg = useColorModeValue('white', 'gray.800');
+  const dateColor = useColorModeValue('teal.600', 'teal.300');
   const pastEventTextColor = useColorModeValue('gray.400', 'gray.500');
-  const activeEventTextColor = useColorModeValue('gray.800', 'white');
+  const activeEventTextColor = useColorModeValue('gray.800', 'gray.50');
+  const mutedColor = useColorModeValue('gray.400', 'gray.500');
 
   return (
     <Box>
@@ -302,57 +335,84 @@ const EventsSection = ({
         viewAllLink="/events"
         viewAllText="Lihat Semua Acara"
       />
-      {/* Conditional rendering without nested ternaries */}
-      {(() => {
-        if (loading) {
-          return <LoadingSection />;
-        }
-        if (activeEvents.length > 0) {
-          return (
-            <VStack>
-              {activeEvents.map((event) => {
-                const isEventPast = new Date(event.endDate) < new Date();
-                const eventTextColor = isEventPast
-                  ? pastEventTextColor
-                  : activeEventTextColor;
+      {loading && <LoadingSection />}
+      {!loading && activeEvents.length > 0 && (
+        <VStack spacing={2.5} align="stretch">
+          {activeEvents.map((event) => {
+            const isEventPast = new Date(event.endDate) < new Date();
+            const eventTextColor = isEventPast
+              ? pastEventTextColor
+              : activeEventTextColor;
 
-                return (
-                  <Link
-                    href={contentDetailHref('/events', event.slug)}
-                    key={event.id}
-                    style={{ width: '100%' }}
+            return (
+              <Box
+                as={Link}
+                href={contentDetailHref('/events', event.slug)}
+                key={event.id}
+                bg={cardBg}
+                borderRadius="card"
+                boxShadow="soft"
+                p={3.5}
+                color={eventTextColor}
+                transition="box-shadow 160ms ease, transform 160ms ease"
+                _hover={{ boxShadow: 'card', transform: 'translateY(-1px)' }}
+              >
+                <HStack align="flex-start" spacing={3}>
+                  <Flex
+                    boxSize="38px"
+                    align="center"
+                    justify="center"
+                    borderRadius="lg"
+                    bg="teal.50"
+                    color="teal.600"
+                    flexShrink={0}
                   >
-                    <Flex
-                      bg={bgColor}
-                      p={2}
-                      rounded="xl"
-                      alignItems="center"
-                      boxShadow="md"
-                      color={eventTextColor}
+                    <Icon as={FaCalendarAlt} boxSize={3.5} />
+                  </Flex>
+                  <Box flex={1} minW={0}>
+                    <Text
+                      fontSize="10px"
+                      fontWeight={700}
+                      letterSpacing="0.08em"
+                      textTransform="uppercase"
+                      color={dateColor}
                     >
-                      <Icon as={FaCalendarAlt} boxSize={3.5} mr={2} />
-                      <Text as="span" color={dateColor} mr={2}>
-                        {format(new Date(event.startDate), 'dd MMMM yyyy', {
-                          locale: localeID,
-                        })}
-                        :
-                      </Text>
+                      {format(new Date(event.startDate), 'dd MMM yyyy', {
+                        locale: localeID,
+                      })}
+                    </Text>
+                    <Text
+                      as="div"
+                      mt={0.5}
+                      fontSize="sm"
+                      fontWeight={600}
+                      lineHeight="short"
+                      noOfLines={2}
+                    >
                       {event.title}
-                    </Flex>
-                  </Link>
-                );
-              })}
-            </VStack>
-          );
-        }
-        return <EmptySection message="Belum ada acara yang tersedia" />;
-      })()}
+                    </Text>
+                  </Box>
+                  <Icon
+                    as={FaChevronRight}
+                    boxSize={3}
+                    mt={1.5}
+                    color={mutedColor}
+                    flexShrink={0}
+                  />
+                </HStack>
+              </Box>
+            );
+          })}
+        </VStack>
+      )}
+      {!loading && activeEvents.length === 0 && (
+        <EmptySection message="Belum ada acara yang tersedia" />
+      )}
     </Box>
   );
 };
 
 const Home = () => {
-  const { user } = useAuth();
   const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
   const [newsLoading, setNewsLoading] = useState(true);
   const [eventItems, setEventItems] = useState<EventItem[]>([]);
@@ -402,7 +462,7 @@ const Home = () => {
   }, [today, kalender.upcoming, eventItems]);
 
   return (
-    <VStack spacing={6} align="stretch" w="100%">
+    <VStack spacing={{ base: 7, md: 8 }} align="stretch" w="100%">
       <HeroSection />
 
       <Box>
@@ -430,6 +490,11 @@ const Home = () => {
               icon: FaCalendarAlt,
             },
             {
+              label: 'Kalender Akademik',
+              href: MENU_HREF.kalender_akademik,
+              icon: FaGraduationCap,
+            },
+            {
               label: 'Newsletter',
               href: MENU_HREF.newsletter,
               icon: FaEnvelopeOpenText,
@@ -454,29 +519,6 @@ const Home = () => {
       </Box>
 
       <OnlineNow />
-
-      {user?.pengurus && (
-        <Box>
-          <SectionHeader title="Menu Pengurus" />
-          <MainMenus
-            items={[
-              {
-                label: 'Data Santri',
-                href: MENU_HREF.data_santri,
-                icon: FaUserGraduate,
-              },
-              {
-                label: 'Data Wali Santri',
-                href: MENU_HREF.data_wali_santri,
-                icon: FaAddressBook,
-              },
-            ]}
-          />
-          <Text fontSize="xs" color="gray.500" mt={2}>
-            Khusus pengurus POSKU{user.divisi ? ` · ${user.divisi}` : ''}
-          </Text>
-        </Box>
-      )}
 
       <NewsSection newsItems={newsItems} loading={newsLoading} />
       <EventsSection eventItems={eventItems} loading={eventsLoading} />

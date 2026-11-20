@@ -1,15 +1,16 @@
 'use client';
 
-import { Box, useColorMode } from '@chakra-ui/react';
+import { Box, useColorModeValue } from '@chakra-ui/react';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useContext, useEffect } from 'react';
 
-import AddToHomeScreen from '~/app/components/AddToHomeScreen';
 import AppProgressBar from '~/app/components/AppProgressBar';
 import BottomNav from '~/app/components/BottomNav';
+import PwaNudge from '~/app/components/PwaNudge';
 import Promo from '~/lib/components/Promo';
 import { AppContext } from '~/lib/context/app';
+import { BackNavigationProvider } from '~/lib/context/backNavigation';
 
 import Header from './Header';
 
@@ -20,12 +21,11 @@ type LayoutProps = {
 const ALLOWED_PROMO_PATH = ['/false'];
 
 const Layout = ({ children }: LayoutProps) => {
-  const { colorMode } = useColorMode();
-
   const { image, title, isDisplayPromo, subtitle, setIsDisplayPromo } =
     useContext(AppContext);
 
   const pathname = usePathname();
+  const pageBg = useColorModeValue('gray.100', 'gray.900');
 
   useEffect(() => {
     setIsDisplayPromo(ALLOWED_PROMO_PATH.includes(pathname));
@@ -35,31 +35,42 @@ const Layout = ({ children }: LayoutProps) => {
   }, [setIsDisplayPromo, pathname]);
 
   return (
-    <Box
-      margin="0 auto"
-      maxWidth={800}
-      transition="0.5s ease-out"
-      minH="100vh"
-      bg={colorMode === 'light' ? 'gray.100' : 'gray.800'}
-      position="relative"
-    >
-      {isDisplayPromo && <Promo />}
-
-      <AppProgressBar />
-
-      <Header image={image} title={title} subtitle={subtitle} />
-
+    <BackNavigationProvider>
       <Box
-        as="main"
-        padding={{ base: 4, md: 6 }}
-        pt={{ base: '140px', md: '160px' }}
-        pb={{ base: '80px', md: '60px' }}
+        margin="0 auto"
+        maxWidth="640px"
+        minH="100dvh"
+        bg={pageBg}
+        position="relative"
+        boxShadow={{
+          base: 'none',
+          md: '0 24px 80px rgba(15, 23, 42, 0.12)',
+        }}
       >
-        {children}
+        {isDisplayPromo && <Promo />}
+
+        <AppProgressBar />
+
+        <Header image={image} title={title} subtitle={subtitle} />
+
+        <Box
+          as="main"
+          px={{ base: 4, sm: 5, md: 6 }}
+          pt={{
+            base: 'calc(80px + env(safe-area-inset-top))',
+            md: 'calc(88px + env(safe-area-inset-top))',
+          }}
+          pb={{
+            base: 'calc(96px + env(safe-area-inset-bottom))',
+            md: 'calc(88px + env(safe-area-inset-bottom))',
+          }}
+        >
+          {children}
+        </Box>
+        <BottomNav />
+        <PwaNudge />
       </Box>
-      <AddToHomeScreen />
-      <BottomNav />
-    </Box>
+    </BackNavigationProvider>
   );
 };
 

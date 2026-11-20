@@ -30,6 +30,7 @@ import {
   FaGoogle,
   FaShieldAlt,
   FaEnvelopeOpenText,
+  FaBell,
 } from 'react-icons/fa';
 import { FiHelpCircle } from 'react-icons/fi';
 
@@ -369,6 +370,13 @@ export default function AdminPage() {
                 icon={FaEnvelopeOpenText}
                 href="/admin/newsletter"
                 color="pink"
+              />
+              <QuickActionCard
+                title="Kirim Notifikasi"
+                description="Kirim push notification ke seluruh perangkat yang berlangganan"
+                icon={FaBell}
+                href="/admin/notifications"
+                color="yellow"
               />
             </SimpleGrid>
           </VStack>
