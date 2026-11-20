@@ -8,7 +8,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'workers/**/*.test.js'],
     exclude: ['e2e/**', 'node_modules/**'],
     environment: 'node',
   },

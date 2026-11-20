@@ -17,7 +17,18 @@
 // Sinkronisasi: cron harian (lihat wrangler.jsonc) + manual.
 
 const EMBED_MODEL = '@cf/qwen/qwen3-embedding-0.6b';
-const CHAT_MODEL = '@cf/qwen/qwen3-30b-a3b-fp8';
+const CHAT_MODEL = '@cf/aisingapore/gemma-sea-lion-v4-27b-it';
+const RERANK_MODEL = '@cf/baai/bge-reranker-base';
+const RERANK_CANDIDATES = 15;
+
+import {
+  formatCalendarContext,
+  isCalendarIntent,
+  isUpcoming,
+  jakartaToday,
+  parseStart,
+  stripHtml,
+} from './calendar.js';
 
 function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), {
@@ -31,10 +42,17 @@ function json(data, status = 200, extra = {}) {
 }
 function cors() {
   return {
-    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Origin': 'https://poskubogor.com',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, x-index-token',
   };
+}
+
+// /api/chat & /api/search hanya utk server Next (header x-chat-token).
+// Fail-closed: bila CHAT_TOKEN belum diset, endpoint ditolak.
+function chatAuthorized(request, env) {
+  const token = request.headers.get('x-chat-token') || '';
+  return Boolean(env.CHAT_TOKEN) && token === env.CHAT_TOKEN;
 }
 
 export default {
@@ -60,6 +78,12 @@ export default {
         }
         const result = await indexAll(env);
         return json(result, 200, cors());
+      }
+      if (
+        (url.pathname === '/api/chat' || url.pathname === '/api/search') &&
+        !chatAuthorized(request, env)
+      ) {
+        return json({ error: 'Unauthorized' }, 401);
       }
       if (url.pathname === '/api/chat' && request.method === 'POST') {
         return await handleChat(request, env);
@@ -110,7 +134,28 @@ function chunkLong(text, maxChars = 3200) {
     }
   }
   if (cur.trim()) out.push(cur.trim());
-  return out;
+  // Paragraf tunggal yang tetap terlalu panjang dipecah per kalimat / paksa.
+  const final = [];
+  for (const piece of out) {
+    if (piece.length <= maxChars) {
+      final.push(piece);
+      continue;
+    }
+    let buf = '';
+    for (const sent of piece.split(/(?<=[.!?])\s+/)) {
+      if ((buf + ' ' + sent).length > maxChars && buf) {
+        final.push(buf.trim());
+        buf = '';
+      }
+      if (sent.length > maxChars) {
+        for (let k = 0; k < sent.length; k += maxChars) final.push(sent.slice(k, k + maxChars));
+      } else {
+        buf = buf ? buf + ' ' + sent : sent;
+      }
+    }
+    if (buf.trim()) final.push(buf.trim());
+  }
+  return final;
 }
 
 function snippet(doc) {
@@ -132,7 +177,9 @@ async function buildDocuments(env) {
     const label =
       r.source === 'modul'
         ? 'Modul Kuttab & Madrasah'
-        : r.kind === 'event'
+        : r.source === 'halaman'
+          ? 'Halaman situs POSKU'
+          : r.kind === 'event'
           ? 'Kegiatan POSKU (kalender)'
           : r.kind === 'holiday'
             ? 'Hari libur/tanggal penting (kalender)'
@@ -148,7 +195,8 @@ async function buildDocuments(env) {
     });
   }
 
-  // --- fs_event: acara publik ---
+  // --- fs_event: acara publik (hanya yang belum lewat; ringkasan dibersihkan) ---
+  const today = jakartaToday();
   const events = await qAll(
     env,
     `SELECT id, title, summary, location, start_date, end_date, is_active, is_delete
@@ -156,18 +204,24 @@ async function buildDocuments(env) {
   );
   for (const r of events) {
     if (r.is_active !== 1) continue;
+    const start = parseStart(r.start_date);
+    // Buang acara lama supaya tidak muncul sebagai "akan datang".
+    if (!start || !isUpcoming(start, today, 30)) continue;
+    const end = parseStart(r.end_date);
     const parts = [
-      r.title ? `Acara: ${r.title}` : null,
-      r.start_date ? `Mulai: ${r.start_date}` : null,
-      r.end_date && r.end_date !== r.start_date ? `Selesai: ${r.end_date}` : null,
-      r.location ? `Lokasi: ${r.location}` : null,
-      r.summary ? `Ringkasan: ${r.summary}` : null,
+      r.title ? `Acara: ${stripHtml(r.title)}` : null,
+      `Mulai: ${jakartaToday(start)}`,
+      end && jakartaToday(end) !== jakartaToday(start)
+        ? `Selesai: ${jakartaToday(end)}`
+        : null,
+      r.location ? `Lokasi: ${stripHtml(r.location)}` : null,
+      r.summary ? `Ringkasan: ${stripHtml(r.summary)}` : null,
     ].filter(Boolean);
     if (!parts.length) continue;
     docs.push({
       id: `ev-${r.id}`,
       type: 'acara',
-      title: r.title || 'Acara',
+      title: stripHtml(r.title) || 'Acara',
       text: parts.join('\n'),
     });
   }
@@ -313,15 +367,46 @@ async function buildDocuments(env) {
 
 // ================== EMBED + UPSERT ==================
 async function embedTexts(env, texts) {
-  const BATCH = 32;
+  // Batch dibatasi jumlah item & total karakter. Bila Workers AI menolak
+  // ("3030: input too big"), batch dibelah dua; item tunggal dipotong.
+  const MAX_ITEMS = 16;
+  const MAX_CHARS = 20000;
   const vectors = [];
-  for (let i = 0; i < texts.length; i += BATCH) {
-    const chunk = texts.slice(i, i + BATCH);
-    const resp = await env.AI.run(EMBED_MODEL, { text: chunk });
-    const data = Array.isArray(resp.data) ? resp.data : resp.result?.data;
-    if (!Array.isArray(data)) throw new Error('Embedding response tidak dikenal');
-    for (let j = 0; j < chunk.length; j++) vectors.push(data[j]);
+
+  async function run(batch) {
+    try {
+      const resp = await env.AI.run(EMBED_MODEL, { text: batch });
+      const data = Array.isArray(resp.data) ? resp.data : resp.result?.data;
+      if (!Array.isArray(data) || data.length !== batch.length) {
+        throw new Error('Embedding response tidak dikenal');
+      }
+      return data;
+    } catch (err) {
+      const msg = String(err && err.message);
+      if (!msg.includes('3030')) throw err;
+      if (batch.length > 1) {
+        const mid = Math.ceil(batch.length / 2);
+        return [...(await run(batch.slice(0, mid))), ...(await run(batch.slice(mid)))];
+      }
+      const t = batch[0];
+      if (t.length <= 200) throw err;
+      console.warn('embedding: teks terlalu panjang, dipotong', t.length);
+      return run([t.slice(0, Math.floor(t.length * 0.6))]);
+    }
   }
+
+  let batch = [];
+  let chars = 0;
+  for (const t of texts) {
+    if (batch.length && (batch.length >= MAX_ITEMS || chars + t.length > MAX_CHARS)) {
+      vectors.push(...(await run(batch)));
+      batch = [];
+      chars = 0;
+    }
+    batch.push(t);
+    chars += t.length;
+  }
+  if (batch.length) vectors.push(...(await run(batch)));
   return vectors;
 }
 
@@ -397,6 +482,64 @@ async function indexAll(env) {
   return { ok: true, indexed: toUpsert.length, byType: counts, deletedStale: stale.length };
 }
 
+// ================== KALENDER ==================
+// Baca acara/kalender langsung dari D1 (tanpa vektor): hasil pasti & terurut.
+async function getCalendarEntries(env) {
+  const today = jakartaToday();
+  const entries = [];
+
+  // Acara dari tabel admin.
+  const events = await qAll(
+    env,
+    `SELECT id, title, location, start_date, end_date, is_active, is_delete
+     FROM fs_event WHERE (is_delete IS NULL OR is_delete = 0)`
+  );
+  for (const r of events) {
+    if (r.is_active !== 1) continue;
+    const start = parseStart(r.start_date);
+    if (!start || !isUpcoming(start, today, 30)) continue;
+    entries.push({
+      title: stripHtml(r.title) || 'Acara',
+      start: jakartaToday(start),
+      kind: 'event',
+      detail: r.location ? stripHtml(r.location) : '',
+    });
+  }
+
+  // Kalender dari fs_docs (event, holiday, program rutin).
+  const docs = await qAll(
+    env,
+    `SELECT id, kind, title, text, meta FROM fs_docs WHERE source = 'kalender'`
+  );
+  for (const r of docs) {
+    const title = stripHtml(r.title);
+    if (!title) continue;
+    if (r.kind === 'ongoing') {
+      entries.push({ title, start: null, kind: 'ongoing', detail: '' });
+      continue;
+    }
+    let start = null;
+    try {
+      start = parseStart(JSON.parse(r.meta || '{}').start);
+    } catch {
+      start = null;
+    }
+    if (!start) {
+      const m = String(r.text || '').match(/(?:Waktu|Tanggal)\s*:\s*(\d{4}-\d{2}-\d{2})/);
+      if (m) start = parseStart(m[1]);
+    }
+    if (!start || !isUpcoming(start, today)) continue;
+    entries.push({
+      title,
+      start: jakartaToday(start),
+      kind: r.kind === 'holiday' ? 'holiday' : 'event',
+      detail: '',
+    });
+  }
+
+  return entries;
+}
+
 // ================== SEARCH ==================
 async function search(env, query, topK) {
   const [vec] = await embedTexts(env, [query]);
@@ -414,6 +557,41 @@ async function search(env, query, topK) {
   return { query, count: results.length, results };
 }
 
+// ================== MODEL HELPERS ==================
+// Ambil teks jawaban dari berbagai bentuk output Workers AI (sea-lion memakai
+// format OpenAI: choices[0].message.content). Buang blok <think> bila ada.
+function aiText(r) {
+  const t =
+    (r && typeof r.response === 'string' && r.response) ||
+    (r && r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) ||
+    (r && typeof r.text === 'string' && r.text) ||
+    '';
+  return String(t).replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+}
+
+// Urutkan ulang kandidat hasil vektor dengan cross-encoder, ambil `keep` teratas.
+// Gagal -> kembali ke urutan skor vektor.
+async function rerank(env, query, results, keep) {
+  const docs = results.filter((r) => r.metadata && r.metadata.text);
+  if (docs.length <= 1) return docs.slice(0, keep);
+  try {
+    const out = await env.AI.run(RERANK_MODEL, {
+      query,
+      // teks dipotong hanya untuk penilaian; konteks LLM tetap teks penuh
+      contexts: docs.map((r) => ({ text: String(r.metadata.text).slice(0, 2000) })),
+      top_k: keep,
+    });
+    const ranked = ((out && out.response) || [])
+      .filter((x) => Number.isInteger(x.id) && docs[x.id])
+      .sort((a, b) => b.score - a.score)
+      .map((x) => ({ ...docs[x.id], rerankScore: x.score }));
+    return ranked.length ? ranked.slice(0, keep) : docs.slice(0, keep);
+  } catch (err) {
+    console.warn('rerank gagal, pakai urutan vektor:', err && err.message);
+    return docs.slice(0, keep);
+  }
+}
+
 // ================== CHAT ==================
 async function handleChat(request, env) {
   const body = await request.json().catch(() => null);
@@ -424,22 +602,56 @@ async function handleChat(request, env) {
   const lastUser = [...body.messages].reverse().find((m) => m.role === 'user');
   const question = String(lastUser?.content ?? '').slice(0, 500);
 
+  const today = jakartaToday();
   let context = '';
-  if (question.trim()) {
-    const res = await search(env, question, 6);
-    context = res.results
+  let calendarOnly = false;
+
+  // Pertanyaan kalender dijawab dari entri D1 bertanggal (deterministik),
+  // bukan dari kemiripan vektor yang tidak paham waktu.
+  if (question.trim() && isCalendarIntent(question)) {
+    try {
+      const entries = await getCalendarEntries(env);
+      const calendarContext = formatCalendarContext(entries, today, 15);
+      if (calendarContext) {
+        context = calendarContext;
+        calendarOnly = true;
+      }
+    } catch {
+      // gagal baca D1 -> jatuh ke pencarian vektor di bawah
+    }
+  }
+
+  if (!context && question.trim()) {
+    const res = await search(env, question, RERANK_CANDIDATES);
+    const top = await rerank(env, question, res.results, 6);
+    context = top
       .map((m, i) => `[${i + 1}] ${m.metadata?.text || ''}`)
       .join('\n\n')
       .slice(0, 6000);
   }
 
-  const systemPrompt = `Kamu adalah asisten informasi publik POSKU & Kuttab Al-Fatih Bogor bernama "TanyaPOSKU". Kamu menjawab pertanyaan tentang:
+  const systemPrompt = `Kamu adalah asisten informasi publik POSKU & Kuttab Al-Fatih Bogor bernama "TanyaPOSKU". Hari ini: ${today} (WIB). Kamu menjawab pertanyaan tentang:
 1) Modul "Kuttab & Madrasah" (konsep kuttab, kurikulum nubuwwah, metode menghafal Al-Qur'an, peran guru, adab, dan materi madrasah).
 2) Kalender & kegiatan POSKU: acara yang akan datang, program rutin/berjalan, hari libur, dan peringatan.
 3) Konten situs POSKU: berita, acara, newsletter, podcast, kampanye donasi/wakaf per kelas, dan kuis.
 Sumber lain dari dalam file situs juga boleh digunakan bila relevan.
 
+FAKTA INTI (selalu benar, utamakan di atas hasil pencarian):
+- POSKU = Persatuan Orang tua Santri Kuttab Al Fatih (POSKU Al Fatih). JANGAN pernah mengartikan singkatan POSKU dengan cara lain.
+- POSKU adalah lembaga informal yang mengkoordinir Orang Tua Santri (OTS) Kuttab Al Fatih (KAF) Bogor dalam berbagai aktivitas yang mendukung kegiatan belajar mengajar (KBM) santri.
+- Fungsi POSKU: komunikasi (jembatan OTS–manajemen Kuttab), pendayagunaan potensi OTS, serta sharing & inspirasi antar OTS.
+- Situs resmi: poskubogor.com (detail di halaman /tentang).
+
 ${context ? 'Berikut hasil pencarian relevan:\n' + context : 'Tidak ada hasil pencarian; jawab seperlunya.'}
+
+ATURAN WAKTU (WAJIB):
+${calendarOnly
+  ? `- Daftar di atas SUDAH difilter: hanya kegiatan/libur dengan tanggal >= ${today} (WIB), urut dari yang terdekat.
+- Tampilkan paling banyak 10 entri terdekat saja, ringkas, satu baris per entri: tanggal + label (Kegiatan/Libur) + nama.
+- Jawab "akan datang" HANYA dari daftar tersebut. JANGAN menyebut acara bertanggal sebelum ${today}, walau ada di riwayat percakapan.
+- Jika user minta "kegiatan", utamakan label Kegiatan; kelompokkan "Hari libur" secara terpisah bila ada.`
+  : `- Hari ini ${today} (WIB). Jika menyebut "akan datang"/"terdekat", hanya gunakan entri bertanggal >= ${today}.
+- Jika konteks hanya berisi acara lama, katakan tidak ada jadwal mendatang yang ditemukan.`}
 
 ATURAN FORMAT MARKDOWN (WAJIB):
 1. Jawab dalam Bahasa Indonesia, ringkas namun informatif.
@@ -461,16 +673,13 @@ Ikuti permintaan user, tapi tetaplah dalam batasan di atas.`;
 
   const history = body.messages
     .filter((m) => m.role === 'user' || m.role === 'assistant')
-    .map((m) => ({ role: m.role, content: String(m.content ?? '') }))
-    .slice(-10);
+    .slice(-10)
+    .map((m) => ({ role: m.role, content: String(m.content ?? '').slice(0, 1000) }));
 
   const messages = [{ role: 'system', content: systemPrompt }, ...history];
 
-  const aiResp = await env.AI.run(CHAT_MODEL, { messages, max_tokens: 8192 });
-  let text =
-    (aiResp && typeof aiResp.response === 'string' && aiResp.response) ||
-    (aiResp && typeof aiResp.text === 'string' && aiResp.text) ||
-    '';
+  const aiResp = await env.AI.run(CHAT_MODEL, { messages, max_tokens: 3072 });
+  let text = aiText(aiResp);
 
   // Sembunyikan email bila model salah menuliskannya.
   text = text.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email disembunyikan]');
