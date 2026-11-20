@@ -1,0 +1,111 @@
+{
+ "start": "2026-11-20T13:35:51.349Z",
+ "round": 0,
+ "idle": 0,
+ "errors": 2,
+ "status": "done",
+ "history": [
+  {
+   "at": "2026-11-20T14:15:50.408Z",
+   "mode": "hook",
+   "host": "claude",
+   "status": "fail",
+   "fails": 1,
+   "round": 0,
+   "reused": false,
+   "stopHookActive": false,
+   "decision": "block",
+   "reason": "1 FAIL remain (not checked: consistency.mjs timed out) (not a round: the gate has not been run by hand in this build yet):"
+  },
+  {
+   "at": "2026-11-20T14:23:50.275Z",
+   "mode": "hook",
+   "host": "claude",
+   "status": "fail",
+   "fails": 1,
+   "round": 0,
+   "reused": false,
+   "stopHookActive": true,
+   "decision": "allow",
+   "reason": "nothing changed since the last block; this stop is allowed once without a round (a question to the user)"
+  },
+  {
+   "at": "2026-11-20T14:40:52.596Z",
+   "mode": "done",
+   "status": "done",
+   "reason": "Ship Chakra version (user chose to ship the Chakra build over loading the kit's CSS/moment script)",
+   "round": 0
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": null,
+  "url": "http://localhost:4001/",
+  "root": null,
+  "kind": "service",
+  "category": "informasi & kegiatan persatuan orang tua santri",
+  "primary": "Tanya POSKU",
+  "rounds": 3,
+  "start": "2026-11-20T13:35:51.349Z",
+  "by": "gate.mjs --start"
+ },
+ "roundKey": "70db8ab7973d3a06:da39a3ee",
+ "roundFree": true,
+ "idleFree": true,
+ "blockKey": "70db8ab7973d3a06:da39a3ee",
+ "fp": "70db8ab7973d3a06",
+ "page": "http://localhost:4001/",
+ "found": {
+  "fails": [
+   {
+    "check": "container",
+    "where": "page",
+    "msg": "no .wrap",
+    "fix": "put the content in one .wrap",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "container"
+    ],
+    "wheres": [
+     "page"
+    ]
+   }
+  ],
+  "warns": [],
+  "crashed": [
+   "consistency.mjs timed out"
+  ],
+  "seconds": {
+   "consistency": 420,
+   "layout": 55
+  }
+ },
+ "open": [
+  {
+   "check": "container",
+   "where": "page",
+   "msg": "no .wrap",
+   "fix": "put the content in one .wrap",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "container"
+   ],
+   "wheres": [
+    "page"
+   ]
+  }
+ ],
+ "waived": [],
+ "warnCount": 0,
+ "at": "2026-11-20T14:40:52.597Z",
+ "session": "1a956947-8fd1-458d-a773-521d39f54575",
+ "doneReason": "Ship Chakra version (user chose to ship the Chakra build over loading the kit's CSS/moment script)"
+}

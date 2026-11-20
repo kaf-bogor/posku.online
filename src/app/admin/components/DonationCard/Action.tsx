@@ -5,7 +5,7 @@ export default function Action({ path, onEdit, onDelete }: Props) {
   return (
     <HStack justify="space-between" mt={2} w="full">
       {path && (
-        <Button as="a" href={path} colorScheme="teal" size="md" w="full">
+        <Button as="a" href={path} colorScheme="brand" size="md" w="full">
           Lihat detail
         </Button>
       )}

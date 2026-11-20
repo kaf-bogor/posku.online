@@ -8,7 +8,7 @@ const FOCUS_BORDER = 'brand.500';
 const Heading: ComponentStyleConfig = {
   baseStyle: {
     fontFamily: 'heading',
-    fontWeight: 600,
+    fontWeight: 400,
     letterSpacing: '-0.025em',
   },
 };

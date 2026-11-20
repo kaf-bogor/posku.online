@@ -1,36 +1,9 @@
 'use client';
 
-import {
-  VStack,
-  HStack,
-  Box,
-  Text,
-  Spinner,
-  Center,
-  useColorModeValue,
-  Flex,
-  Icon,
-} from '@chakra-ui/react';
-import { format } from 'date-fns';
-import { id as localeID } from 'date-fns/locale';
-import Link from 'next/link';
+import { Box, Image } from '@chakra-ui/react';
 import { useEffect, useMemo, useState } from 'react';
-import {
-  FaUsers,
-  FaEnvelopeOpenText,
-  FaNewspaper,
-  FaCalendarAlt,
-  FaUserCheck,
-  FaBookOpen,
-  FaChevronRight,
-  FaGraduationCap,
-} from 'react-icons/fa';
-import { FiHelpCircle } from 'react-icons/fi';
 
-import HeroSection from '~/lib/components/HeroSection';
 import OnlineNow from '~/lib/components/OnlineNow';
-import SectionHeader from '~/lib/components/SectionHeader';
-import { storageUrl } from '~/lib/context/baseUrl';
 import {
   POSKU_SUGGESTION_POOL,
   mixSuggestions,
@@ -39,259 +12,72 @@ import rawKalender from '~/lib/data/kalender_posku.json';
 import { listEvents, listNews } from '~/lib/services/contentService';
 import type { EventItem } from '~/lib/types/event';
 import type { NewsItem } from '~/lib/types/news';
-import { contentDetailHref, MENU_HREF } from '~/lib/utils/homeLinks';
 import type { KalenderData } from '~/lib/utils/kalender';
 import { upcomingEvents } from '~/lib/utils/kalender';
 
 import DataChatBox from './components/DataChatBox';
+import HomeAmal from './components/home/HomeAmal';
+import HomeClose from './components/home/HomeClose';
+import HomeHero from './components/home/HomeHero';
+import HomeSection from './components/home/HomeSection';
+import KabarFeed from './components/home/KabarFeed';
+import LayananChapters from './components/home/LayananChapters';
 import KalenderAgenda from './components/KalenderAgenda';
-import MainMenus from './components/MainMenus';
 
-const LoadingSection = () => (
-  <Center py={8}>
-    <Spinner size="md" color="brand.500" thickness="3px" />
-  </Center>
-);
+/*
+ * Beranda (taste-skill 2.5): kind service · palet dari logo POSKU (oranye
+ * #EE8A2A) + cokelat Kuttab (#3A2A23), alasan: warna lembaga sendiri dari
+ * logo & kalender cetak KAF · huruf red-hat · hero split (versi ponsel:
+ * kolom aplikasi 640px) · momen pinned-chapters (Layanan) · close-type ·
+ * footer-dark · ritme space · tombol arrow.
+ */
 
-const EmptySection = ({ message }: { message: string }) => {
-  const emptyBg = useColorModeValue('gray.50', 'gray.800');
-  const emptyBorder = useColorModeValue('gray.200', 'gray.700');
-  const emptyTextColor = useColorModeValue('gray.600', 'gray.400');
+function useHomeContent() {
+  const [news, setNews] = useState<NewsItem[]>([]);
+  const [events, setEvents] = useState<EventItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    Promise.allSettled([listNews(), listEvents()]).then(([n, e]) => {
+      if (n.status === 'fulfilled') setNews(n.value);
+      if (e.status === 'fulfilled') setEvents(e.value);
+      setLoading(false);
+    });
+  }, []);
+  return { news, events, loading };
+}
 
-  return (
-    <Box
-      bg={emptyBg}
-      border="1px dashed"
-      borderColor={emptyBorder}
-      borderRadius="card"
-      p={6}
-      textAlign="center"
-    >
-      <Text color={emptyTextColor} fontSize="sm">
-        {message}
-      </Text>
-    </Box>
+function useChatSuggestions(
+  today: Date | null,
+  nextAgendaName: string | undefined,
+  events: EventItem[]
+) {
+  // Urutan tetap saat render server, lalu diacak di klien + 1–2 pertanyaan
+  // dinamis dari agenda/acara terdekat.
+  const [list, setList] = useState<string[]>(() =>
+    mixSuggestions(POSKU_SUGGESTION_POOL, [], false)
   );
-};
-
-const NewsSection = ({
-  newsItems,
-  loading,
-}: {
-  newsItems: NewsItem[];
-  loading: boolean;
-}) => {
-  const publishedNews = newsItems
-    .filter((news) => news.isPublished)
-    .sort(
-      (a, b) =>
-        new Date(b.publishDate).getTime() - new Date(a.publishDate).getTime()
-    )
-    .slice(0, 10);
-  const cardBg = useColorModeValue('white', 'gray.800');
-  const dateColor = useColorModeValue('gray.600', 'gray.300');
-  const titleColor = useColorModeValue('gray.800', 'gray.50');
-  const mutedColor = useColorModeValue('gray.400', 'gray.500');
-
-  return (
-    <Box>
-      <SectionHeader
-        title="Berita Terbaru"
-        icon={FaNewspaper}
-        viewAllLink="/news"
-        viewAllText="Lihat Semua Berita"
-      />
-      {loading && <LoadingSection />}
-      {!loading && publishedNews.length > 0 && (
-        <VStack spacing={2.5} align="stretch">
-          {publishedNews.map((news) => (
-            <Box
-              as={Link}
-              href={contentDetailHref('/news', news.slug)}
-              key={news.id}
-              bg={cardBg}
-              borderRadius="card"
-              boxShadow="soft"
-              p={3.5}
-              transition="box-shadow 160ms ease, transform 160ms ease"
-              _hover={{ boxShadow: 'card', transform: 'translateY(-1px)' }}
-            >
-              <HStack align="flex-start" spacing={3}>
-                <Flex
-                  boxSize="38px"
-                  align="center"
-                  justify="center"
-                  borderRadius="lg"
-                  bg="blue.50"
-                  color="blue.500"
-                  flexShrink={0}
-                >
-                  <Icon as={FaNewspaper} boxSize={4} />
-                </Flex>
-                <Box flex={1} minW={0}>
-                  <Text
-                    fontSize="10px"
-                    fontWeight={700}
-                    letterSpacing="0.08em"
-                    textTransform="uppercase"
-                    color={dateColor}
-                  >
-                    {format(new Date(news.publishDate), 'dd MMM yyyy', {
-                      locale: localeID,
-                    })}
-                  </Text>
-                  <Text
-                    mt={0.5}
-                    fontSize="sm"
-                    fontWeight={600}
-                    lineHeight="short"
-                    color={titleColor}
-                    noOfLines={2}
-                  >
-                    {news.title}
-                  </Text>
-                </Box>
-                <Icon
-                  as={FaChevronRight}
-                  boxSize={3}
-                  mt={1.5}
-                  color={mutedColor}
-                  flexShrink={0}
-                />
-              </HStack>
-            </Box>
-          ))}
-        </VStack>
-      )}
-      {!loading && publishedNews.length === 0 && (
-        <EmptySection message="Belum ada berita yang dipublikasikan" />
-      )}
-    </Box>
-  );
-};
-
-const EventsSection = ({
-  eventItems,
-  loading,
-}: {
-  eventItems: EventItem[];
-  loading: boolean;
-}) => {
-  const activeEvents = eventItems
-    .filter((event) => event.isActive)
-    .sort(
-      (a, b) =>
-        new Date(b.startDate).getTime() - new Date(a.startDate).getTime()
-    )
-    .slice(0, 10);
-  const cardBg = useColorModeValue('white', 'gray.800');
-  const dateColor = useColorModeValue('teal.600', 'teal.300');
-  const pastEventTextColor = useColorModeValue('gray.400', 'gray.500');
-  const activeEventTextColor = useColorModeValue('gray.800', 'gray.50');
-  const mutedColor = useColorModeValue('gray.400', 'gray.500');
-
-  return (
-    <Box>
-      <SectionHeader
-        title="Acara & Kegiatan"
-        icon={FaCalendarAlt}
-        viewAllLink="/events"
-        viewAllText="Lihat Semua Acara"
-      />
-      {loading && <LoadingSection />}
-      {!loading && activeEvents.length > 0 && (
-        <VStack spacing={2.5} align="stretch">
-          {activeEvents.map((event) => {
-            const isEventPast = new Date(event.endDate) < new Date();
-            const eventTextColor = isEventPast
-              ? pastEventTextColor
-              : activeEventTextColor;
-
-            return (
-              <Box
-                as={Link}
-                href={contentDetailHref('/events', event.slug)}
-                key={event.id}
-                bg={cardBg}
-                borderRadius="card"
-                boxShadow="soft"
-                p={3.5}
-                color={eventTextColor}
-                transition="box-shadow 160ms ease, transform 160ms ease"
-                _hover={{ boxShadow: 'card', transform: 'translateY(-1px)' }}
-              >
-                <HStack align="flex-start" spacing={3}>
-                  <Flex
-                    boxSize="38px"
-                    align="center"
-                    justify="center"
-                    borderRadius="lg"
-                    bg="teal.50"
-                    color="teal.600"
-                    flexShrink={0}
-                  >
-                    <Icon as={FaCalendarAlt} boxSize={3.5} />
-                  </Flex>
-                  <Box flex={1} minW={0}>
-                    <Text
-                      fontSize="10px"
-                      fontWeight={700}
-                      letterSpacing="0.08em"
-                      textTransform="uppercase"
-                      color={dateColor}
-                    >
-                      {format(new Date(event.startDate), 'dd MMM yyyy', {
-                        locale: localeID,
-                      })}
-                    </Text>
-                    <Text
-                      as="div"
-                      mt={0.5}
-                      fontSize="sm"
-                      fontWeight={600}
-                      lineHeight="short"
-                      noOfLines={2}
-                    >
-                      {event.title}
-                    </Text>
-                  </Box>
-                  <Icon
-                    as={FaChevronRight}
-                    boxSize={3}
-                    mt={1.5}
-                    color={mutedColor}
-                    flexShrink={0}
-                  />
-                </HStack>
-              </Box>
-            );
-          })}
-        </VStack>
-      )}
-      {!loading && activeEvents.length === 0 && (
-        <EmptySection message="Belum ada acara yang tersedia" />
-      )}
-    </Box>
-  );
-};
+  useEffect(() => {
+    if (!today) return;
+    const dynamic: string[] = [];
+    if (nextAgendaName)
+      dynamic.push(`Kapan ${nextAgendaName} dan apa kegiatannya?`);
+    const nextEvent = events
+      .filter((e) => new Date(e.startDate).getTime() >= today.getTime())
+      .sort(
+        (a, b) =>
+          new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
+      )[0];
+    if (nextEvent) dynamic.push(`Apa detail acara ${nextEvent.title}?`);
+    setList(mixSuggestions(POSKU_SUGGESTION_POOL, dynamic));
+  }, [today, nextAgendaName, events]);
+  return list;
+}
 
 const Home = () => {
-  const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
-  const [newsLoading, setNewsLoading] = useState(true);
-  const [eventItems, setEventItems] = useState<EventItem[]>([]);
-  const [eventsLoading, setEventsLoading] = useState(true);
+  const { news, events, loading } = useHomeContent();
 
-  useEffect(() => {
-    listNews()
-      .then(setNewsItems)
-      .finally(() => setNewsLoading(false));
-    listEvents()
-      .then(setEventItems)
-      .finally(() => setEventsLoading(false));
-  }, []);
-
-  // `today` dihitung setelah mount agar hasil render server (UTC) dan klien
-  // (zona waktu pengguna) konsisten — menghindari hydration mismatch.
+  // `today` dihitung setelah mount agar render server (UTC) dan klien
+  // konsisten — menghindari hydration mismatch.
   const [today, setToday] = useState<Date | null>(null);
   useEffect(() => {
     setToday(new Date());
@@ -303,97 +89,63 @@ const Home = () => {
     return { data, upcoming };
   }, [today]);
 
-  // Saran TanyaPOSKU: urutan tetap saat render server, lalu diacak di klien
-  // + 1–2 pertanyaan dinamis dari agenda/acara terdekat.
-  const [chatSuggestions, setChatSuggestions] = useState<string[]>(() =>
-    mixSuggestions(POSKU_SUGGESTION_POOL, [], false)
+  const suggestions = useChatSuggestions(
+    today,
+    kalender.upcoming[0]?.name,
+    events
   );
-  useEffect(() => {
-    if (!today) return;
-    const dynamic: string[] = [];
-    const nextAgenda = kalender.upcoming[0];
-    if (nextAgenda)
-      dynamic.push(`Kapan ${nextAgenda.name} dan apa kegiatannya?`);
-    const nextEvent = eventItems
-      .filter((e) => new Date(e.startDate).getTime() >= today.getTime())
-      .sort(
-        (a, b) =>
-          new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
-      )[0];
-    if (nextEvent) dynamic.push(`Apa detail acara ${nextEvent.title}?`);
-    setChatSuggestions(mixSuggestions(POSKU_SUGGESTION_POOL, dynamic));
-  }, [today, kalender.upcoming, eventItems]);
 
   return (
-    <VStack spacing={{ base: 7, md: 8 }} align="stretch" w="100%">
-      <HeroSection />
+    <Box w="100%">
+      <HomeHero next={kalender.upcoming[0]} />
 
-      <Box>
-        <SectionHeader title="Menu Utama" />
-        <MainMenus
-          items={[
-            {
-              label: 'Tentang POSKU',
-              href: MENU_HREF.tentang,
-              imageUrl: `${storageUrl}/logo_posku.png`,
-            },
-            {
-              label: 'Muslimah Center',
-              href: MENU_HREF.muslimah_center,
-              imageUrl: `${storageUrl}/mc_light.png`,
-            },
-            {
-              label: 'Pengurus',
-              href: MENU_HREF.pengurus,
-              icon: FaUsers,
-            },
-            {
-              label: 'Kalender POSKU',
-              href: MENU_HREF.kalender,
-              icon: FaCalendarAlt,
-            },
-            {
-              label: 'Kalender Akademik',
-              href: MENU_HREF.kalender_akademik,
-              icon: FaGraduationCap,
-            },
-            {
-              label: 'Newsletter',
-              href: MENU_HREF.newsletter,
-              icon: FaEnvelopeOpenText,
-            },
-            {
-              label: 'Quiz',
-              href: MENU_HREF.quiz,
-              icon: FiHelpCircle,
-            },
-            {
-              label: 'Kehadiran',
-              href: MENU_HREF.kehadiran,
-              icon: FaUserCheck,
-            },
-            {
-              label: 'Belajar',
-              href: MENU_HREF.belajar,
-              icon: FaBookOpen,
-            },
-          ]}
+      <HomeSection
+        id="agenda"
+        title="Agenda POSKU yang akan datang"
+        lead="Kajian, rapat, dan libur Kuttab, diurut dari yang paling dekat."
+      >
+        <Image
+          src="/images/home/mukhayam.jpg"
+          alt="Santri mendengarkan arahan saat mukhayam di bumi perkemahan"
+          w="100%"
+          sx={{ aspectRatio: '16 / 7' }}
+          objectFit="cover"
+          objectPosition="50% 70%"
+          borderRadius="card"
+          mb={5}
         />
-      </Box>
+        <KalenderAgenda
+          upcoming={kalender.upcoming}
+          ongoing={kalender.data.ongoing_programs}
+          today={today}
+        />
+      </HomeSection>
 
-      <OnlineNow />
+      <HomeSection
+        id="layanan"
+        title="Layanan POSKU untuk wali, santri, dan komunitas"
+        lead="Tiga pintu masuk, sesuai keperluan Anda."
+      >
+        <LayananChapters />
+      </HomeSection>
 
-      <NewsSection newsItems={newsItems} loading={newsLoading} />
-      <EventsSection eventItems={eventItems} loading={eventsLoading} />
+      <HomeSection
+        id="kabar"
+        title="Kabar dan kegiatan POSKU"
+        lead="Berita terbaru dan kegiatan yang sudah berjalan."
+      >
+        <KabarFeed news={news} events={events} loading={loading} />
+      </HomeSection>
 
-      {/* Kalender POSKU — diletakkan di bagian paling bawah */}
-      <KalenderAgenda
-        upcoming={kalender.upcoming}
-        ongoing={kalender.data.ongoing_programs}
-        today={today}
-      />
+      <HomeSection
+        id="amal"
+        title="Amal POSKU yang sedang berjalan"
+        lead="Ikut berwakaf dan bersedekah lewat program yang dikelola POSKU."
+      >
+        <HomeAmal />
+      </HomeSection>
 
-      <Box h={{ base: '20px', md: '40px' }} />
+      <HomeClose online={<OnlineNow />} />
 
       {/* Chat informasi publik POSKU (RAG: modul, kalender, konten situs) */}
       <DataChatBox
@@ -410,9 +162,9 @@ const Home = () => {
           'Merangkum dari modul & kalender...',
           'Menyusun jawaban...',
         ]}
-        suggestions={chatSuggestions}
+        suggestions={suggestions}
       />
-    </VStack>
+    </Box>
   );
 };
 

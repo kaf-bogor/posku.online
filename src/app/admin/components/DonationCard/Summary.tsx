@@ -35,7 +35,7 @@ export default function Summary({ summary, isDefaultExpanded = false }: Props) {
       <Button
         onClick={() => setIsExpanded(!isExpanded)}
         variant="link"
-        colorScheme="teal"
+        colorScheme="brand"
         size="sm"
       >
         {isExpanded ? 'Read Less' : 'Read More'}

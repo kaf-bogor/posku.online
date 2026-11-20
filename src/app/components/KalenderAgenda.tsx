@@ -10,9 +10,7 @@ import {
   useColorModeValue,
 } from '@chakra-ui/react';
 import { useContext } from 'react';
-import { FaCalendarAlt } from 'react-icons/fa';
 
-import SectionHeader from '~/lib/components/SectionHeader';
 import { AppContext } from '~/lib/context/app';
 import type { KalenderEvent, KalenderOngoing } from '~/lib/utils/kalender';
 import {
@@ -182,13 +180,6 @@ export default function KalenderAgenda({
 
   return (
     <Box>
-      <SectionHeader
-        title="Kalender POSKU"
-        icon={FaCalendarAlt}
-        viewAllLink="/kalender_posku"
-        viewAllText="Lihat Semua Kegiatan"
-      />
-
       {upcoming.length === 0 && programs.length === 0 ? (
         <Text color={muted} fontSize="sm">
           Belum ada kegiatan terjadwal. Cek lagi setelah rapat pengurus
