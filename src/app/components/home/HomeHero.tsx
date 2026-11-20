@@ -7,11 +7,9 @@ import {
   Heading,
   Image,
   Text,
-  VStack,
   useColorModeValue,
 } from '@chakra-ui/react';
 import { keyframes } from '@emotion/react';
-import NextLink from 'next/link';
 
 import { openChat } from '~/app/components/DataChatBox';
 import type { KalenderEvent } from '~/lib/utils/kalender';
@@ -84,64 +82,23 @@ export default function HomeHero({ next }: { next?: KalenderEvent }) {
       aria-labelledby="hero-title"
       direction="column"
       minH={HERO_MIN_H}
-      pt={{ base: 4, md: 6 }}
+      pt={{ base: 2, md: 4 }}
       pb={NAV_CLEAR}
       data-enter=""
-      gap={6}
     >
-      <VStack align="stretch" spacing={4}>
-        <Heading
-          as="h1"
-          id="hero-title"
-          fontSize={{ base: '40px', md: '48px' }}
-          lineHeight="1.05"
-          letterSpacing="-0.035em"
-          fontWeight={400}
-          sx={enterSx(0)}
-        >
-          Persatuan orang tua santri Kuttab Al-Fatih Bogor
-        </Heading>
-        <Text
-          fontSize="17px"
-          lineHeight="1.5"
-          color="muted"
-          maxW="40ch"
-          sx={enterSx(80)}
-        >
-          Agenda kajian, kabar kegiatan, amal, dan ruang belajar untuk keluarga
-          santri. Ada pertanyaan? TanyaPOSKU menjawab dari modul, kalender, dan
-          isi situs ini.
-        </Text>
-        <VStack align="stretch" spacing={3} pt={1} sx={enterSx(160)}>
-          <Button
-            colorScheme="brand"
-            size="lg"
-            h="48px"
-            rightIcon={<ArrowIcon />}
-            onClick={openChat}
-          >
-            Tanya POSKU
-          </Button>
-          <Button
-            as={NextLink}
-            href="#agenda"
-            variant="outline"
-            size="lg"
-            h="48px"
-            borderColor={hairline}
-          >
-            Lihat agenda
-          </Button>
-        </VStack>
-      </VStack>
+      {/* Judul tetap ada untuk pembaca layar & mesin pencari; tampilan
+          hero sepenuhnya foto (nama POSKU sudah ada di header). */}
+      <Heading as="h1" id="hero-title" srOnly>
+        Persatuan orang tua santri Kuttab Al-Fatih Bogor
+      </Heading>
 
       <Box
         position="relative"
         flex={1}
-        minH="240px"
+        minH="420px"
         borderRadius="card"
         overflow="hidden"
-        sx={enterSx(240)}
+        sx={enterSx(0)}
       >
         <Image
           src="/images/home/penyambutan.jpg"
@@ -151,46 +108,60 @@ export default function HomeHero({ next }: { next?: KalenderEvent }) {
           w="100%"
           h="100%"
           objectFit="cover"
-          objectPosition="12% 30%"
+          objectPosition="22% 30%"
         />
-        {label ? (
-          <Box
-            position="absolute"
-            left={4}
-            bottom={4}
-            maxW="260px"
-            bg={card}
-            border="1px solid"
-            borderColor={hairline}
-            borderRadius="lg"
-            px={3.5}
-            py={2.5}
-          >
-            <Flex align="center" gap={2}>
-              <Box
-                w="7px"
-                h="7px"
-                borderRadius="full"
-                bg="brand.400"
-                sx={{
-                  animation: `${breathe} 2.4s ease-in-out infinite`,
-                  '@media (prefers-reduced-motion: reduce)': {
-                    animation: 'none',
-                  },
-                }}
-              />
-              <Text fontSize="xs" color="muted">
-                Kegiatan berikutnya
+
+        {/* Panel padat di bawah foto: kegiatan berikutnya + aksi utama. */}
+        <Box
+          position="absolute"
+          left={3}
+          right={3}
+          bottom={3}
+          bg={card}
+          border="1px solid"
+          borderColor={hairline}
+          borderRadius="xl"
+          p={3.5}
+          sx={enterSx(160)}
+        >
+          {label ? (
+            <Box mb={3}>
+              <Flex align="center" gap={2}>
+                <Box
+                  w="7px"
+                  h="7px"
+                  borderRadius="full"
+                  bg="brand.400"
+                  sx={{
+                    animation: `${breathe} 2.4s ease-in-out infinite`,
+                    '@media (prefers-reduced-motion: reduce)': {
+                      animation: 'none',
+                    },
+                  }}
+                />
+                <Text fontSize="xs" color="muted">
+                  Kegiatan berikutnya
+                </Text>
+              </Flex>
+              <Text fontSize="md" fontWeight={600} mt={0.5} noOfLines={1}>
+                {label.name}
               </Text>
-            </Flex>
-            <Text fontSize="sm" fontWeight={600} mt={0.5} noOfLines={1}>
-              {label.name}
-            </Text>
-            <Text fontSize="xs" color="muted">
-              {label.when}
-            </Text>
-          </Box>
-        ) : null}
+              <Text fontSize="sm" color="muted">
+                {label.when}
+              </Text>
+            </Box>
+          ) : null}
+          <Button
+            colorScheme="brand"
+            size="lg"
+            h="48px"
+            w="100%"
+            rightIcon={<ArrowIcon />}
+            onClick={openChat}
+          >
+            Tanya POSKU
+          </Button>
+        </Box>
       </Box>
     </Flex>
   );
