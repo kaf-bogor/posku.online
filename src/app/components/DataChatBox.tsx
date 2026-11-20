@@ -23,6 +23,7 @@ import {
   FiMessageSquare,
 } from 'react-icons/fi';
 
+import useAuth from '~/lib/hooks/useAuth';
 import { prepareAssistantMarkdown } from '~/lib/utils/waLink';
 
 import AssistantMarkdown from './AssistantMarkdown';
@@ -89,6 +90,65 @@ const DEFAULT_SUGGESTIONS = [
 const SUGGESTION_PAGE_SIZE = 3;
 const SUGGESTION_ROTATE_MS = 8000;
 
+/* ----------------------------- login gate ----------------------------- */
+
+function useChatLogin(requireLogin: boolean) {
+  const { user, loading, login } = useAuth();
+  return { needsLogin: requireLogin && !user, authLoading: loading, login };
+}
+
+function ChatLoginPrompt({
+  show,
+  loading,
+  onLogin,
+  colors,
+}: {
+  show: boolean;
+  loading: boolean;
+  onLogin: () => void;
+  colors: {
+    borderColor: string;
+    surfaceBg: string;
+    headerText: string;
+    mutedText: string;
+    accent: string;
+    accentHover: string;
+  };
+}) {
+  if (!show) return null;
+  return (
+    <VStack
+      align="stretch"
+      spacing={3}
+      mt={5}
+      p={4}
+      borderRadius="12px"
+      border="1px solid"
+      borderColor={colors.borderColor}
+      bg={colors.surfaceBg}
+    >
+      <Text fontSize="14px" fontWeight={600} color={colors.headerText}>
+        Masuk untuk mulai bertanya
+      </Text>
+      <Text fontSize="13px" color={colors.mutedText} lineHeight="1.5">
+        Gunakan akun Google apa saja. Ini membantu kami menjaga layanan tetap
+        lancar dan bebas penyalahgunaan.
+      </Text>
+      <Button
+        onClick={onLogin}
+        isLoading={loading}
+        color="white"
+        bg={colors.accent}
+        _hover={{ bg: colors.accentHover }}
+        borderRadius="10px"
+        fontSize="14px"
+      >
+        Masuk dengan Google
+      </Button>
+    </VStack>
+  );
+}
+
 /* ----------------------------- component ----------------------------- */
 
 export default function DataChatBox({
@@ -102,6 +162,7 @@ export default function DataChatBox({
   introLine = 'Tanyakan data santri & wali santri',
   showCount = true,
   sourceNote = '· sumber data tahun 2025–2027',
+  requireLogin = false,
 }: {
   api?: string;
   title?: string;
@@ -113,7 +174,11 @@ export default function DataChatBox({
   introLine?: string;
   showCount?: boolean;
   sourceNote?: string;
+  /** Wajib login Google (akun apa saja) sebelum bisa bertanya. */
+  requireLogin?: boolean;
 }) {
+  const { needsLogin, authLoading, login } = useChatLogin(requireLogin);
+
   const transport = useMemo(() => new TextStreamChatTransport({ api }), [api]);
   const { messages, sendMessage, stop, status, error } = useChat({
     transport,
@@ -488,7 +553,20 @@ export default function DataChatBox({
               </Text>
             </VStack>
 
-            <VStack align="stretch" spacing={2} mt={5}>
+            <ChatLoginPrompt
+              show={needsLogin}
+              loading={authLoading}
+              onLogin={login}
+              colors={{
+                borderColor,
+                surfaceBg,
+                headerText,
+                mutedText,
+                accent,
+                accentHover,
+              }}
+            />
+            <VStack align="stretch" spacing={2} mt={5} hidden={needsLogin}>
               <Text
                 fontSize="11px"
                 fontWeight={600}
@@ -516,7 +594,11 @@ export default function DataChatBox({
                   px={3}
                   whiteSpace="normal"
                   sx={{ animation: `${fadeUpAnim} 0.28s ease-out both` }}
-                  _hover={{ borderColor: accent, color: accent, bg: surfaceBg }}
+                  _hover={{
+                    borderColor: accent,
+                    color: accent,
+                    bg: surfaceBg,
+                  }}
                   isDisabled={isBusy}
                   onClick={() => runSuggestion(s)}
                 >
@@ -717,6 +799,7 @@ export default function DataChatBox({
 
       {/* ===== Composer ===== */}
       <Box
+        hidden={needsLogin}
         borderTop="1px solid"
         borderColor={borderColor}
         bg={surfaceBg}

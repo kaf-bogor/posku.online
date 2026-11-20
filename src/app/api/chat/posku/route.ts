@@ -4,7 +4,7 @@ import {
   MAX_MESSAGE_CHARS,
   MAX_MESSAGES,
   chatWorkerHeaders,
-  requireSiteGate,
+  requireGoogleUser,
 } from '~/lib/auth/chatGate';
 
 export const maxDuration = 60;
@@ -26,9 +26,9 @@ function uiToSimple(messages: UIMessage[]): SimpleMessage[] {
 }
 
 export async function POST(req: Request) {
-  // Hanya pengunjung yang sudah lolos gerbang Turnstile.
-  if (!(await requireSiteGate())) {
-    return new Response('Unauthorized', { status: 403 });
+  // Hanya pengguna yang login dengan akun Google (akun apa saja).
+  if (!(await requireGoogleUser())) {
+    return new Response('Silakan masuk dengan akun Google.', { status: 401 });
   }
 
   let messages: UIMessage[];

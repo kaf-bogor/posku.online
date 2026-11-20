@@ -534,6 +534,7 @@ const Home = () => {
       {/* Chat informasi publik POSKU (RAG: modul, kalender, konten situs) */}
       <DataChatBox
         api="/api/chat/posku"
+        requireLogin
         title="TanyaPOSKU"
         assistantLabel="Asisten Informasi POSKU"
         introLine="Tanya kurikulum, kalender & konten"
