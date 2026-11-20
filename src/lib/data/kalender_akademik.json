@@ -1,0 +1,355 @@
+{
+  "academic_year": "2026/2027",
+  "calendars": [
+    {
+      "title": "Kuttab Awal",
+      "source_modul": "Modul Alam",
+      "events": [
+        { "date": "2026-07-14", "description": "Hari pertama santri masuk" },
+        {
+          "date": "2026-07-15 to 2026-07-28",
+          "description": "MOKA Santri Baru"
+        },
+        {
+          "date": "2026-07-18",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        { "date": "2026-07-28 to 2026-07-29", "description": "Mabit Santri" },
+        { "date": "2026-07-29", "description": "Pembukaan tema waktu" },
+        {
+          "date": "2026-08-01",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        { "date": "2026-08-17", "description": "Hari proklamasi" },
+        { "date": "2026-08-25", "description": "Libur Maulid Nabi" },
+        { "date": "2026-09-03", "description": "Pra mabit Kuttab Awal 1-2" },
+        { "date": "2026-09-04", "description": "Libur pasca pra mabit" },
+        {
+          "date": "2026-09-05",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        {
+          "date": "2026-09-15 to 2026-09-17",
+          "description": "Review dan ujian tema waktu (praktik-pemahaman)"
+        },
+        { "date": "2026-09-21", "description": "Pembukaan tema unsur" },
+        {
+          "date": "2026-10-03",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        {
+          "date": "2026-10-27 to 2026-10-30",
+          "description": "Review dan ujian tema unsur (praktik-pemahaman)"
+        },
+        { "date": "2026-11-02", "description": "Pembukaan Tema Energi" },
+        {
+          "date": "2026-11-07",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        {
+          "date": "2026-11-23 to 2026-11-26",
+          "description": "UAS Tilawah & UAS Olahraga"
+        },
+        {
+          "date": "2026-11-24 to 2026-11-27",
+          "description": "Review dan ujian tema Energi (praktik-pemahaman)"
+        },
+        {
+          "date": "2026-11-30 to 2026-12-04",
+          "description": "UAS Tahfizh dan Review materi smt 1"
+        },
+        {
+          "date": "2026-12-05",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        {
+          "date": "2026-12-07 to 2026-12-11",
+          "description": "Ujian Akhir Semester Pembelajaran Iman"
+        },
+        {
+          "date": "2026-12-14 to 2026-12-16",
+          "description": "Persiapan MHQ dan Parade Tasmi"
+        },
+        { "date": "2026-12-17", "description": "Parade Tasmi dan MHQ" },
+        { "date": "2026-12-19", "description": "Pembagian rapor" },
+        {
+          "date": "2026-12-21 to 2027-01-04",
+          "description": "Libur semester ganjil"
+        },
+        { "date": "2027-01-01", "description": "Libur Tahun baru Masehi" },
+        { "date": "2027-01-05", "description": "Libur Isra Mi'raj" },
+        { "date": "2027-01-06", "description": "Hari pertama santri masuk" },
+        {
+          "date": "2027-01-07",
+          "description": "Pembukaan tema Permukaan Bumi"
+        },
+        {
+          "date": "2027-01-09",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        {
+          "date": "2027-02-01 to 2027-02-03",
+          "description": "Review dan ujian tema permukaan bumi (praktik-pemahaman)"
+        },
+        { "date": "2027-02-04", "description": "Pembukaan tema makhluk hidup" },
+        { "date": "2027-02-06", "description": "Libur Nasional" },
+        { "date": "2027-02-09", "description": "Libur awal Ramadhan" },
+        {
+          "date": "2027-02-13",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        {
+          "date": "2027-03-01 to 2027-03-09",
+          "description": "Aktifitas i'tikaf"
+        },
+        { "date": "2027-03-09", "description": "Libur Nasional" },
+        {
+          "date": "2027-03-10 to 2027-03-11",
+          "description": "Hari Raya Idul Fitri 1448 H"
+        },
+        { "date": "2027-03-29", "description": "Hari pertama santri masuk" },
+        {
+          "date": "2027-03-31 to 2027-04-02",
+          "description": "Review dan Ujian tema makhluk hidup (praktik-pemahaman)"
+        },
+        {
+          "date": "2027-04-03",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        { "date": "2027-04-05", "description": "Pembukaan tema musim" },
+        {
+          "date": "2027-04-19 to 2027-04-21",
+          "description": "Review dan ujian tema musim (praktik-pemahaman)"
+        },
+        { "date": "2027-04-21", "description": "Pembukaan tema Tata Surya" },
+        { "date": "2027-05-01", "description": "Libur Nasional" },
+        { "date": "2027-05-06", "description": "Libur Nasional" },
+        {
+          "date": "2027-05-08",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        { "date": "2027-05-17", "description": "Libur Hari Raya Qurban" },
+        {
+          "date": "2027-05-18 to 2027-05-20",
+          "description": "Libur Hari Tasyrik"
+        },
+        { "date": "2027-05-20", "description": "Libur Nasional" },
+        {
+          "date": "2027-05-30 to 2027-06-04",
+          "description": "Review & ujian tema Tata Surya (praktik-pemahaman)"
+        },
+        {
+          "date": "2027-05-31 to 2027-06-04",
+          "description": "UAS Tilawah & UAS Olahraga"
+        },
+        { "date": "2027-06-01", "description": "Libur Nasional" },
+        {
+          "date": "2027-06-05",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        {
+          "date": "2027-06-07 to 2027-06-11",
+          "description": "UAS Tahfizh dan review materi smt.2"
+        },
+        {
+          "date": "2027-06-14 to 2027-06-18",
+          "description": "Ujian Akhir Semester Pembelajaran Iman"
+        },
+        { "date": "2027-06-21 to 2027-06-25", "description": "Pekan Ukhuwah" },
+        { "date": "2027-06-26", "description": "Pembagian rapor" },
+        {
+          "date": "2027-07-05 to 2027-07-09",
+          "description": "Libur Semester Genap"
+        },
+        { "date": "2027-07-13", "description": "Hari pertama santri masuk" },
+        { "date": "2027-07-17", "description": "Kajian Bulanan Orangtua (KBO)" }
+      ]
+    },
+    {
+      "title": "Qonuni",
+      "source_modul": "Modul Tadabbur",
+      "events": [
+        { "date": "2026-07-13", "description": "Hari pertama santri masuk" },
+        { "date": "2026-07-15 to 2026-07-17", "description": "MOKA Santri" },
+        {
+          "date": "2026-07-17",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        {
+          "date": "2026-07-20",
+          "description": "Pembukaan tadabbur tema 1 surah an-Naba"
+        },
+        {
+          "date": "2026-08-01",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        {
+          "date": "2026-08-04 to 2026-08-05",
+          "description": "Review ujian tadabbur tema 1 surah an-Naba (praktik-pemahaman)"
+        },
+        {
+          "date": "2026-08-06",
+          "description": "Pembukaan tadabbur tema 2 surah an-Naba"
+        },
+        { "date": "2026-08-17", "description": "Hari proklamasi" },
+        { "date": "2026-08-25", "description": "Libur Maulid Nabi" },
+        {
+          "date": "2026-09-05",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        {
+          "date": "2026-09-07 to 2026-09-08",
+          "description": "Review ujian tadabbur tema 2 surah an-Naba (praktik-pemahaman)"
+        },
+        { "date": "2026-09-09 to 2026-09-10", "description": "Kemah" },
+        { "date": "2026-09-11", "description": "Libur pasca kemah" },
+        {
+          "date": "2026-09-14",
+          "description": "Pembukaan tadabbur tema 3 surah an-Naba"
+        },
+        {
+          "date": "2026-10-03",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        {
+          "date": "2026-11-07",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        {
+          "date": "2026-11-23 to 2026-11-25",
+          "description": "Review ujian tadabbur tema 3 surah an-Naba (praktik-pemahaman)"
+        },
+        {
+          "date": "2026-11-26 to 2026-12-04",
+          "description": "Review materi smt 1"
+        },
+        {
+          "date": "2026-11-30 to 2026-12-04",
+          "description": "UAS Tilawah & UAS Olahraga"
+        },
+        {
+          "date": "2026-12-05",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        {
+          "date": "2026-12-07 to 2026-12-11",
+          "description": "Ujian Akhir Semester Pembelajaran Iman"
+        },
+        {
+          "date": "2026-12-14 to 2026-12-16",
+          "description": "Persiapan MHQ dan Parade Tasmi"
+        },
+        { "date": "2026-12-17", "description": "Parade Tasmi dan MHQ" },
+        { "date": "2026-12-19", "description": "Pembagian rapor" },
+        {
+          "date": "2026-12-21 to 2027-01-04",
+          "description": "Libur semester ganjil"
+        },
+        { "date": "2027-01-01", "description": "Libur Tahun baru Masehi" },
+        { "date": "2027-01-05", "description": "Libur Isra Mi'raj" },
+        { "date": "2027-01-06", "description": "Hari pertama santri masuk" },
+        {
+          "date": "2027-01-07",
+          "description": "Pembukaan tema 1 tadabbur surah an-Nazi'at"
+        },
+        {
+          "date": "2027-01-09",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        { "date": "2027-01-14", "description": "Hari pertama santri masuk" },
+        {
+          "date": "2027-01-18",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        {
+          "date": "2027-02-03 to 2027-02-05",
+          "description": "Review ujian tadabbur tema 1 surah an-Nazi'at (praktik-pemahaman)"
+        },
+        { "date": "2027-02-06", "description": "Libur Nasional" },
+        {
+          "date": "2027-02-06",
+          "description": "Pembukaan tadabbur tema 2 surah an-Naba"
+        },
+        {
+          "date": "2027-02-08",
+          "description": "Pembukaan tema 2 tadabbur surah an-Nazi'at"
+        },
+        { "date": "2027-02-09", "description": "Libur awal Ramadhan" },
+        {
+          "date": "2027-02-13",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        { "date": "2027-03-01", "description": "Perkiraan awal libur i'tikaf" },
+        {
+          "date": "2027-03-01 to 2027-03-09",
+          "description": "Aktifitas i'tikaf"
+        },
+        {
+          "date": "2027-03-10 to 2027-03-11",
+          "description": "Hari Raya Idul Fitri 1448 H"
+        },
+        {
+          "date": "2027-03-12 to 2027-03-25",
+          "description": "Libur Hari Raya Idul Fitri"
+        },
+        { "date": "2027-03-29", "description": "Santri masuk setelah libur" },
+        {
+          "date": "2027-03-30 to 2027-03-31",
+          "description": "Review ujian tadabbur tema 2 surah an-Nazi'at (praktik-pemahaman)"
+        },
+        {
+          "date": "2027-04-01",
+          "description": "Pembukaan tema 3 tadabbur surah an-Nazi'at"
+        },
+        {
+          "date": "2027-04-03",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        { "date": "2027-04-20 to 2027-04-22", "description": "Kemah" },
+        { "date": "2027-04-23", "description": "Libur pasca kemah" },
+        {
+          "date": "2027-04-27 to 2027-04-28",
+          "description": "Review ujian tadabbur tema 3 surah an-Nazi'at (praktik-pemahaman)"
+        },
+        {
+          "date": "2027-04-29",
+          "description": "Pembukaan tema 4 tadabbur surah an-Nazi'at"
+        },
+        { "date": "2027-05-01", "description": "Libur Nasional" },
+        { "date": "2027-05-06", "description": "Libur Nasional" },
+        {
+          "date": "2027-05-08",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        {
+          "date": "2027-05-17 to 2027-05-20",
+          "description": "Libur Hari Raya Qurban"
+        },
+        {
+          "date": "2027-05-31 to 2027-06-04",
+          "description": "Review dan ujian tema tadabbur 4 surah an-Nazi'at (praktik-pemahaman)"
+        },
+        {
+          "date": "2027-05-31 to 2027-06-04",
+          "description": "UAS Tilawah & UAS Olahraga"
+        },
+        {
+          "date": "2027-06-05",
+          "description": "Kajian Bulanan Orangtua (KBO)"
+        },
+        {
+          "date": "2027-06-07 to 2027-06-11",
+          "description": "Review materi smt.2 & UAS Tilawah & UAS Olahraga"
+        },
+        {
+          "date": "2027-06-14 to 2027-06-18",
+          "description": "Ujian Akhir Semester Pembelajaran Iman"
+        },
+        { "date": "2027-06-21 to 2027-06-25", "description": "Pekan Ukhuwah" },
+        { "date": "2027-06-26", "description": "Pembagian rapor" },
+        { "date": "2027-07-13", "description": "Hari pertama santri masuk" },
+        { "date": "2027-07-17", "description": "Kajian Bulanan Orangtua (KBO)" }
+      ]
+    }
+  ]
+}

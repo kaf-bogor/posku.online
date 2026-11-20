@@ -48,12 +48,18 @@ export default function KalenderMonthView({
   holidays,
   targetDate,
   highlightKeys,
+  categories = ['event', 'rutin', 'insidential'],
+  categoryLabels,
 }: {
   events: KalenderEvent[];
   holidays: KalenderHoliday[];
   targetDate?: string;
   highlightKeys?: Set<string>;
+  categories?: KalenderKategori[];
+  categoryLabels?: Partial<Record<KalenderKategori, string>>;
 }) {
+  const labelOf = (kategori: KalenderKategori) =>
+    categoryLabels?.[kategori] ?? KATEGORI_LABEL[kategori];
   const today = useMemo(() => startOfDay(new Date()), []);
   const [cursor, setCursor] = useState({
     year: today.getFullYear(),
@@ -396,7 +402,7 @@ export default function KalenderMonthView({
                     fontSize="10px"
                     flexShrink={0}
                   >
-                    {KATEGORI_LABEL[ev.category as KalenderKategori]}
+                    {labelOf(ev.category as KalenderKategori)}
                   </Badge>
                 </HStack>
                 <Text fontSize="xs" color={muted} mt={0.5}>
@@ -433,18 +439,20 @@ export default function KalenderMonthView({
       </Box>
 
       <HStack spacing={3} wrap="wrap" fontSize="xs" color={muted}>
-        {(['event', 'rutin', 'insidential'] as KalenderKategori[]).map((k) => (
+        {categories.map((k) => (
           <HStack key={k} spacing={1}>
             <Badge colorScheme={KATEGORI_COLOR[k]} variant="subtle">
-              {KATEGORI_LABEL[k]}
+              {labelOf(k)}
             </Badge>
           </HStack>
         ))}
-        <HStack spacing={1}>
-          <Badge colorScheme="red" variant="subtle">
-            Libur
-          </Badge>
-        </HStack>
+        {holidays.length > 0 && (
+          <HStack spacing={1}>
+            <Badge colorScheme="red" variant="subtle">
+              Libur
+            </Badge>
+          </HStack>
+        )}
       </HStack>
     </VStack>
   );
