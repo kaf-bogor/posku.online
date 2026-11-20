@@ -86,7 +86,7 @@ export default function DonationCard({
             <VStack spacing={2} align="start">
               {target > 0 && (
                 <Badge
-                  colorScheme={progress >= 100 ? 'green' : 'blue'}
+                  colorScheme={progress >= 100 ? 'green' : 'brand'}
                   variant="solid"
                   borderRadius="full"
                   px={3}

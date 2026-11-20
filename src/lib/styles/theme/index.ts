@@ -1,7 +1,7 @@
 import type { StyleFunctionProps } from '@chakra-ui/react';
 import { extendTheme } from '@chakra-ui/react';
 
-import { colors } from './colors';
+import { colors, semanticTokens } from './colors';
 import { components } from './components';
 import { config } from './config';
 import { fonts } from './fonts';
@@ -9,6 +9,7 @@ import { fonts } from './fonts';
 const customTheme = extendTheme({
   fonts,
   colors,
+  semanticTokens,
   config,
   components,
   radii: {
@@ -16,15 +17,15 @@ const customTheme = extendTheme({
     panel: '24px',
   },
   shadows: {
-    card: '0 4px 20px rgba(15, 23, 42, 0.06)',
-    soft: '0 2px 10px rgba(15, 23, 42, 0.05)',
-    lift: '0 10px 30px rgba(15, 23, 42, 0.10)',
+    card: '0 4px 20px rgba(58, 42, 35, 0.06)',
+    soft: '0 2px 10px rgba(58, 42, 35, 0.05)',
+    lift: '0 10px 30px rgba(58, 42, 35, 0.10)',
   },
   styles: {
     global: (props: StyleFunctionProps) => ({
       'html, body': {
         bg: props.colorMode === 'light' ? 'gray.200' : 'gray.900',
-        color: props.colorMode === 'light' ? 'gray.900' : 'gray.50',
+        color: props.colorMode === 'light' ? 'bark.700' : 'gray.50',
         WebkitFontSmoothing: 'antialiased',
         textRendering: 'optimizeLegibility',
       },
@@ -33,7 +34,7 @@ const customTheme = extendTheme({
         overscrollBehaviorY: 'contain',
       },
       '::selection': {
-        bg: 'purple.200',
+        bg: 'brand.200',
         color: 'gray.900',
       },
       'h1, h2, h3, h4, h5, h6': {
@@ -41,7 +42,7 @@ const customTheme = extendTheme({
       },
       ':focus-visible': {
         outline: '3px solid',
-        outlineColor: 'purple.400',
+        outlineColor: 'brand.500',
         outlineOffset: '2px',
       },
     }),

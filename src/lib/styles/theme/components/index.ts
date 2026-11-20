@@ -2,8 +2,8 @@ import type { ComponentStyleConfig } from '@chakra-ui/react';
 
 import { Button } from './button';
 
-const FOCUS_RING = '0 0 0 1px #9F7AEA';
-const FOCUS_BORDER = 'purple.400';
+const FOCUS_RING = '0 0 0 1px #D9731A';
+const FOCUS_BORDER = 'brand.500';
 
 const Heading: ComponentStyleConfig = {
   baseStyle: {
@@ -58,7 +58,23 @@ const Textarea: ComponentStyleConfig = {
   },
 };
 
+// Tab soft-rounded: Chakra tidak punya warna mode gelap untuk tab terpilih.
+const Tabs: ComponentStyleConfig = {
+  variants: {
+    'soft-rounded': {
+      tab: {
+        _selected: {
+          bg: 'brand.100',
+          color: 'brand.700',
+          _dark: { bg: 'whiteAlpha.200', color: 'brand.200' },
+        },
+      },
+    },
+  },
+};
+
 export const components = {
+  Tabs,
   Button,
   Heading,
   Badge,

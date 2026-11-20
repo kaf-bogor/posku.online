@@ -302,49 +302,49 @@ export default function DataChatBox({
   // ---- palet liquid glass (iOS) ----
   const panelBg = useColorModeValue(
     'rgba(255,255,255,0.72)',
-    'rgba(15,19,28,0.6)'
+    'rgba(28,25,23,0.62)'
   );
   const convBg = useColorModeValue(
-    'rgba(247,249,252,0.45)',
-    'rgba(8,11,17,0.42)'
+    'rgba(250,250,249,0.45)',
+    'rgba(20,17,15,0.42)'
   );
   const surfaceBg = useColorModeValue(
     'rgba(255,255,255,0.5)',
-    'rgba(19,25,35,0.5)'
+    'rgba(41,37,36,0.5)'
   );
   const borderColor = useColorModeValue(
     'rgba(255,255,255,0.6)',
-    'rgba(150,165,190,0.22)'
+    'rgba(168,162,158,0.22)'
   );
   const panelShadow = useColorModeValue(
-    '0 20px 60px rgba(15,23,42,0.16)',
+    '0 20px 60px rgba(58,42,35,0.16)',
     '0 24px 70px rgba(0,0,0,0.5)'
   );
-  const fabBg = useColorModeValue(
-    'linear-gradient(135deg, rgba(129,140,248,0.92), rgba(37,99,235,0.88))',
-    'linear-gradient(135deg, rgba(129,140,248,0.6), rgba(37,99,235,0.55))'
-  );
+  const fabBg = useColorModeValue('#EE8A2A', '#F6AC5C');
   const fabBorder = useColorModeValue(
     'rgba(255,255,255,0.7)',
     'rgba(255,255,255,0.25)'
   );
-  const headerText = useColorModeValue('#0f172a', '#f1f5f9');
-  const mutedText = useColorModeValue('#64748b', '#94a3b8');
-  const accent = useColorModeValue('#2563eb', '#60a5fa');
-  const accentHover = useColorModeValue('#1d4ed8', '#3b82f6');
-  const userBubbleBg = useColorModeValue('#2563eb', '#2f6fed');
+  const headerText = useColorModeValue('#3A2A23', '#F5F5F4');
+  const mutedText = useColorModeValue('#78716C', '#A8A29E');
+  // Oranye tua (brand.600) sebagai latar dgn teks putih (>= 4.5:1);
+  // accentText utk teks oranye di atas panel gelap.
+  const accent = '#A9500B';
+  const accentHover = '#8A4209';
+  const accentText = useColorModeValue('#A9500B', '#F6AC5C');
+  const userBubbleBg = '#A9500B';
   const assistantBubbleBg = useColorModeValue(
     'rgba(255,255,255,0.82)',
-    'rgba(26,34,48,0.6)'
+    'rgba(41,37,36,0.6)'
   );
   const inputBg = useColorModeValue(
     'rgba(255,255,255,0.7)',
-    'rgba(21,27,39,0.55)'
+    'rgba(28,25,23,0.55)'
   );
-  const scrollTrackColor = useColorModeValue('#cbd5e1', '#334155');
+  const scrollTrackColor = useColorModeValue('#D6D3D1', '#44403C');
   const scrollbarColor = useColorModeValue(
-    '#cbd5e1 transparent',
-    '#334155 transparent'
+    '#D6D3D1 transparent',
+    '#44403C transparent'
   );
   const errorText = useColorModeValue('#b91c1c', '#fca5a5');
   const hoverBg = useColorModeValue('blackAlpha.50', 'whiteAlpha.100');
@@ -368,7 +368,7 @@ export default function DataChatBox({
           borderRadius="full"
           w={{ base: 12, md: 14 }}
           h={{ base: 12, md: 14 }}
-          color="white"
+          color="#3A2A23"
           border="1px solid"
           borderColor={fabBorder}
           icon={<FiMessageSquare size={22} />}
@@ -534,7 +534,7 @@ export default function DataChatBox({
               <Text
                 fontSize="12px"
                 fontWeight={600}
-                color={accent}
+                color={accentText}
                 letterSpacing="0.08em"
                 textTransform="uppercase"
               >
@@ -652,7 +652,7 @@ export default function DataChatBox({
                     borderRadius="14px 14px 2px 14px"
                     whiteSpace="pre-wrap"
                     wordBreak="break-word"
-                    boxShadow="0 1px 2px rgba(15,23,42,.12)"
+                    boxShadow="0 1px 2px rgba(58,42,35,.12)"
                   >
                     {text}
                   </Box>
@@ -667,7 +667,7 @@ export default function DataChatBox({
                     fontSize="14px"
                     borderRadius="2px 14px 14px 14px"
                     wordBreak="break-word"
-                    boxShadow="0 1px 3px rgba(15,23,42,.05)"
+                    boxShadow="0 1px 3px rgba(58,42,35,.05)"
                   >
                     <AssistantMarkdown text={prepareAssistantMarkdown(text)} />
                     {resultCount && (
@@ -678,7 +678,11 @@ export default function DataChatBox({
                         borderTop="1px dashed"
                         borderColor={borderColor}
                       >
-                        <Text color={accent} fontSize="12px" fontWeight={700}>
+                        <Text
+                          color={accentText}
+                          fontSize="12px"
+                          fontWeight={700}
+                        >
                           {resultCount}
                         </Text>
                         <Text color={mutedText} fontSize="12px">

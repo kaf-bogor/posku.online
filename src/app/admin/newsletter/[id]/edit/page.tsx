@@ -194,7 +194,7 @@ export default function EditNewsletterPage() {
           <NavButton
             variant="link"
             leftIcon={<FaArrowLeft />}
-            colorScheme="blue"
+            colorScheme="brand"
             mb={1}
             href={ADMIN_PATH}
           >
@@ -381,7 +381,7 @@ export default function EditNewsletterPage() {
                 Batal
               </NavButton>
               <Button
-                colorScheme="blue"
+                colorScheme="brand"
                 type="submit"
                 isLoading={saving}
                 loadingText="Menyimpan..."

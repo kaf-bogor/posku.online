@@ -92,7 +92,7 @@ export default function QuizPlayer({
     return (
       <Center py={10}>
         <VStack spacing={3}>
-          <Spinner size="lg" color="purple.500" />
+          <Spinner size="lg" color="brand.500" />
           <Text fontSize="sm" color="gray.500">
             Menyiapkan soal...
           </Text>
@@ -108,7 +108,7 @@ export default function QuizPlayer({
           <Text fontSize="sm" color="gray.500">
             Gagal memuat soal.
           </Text>
-          <Button size="sm" colorScheme="purple" onClick={load}>
+          <Button size="sm" colorScheme="brand" onClick={load}>
             Coba Lagi
           </Button>
         </VStack>
@@ -126,7 +126,7 @@ export default function QuizPlayer({
       <Center py={8}>
         <VStack spacing={4} textAlign="center">
           <Heading size="lg">{resultTitle(pct)}</Heading>
-          <Text fontSize="2xl" fontWeight="bold" color="purple.600">
+          <Text fontSize="2xl" fontWeight="bold" color="brand.600">
             {score} / {soal.length}
           </Text>
           <Text fontSize="sm" color="gray.500">
@@ -134,7 +134,7 @@ export default function QuizPlayer({
             {best != null ? ` · Terbaik: ${best}/${soal.length}` : ''}
           </Text>
           <HStack>
-            <Button colorScheme="purple" onClick={load}>
+            <Button colorScheme="brand" onClick={load}>
               Ulangi (soal baru)
             </Button>
           </HStack>
@@ -155,7 +155,7 @@ export default function QuizPlayer({
             Soal {idx + 1} dari {soal.length}
           </Text>
           {best != null && (
-            <Badge colorScheme="purple" variant="subtle" fontSize="10px">
+            <Badge colorScheme="brand" variant="subtle" fontSize="10px">
               Terbaik: {best}/{soal.length}
             </Badge>
           )}
@@ -164,7 +164,7 @@ export default function QuizPlayer({
           value={((idx + 1) / soal.length) * 100}
           size="sm"
           borderRadius="full"
-          colorScheme="purple"
+          colorScheme="brand"
         />
       </Box>
 
@@ -211,7 +211,7 @@ export default function QuizPlayer({
                 borderRadius="lg"
                 fontWeight="normal"
                 isDisabled={answered}
-                _hover={answered ? {} : { bg: 'purple.50' }}
+                _hover={answered ? {} : { bg: 'brand.50' }}
               >
                 <Text fontSize="sm" textAlign="left">
                   <b>{String.fromCharCode(65 + i)}.</b> {p}
@@ -243,7 +243,7 @@ export default function QuizPlayer({
       <HStack justify="flex-end">
         <Button
           size="sm"
-          colorScheme="purple"
+          colorScheme="brand"
           onClick={next}
           isDisabled={!answered}
         >

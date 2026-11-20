@@ -141,7 +141,7 @@ export default function TurnstileGate() {
 
         {status === 'verifying' && (
           <VStack spacing={2}>
-            <Spinner size="md" color="blue.500" />
+            <Spinner size="md" color="brand.600" />
             <Text fontSize="xs" color={muted}>
               Memverifikasi...
             </Text>

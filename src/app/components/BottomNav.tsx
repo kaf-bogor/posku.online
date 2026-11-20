@@ -30,10 +30,10 @@ export default function BottomNav() {
 
   const shellBg = useColorModeValue(
     'rgba(255, 255, 255, 0.94)',
-    'rgba(26, 32, 44, 0.94)'
+    'rgba(41, 37, 36, 0.94)'
   );
-  const activeBg = useColorModeValue('purple.100', 'purple.900');
-  const activeColor = useColorModeValue('purple.600', 'purple.200');
+  const activeBg = useColorModeValue('brand.100', 'brand.900');
+  const activeColor = useColorModeValue('brand.600', 'brand.200');
   const inactiveColor = useColorModeValue('gray.600', 'gray.400');
 
   return (
@@ -46,7 +46,7 @@ export default function BottomNav() {
       w="100%"
       maxWidth="640px"
       bg={shellBg}
-      boxShadow="0 -4px 20px rgba(15, 23, 42, 0.06)"
+      boxShadow="0 -4px 20px rgba(58, 42, 35, 0.06)"
       style={{ backdropFilter: 'blur(20px) saturate(160%)' }}
       px={2}
       pt={2}
@@ -76,7 +76,7 @@ export default function BottomNav() {
               transition="background-color 160ms ease, color 160ms ease, transform 120ms ease"
               _hover={{
                 color: activeColor,
-                bg: active ? activeBg : 'purple.50',
+                bg: active ? activeBg : 'brand.50',
               }}
               _active={{ transform: 'scale(0.96)' }}
             >

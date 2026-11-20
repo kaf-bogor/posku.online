@@ -72,7 +72,7 @@ export default function LessonPlayer({
           value={((idx + 1) / steps.length) * 100}
           size="sm"
           borderRadius="full"
-          colorScheme="purple"
+          colorScheme="brand"
         />
       </Box>
 
@@ -132,11 +132,11 @@ export default function LessonPlayer({
           Sebelumnya
         </Button>
         {isLast ? (
-          <Button size="sm" colorScheme="purple" onClick={() => onPractice?.()}>
+          <Button size="sm" colorScheme="brand" onClick={() => onPractice?.()}>
             Mulai Latihan
           </Button>
         ) : (
-          <Button size="sm" colorScheme="purple" onClick={() => go(idx + 1)}>
+          <Button size="sm" colorScheme="brand" onClick={() => go(idx + 1)}>
             Lanjut
           </Button>
         )}

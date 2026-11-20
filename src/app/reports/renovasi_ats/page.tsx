@@ -610,7 +610,7 @@ function TimelineItem({
         w={6}
         h={6}
         borderRadius="full"
-        bg={dailyKredit > 0 ? 'purple.500' : dotInactive}
+        bg={dailyKredit > 0 ? 'brand.500' : dotInactive}
         display="flex"
         alignItems="center"
         justifyContent="center"
@@ -731,7 +731,7 @@ export default function RenovasiAtsPage() {
   const cardBg = useColorModeValue('white', 'gray.700');
   const borderClr = useColorModeValue('gray.100', 'gray.600');
   const subtitleColor = useColorModeValue('gray.500', 'gray.400');
-  const labelPurple = useColorModeValue('purple.600', 'purple.300');
+  const labelPurple = useColorModeValue('brand.600', 'brand.300');
   const greenBoxBg = useColorModeValue('green.50', 'green.900');
   const greenBoxBorder = useColorModeValue('green.100', 'green.700');
   const greenBoxLabel = useColorModeValue('green.600', 'green.300');
@@ -964,7 +964,7 @@ export default function RenovasiAtsPage() {
               Password salah
             </Text>
           )}
-          <Button colorScheme="purple" w="full" onClick={handlePasswordSubmit}>
+          <Button colorScheme="brand" w="full" onClick={handlePasswordSubmit}>
             Masuk
           </Button>
         </VStack>
@@ -977,7 +977,7 @@ export default function RenovasiAtsPage() {
       {/* Header */}
       <Box>
         <HStack spacing={2} mb={2}>
-          <Box p={2} bg="purple.600" borderRadius="lg" color="white">
+          <Box p={2} bg="brand.600" borderRadius="lg" color="white">
             <Icon as={FaHardHat} />
           </Box>
           <Text
@@ -1173,7 +1173,7 @@ export default function RenovasiAtsPage() {
               </Text>
             </HStack>
           </VStack>
-          <Icon as={FaReceipt} color="purple.300" opacity={0.5} />
+          <Icon as={FaReceipt} color="brand.300" opacity={0.5} />
         </HStack>
         <VStack align="stretch" spacing={1} fontSize="xs">
           {summaryRows.map((row) => (
@@ -1193,7 +1193,7 @@ export default function RenovasiAtsPage() {
             justify="space-between"
             py={1}
             fontWeight="bold"
-            color="purple.300"
+            color="brand.300"
           >
             <Text>TOTAL PENERIMAAN</Text>
             <Text fontFamily="mono">337.323.447</Text>
@@ -1241,7 +1241,7 @@ export default function RenovasiAtsPage() {
             <Button
               size="xs"
               variant="ghost"
-              colorScheme="purple"
+              colorScheme="brand"
               leftIcon={
                 <Icon as={isAllExpanded ? FaCompressAlt : FaExpandAlt} />
               }

@@ -154,7 +154,7 @@ const QuizHistoryPage = () => {
             <Text color="gray.400" mb={6}>
               Mulai mengikuti kuis untuk melihat kemajuan Anda di sini!
             </Text>
-            <Button colorScheme="blue" onClick={() => router.push('/quiz')}>
+            <Button colorScheme="brand" onClick={() => router.push('/quiz')}>
               Jelajahi Kuis
             </Button>
           </Box>
@@ -177,7 +177,7 @@ const QuizHistoryPage = () => {
                       <Icon as={FiTarget} mr={1} />
                       Total Percobaan
                     </StatLabel>
-                    <StatNumber color="blue.500">
+                    <StatNumber color="brand.600">
                       {stats.totalAttempts}
                     </StatNumber>
                   </Stat>

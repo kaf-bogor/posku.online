@@ -187,10 +187,10 @@ export default function KelasDetailPage() {
           size="sm"
           flex="1"
           borderRadius="sm"
-          colorScheme="blue"
+          colorScheme="brand"
           mr={2}
         />
-        <Text fontSize="sm" color="blue.600" minW="45px" textAlign="right">
+        <Text fontSize="sm" color="brand.600" minW="45px" textAlign="right">
           {percent.toFixed(2)}%
         </Text>
       </Flex>
@@ -243,7 +243,7 @@ export default function KelasDetailPage() {
             />
           </FormControl>
           <Button
-            colorScheme="blue"
+            colorScheme="brand"
             onClick={addParticipant}
             isLoading={saving}
           >
@@ -318,7 +318,7 @@ export default function KelasDetailPage() {
                   <VStack align="start" spacing={0}>
                     <Text fontSize="sm" fontWeight="bold">
                       {act.userName ?? 'Unknown'}{' '}
-                      <Badge colorScheme="purple">{act.type}</Badge>
+                      <Badge colorScheme="brand">{act.type}</Badge>
                     </Text>
                     <Text fontSize="sm">{act.description}</Text>
                     <Text fontSize="xs" color="gray.500">

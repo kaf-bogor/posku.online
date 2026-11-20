@@ -44,12 +44,12 @@ export default function AppProgressBar() {
       right={0}
       height="3px"
       zIndex={1400}
-      bg="purple.500"
+      bg="brand.500"
       width={`${progress}%`}
       opacity={visible ? 1 : 0}
       transition="opacity 0.2s ease"
       pointerEvents="none"
-      boxShadow="0 0 8px rgba(128, 90, 213, 0.45)"
+      boxShadow="0 0 8px rgba(238, 138, 42, 0.45)"
     />
   );
 }

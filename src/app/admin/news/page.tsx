@@ -159,7 +159,7 @@ export default function NewsAdminPage() {
                 <HStack>
                   <NavButton
                     size="sm"
-                    colorScheme="blue"
+                    colorScheme="brand"
                     variant="outline"
                     leftIcon={<FaEdit />}
                     href={`/admin/news/${item.id}/edit`}

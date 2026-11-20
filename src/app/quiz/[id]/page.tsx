@@ -389,7 +389,7 @@ const QuizTakingPage = () => {
 
                     <HStack spacing={8}>
                       <VStack>
-                        <Text fontWeight="bold" color="blue.500">
+                        <Text fontWeight="bold" color="brand.600">
                           Pertanyaan Terjawab
                         </Text>
                         <Text fontSize="lg">
@@ -413,7 +413,7 @@ const QuizTakingPage = () => {
 
                     <Button
                       size="lg"
-                      colorScheme="blue"
+                      colorScheme="brand"
                       leftIcon={<FiPlay />}
                       onClick={handleStartQuiz}
                       px={8}
@@ -435,7 +435,7 @@ const QuizTakingPage = () => {
                   <VStack spacing={4}>
                     <HStack spacing={8} justify="center">
                       <VStack>
-                        <Text fontWeight="bold" color="blue.500">
+                        <Text fontWeight="bold" color="brand.600">
                           Jumlah Pertanyaan
                         </Text>
                         <Text fontSize="2xl">{quiz.questions.length}</Text>
@@ -460,7 +460,7 @@ const QuizTakingPage = () => {
 
                     <Button
                       size="lg"
-                      colorScheme="blue"
+                      colorScheme="brand"
                       leftIcon={<FiPlay />}
                       onClick={handleStartQuiz}
                       px={8}
@@ -484,7 +484,7 @@ const QuizTakingPage = () => {
                     <HStack>
                       <FiAward />
                       <Text>Papan Peringkat</Text>
-                      <Badge colorScheme="blue" ml={2}>
+                      <Badge colorScheme="brand" ml={2}>
                         {leaderboard.length}
                       </Badge>
                     </HStack>
@@ -568,7 +568,7 @@ const QuizTakingPage = () => {
               <Button
                 rightIcon={<FiArrowRight />}
                 onClick={handleNextQuestion}
-                colorScheme="blue"
+                colorScheme="brand"
               >
                 Selanjutnya
               </Button>

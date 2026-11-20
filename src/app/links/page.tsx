@@ -66,7 +66,7 @@ const categorizedLinks = [
     category: 'Feedback',
     description: 'Berikan saran dan masukan untuk perbaikan',
     icon: FaRegCommentDots,
-    color: 'purple',
+    color: 'brand',
     links: [
       {
         label: 'Saran & Masukan',
@@ -142,7 +142,7 @@ const LinksPage = () => {
   const cardBg = useColorModeValue('white', 'gray.800');
   const textColor = useColorModeValue('gray.600', 'gray.300');
   const titleColor = useColorModeValue('gray.800', 'white');
-  const eyebrowColor = useColorModeValue('purple.600', 'purple.300');
+  const eyebrowColor = useColorModeValue('brand.600', 'brand.300');
 
   return (
     <VStack align="stretch" spacing={{ base: 6, md: 8 }}>

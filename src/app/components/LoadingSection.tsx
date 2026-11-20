@@ -8,8 +8,8 @@ export default function LoadingSection({
   return (
     <Center py={10}>
       <VStack spacing={3}>
-        <Spinner size="lg" color="purple.500" thickness="3px" />
-        <Text color="purple.500" fontSize="sm" fontWeight={500}>
+        <Spinner size="lg" color="brand.500" thickness="3px" />
+        <Text color="brand.500" fontSize="sm" fontWeight={500}>
           Memuat {resourceName}...
         </Text>
       </VStack>

@@ -127,7 +127,7 @@ export default function AddNewsletterPage() {
         <NavButton
           variant="link"
           leftIcon={<FaArrowLeft />}
-          colorScheme="blue"
+          colorScheme="brand"
           mb={1}
           href={LIST_PATH}
         >

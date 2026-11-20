@@ -106,7 +106,7 @@ export default function CommentsSection({
             <Button
               onClick={onSubmit}
               isLoading={submitting}
-              colorScheme="blue"
+              colorScheme="brand"
             >
               Kirim
             </Button>
@@ -118,7 +118,7 @@ export default function CommentsSection({
     return (
       <VStack align="stretch" spacing={3}>
         <Text>Login untuk menambahkan komentar.</Text>
-        <Button onClick={login} colorScheme="blue" alignSelf="start">
+        <Button onClick={login} colorScheme="brand" alignSelf="start">
           Login dengan Google
         </Button>
       </VStack>

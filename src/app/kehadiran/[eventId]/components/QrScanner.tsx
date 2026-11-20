@@ -134,7 +134,7 @@ export default function QrScanner({
     <Box>
       {!scanning && (
         <Button
-          colorScheme="purple"
+          colorScheme="brand"
           onClick={startScanner}
           isLoading={submitting}
         >

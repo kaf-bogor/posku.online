@@ -132,7 +132,7 @@ export default function EventDetailPage() {
           </Heading>
           <HStack>
             <Badge colorScheme={status.colorScheme}>{status.label}</Badge>
-            {event.isActive && <Badge colorScheme="purple">Active</Badge>}
+            {event.isActive && <Badge colorScheme="brand">Active</Badge>}
           </HStack>
         </HStack>
 

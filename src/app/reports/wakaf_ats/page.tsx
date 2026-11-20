@@ -134,14 +134,14 @@ const App = () => {
                 <Text
                   fontSize="4xl"
                   fontWeight="extrabold"
-                  color="purple.600"
+                  color="brand.600"
                   whiteSpace="nowrap"
                 >{`Rp ${totalGoal.toLocaleString('id-ID')}`}</Text>
               </Box>
               <Button
                 mt={6}
-                bg="purple.600"
-                _hover={{ bg: 'purple.700' }}
+                bg="brand.600"
+                _hover={{ bg: 'brand.700' }}
                 color="white"
                 fontWeight="bold"
                 py={3}

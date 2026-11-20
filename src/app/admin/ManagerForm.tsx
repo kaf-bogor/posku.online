@@ -49,7 +49,7 @@ export default function ManagerForm({
 
           <HStack spacing={2} mt={4}>
             <Button
-              colorScheme={isEdit ? 'blue' : 'green'}
+              colorScheme={isEdit ? 'brand' : 'green'}
               type="submit"
               isLoading={isLoading}
               isDisabled={isLoading}

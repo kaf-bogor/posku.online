@@ -252,7 +252,7 @@ export default function PwaNudge() {
           <Button
             mt={3}
             size="sm"
-            colorScheme="purple"
+            colorScheme="brand"
             leftIcon={<FaDownload />}
             isLoading={busy}
             onClick={handleInstall}
@@ -337,7 +337,7 @@ export default function PwaNudge() {
                 <Icon
                   as={installed ? FaCheckCircle : FaMobileAlt}
                   boxSize={5}
-                  color={installed ? okColor : 'purple.400'}
+                  color={installed ? okColor : 'brand.400'}
                   mt={0.5}
                 />
                 <Box flex={1}>

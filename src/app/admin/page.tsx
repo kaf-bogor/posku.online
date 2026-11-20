@@ -108,8 +108,8 @@ const LoadingView = () => {
             <Box
               p={4}
               borderRadius="full"
-              bg={useColorModeValue('blue.50', 'blue.900')}
-              color={useColorModeValue('blue.500', 'blue.300')}
+              bg={useColorModeValue('brand.50', 'bark.800')}
+              color={useColorModeValue('brand.600', 'brand.300')}
             >
               <Spinner size="xl" thickness="3px" />
             </Box>
@@ -128,8 +128,8 @@ const LoadingView = () => {
 const LoginView = ({ onLogin }: { onLogin: () => Promise<void> }) => {
   const cardBg = useColorModeValue('white', 'gray.800');
   const bgGradient = useColorModeValue(
-    'linear(to-br, blue.50, purple.50)',
-    'linear(to-br, blue.900, purple.900)'
+    'linear(to-br, brand.50, brand.50)',
+    'linear(to-br, bark.800, brand.900)'
   );
 
   return (
@@ -142,8 +142,8 @@ const LoginView = ({ onLogin }: { onLogin: () => Promise<void> }) => {
                 <Box
                   p={4}
                   borderRadius="full"
-                  bg={useColorModeValue('blue.50', 'blue.900')}
-                  color={useColorModeValue('blue.500', 'blue.300')}
+                  bg={useColorModeValue('brand.50', 'bark.800')}
+                  color={useColorModeValue('brand.600', 'brand.300')}
                 >
                   <FaShieldAlt size={40} />
                 </Box>
@@ -165,7 +165,7 @@ const LoginView = ({ onLogin }: { onLogin: () => Promise<void> }) => {
 
                 <Button
                   size="lg"
-                  colorScheme="blue"
+                  colorScheme="brand"
                   leftIcon={<FaGoogle />}
                   onClick={onLogin}
                   w="100%"
@@ -355,7 +355,7 @@ export default function AdminPage() {
                 description="Publikasi berita terbaru dan update informasi untuk komunitas"
                 icon={FaNewspaper}
                 href="/admin/news"
-                color="purple"
+                color="brand"
               />
               <QuickActionCard
                 title="Kelola Kehadiran"

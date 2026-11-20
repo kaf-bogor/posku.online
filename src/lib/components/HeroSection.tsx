@@ -13,14 +13,14 @@ import { storageUrl } from '~/lib/context/baseUrl';
 
 const HeroSection = () => {
   const bgGradient = useColorModeValue(
-    'linear(to-br, purple.50, blue.50, green.50)',
-    'linear(to-br, purple.900, blue.900, gray.800)'
+    'linear(to-br, brand.50, blue.50, green.50)',
+    'linear(to-br, brand.900, blue.900, gray.800)'
   );
   const titleColor = useColorModeValue('gray.800', 'white');
   const textColor = useColorModeValue('gray.700', 'gray.300');
   const chipBg = useColorModeValue('whiteAlpha.700', 'whiteAlpha.200');
-  const chipColor = useColorModeValue('purple.700', 'purple.200');
-  const archColor = useColorModeValue('purple.400', 'purple.300');
+  const chipColor = useColorModeValue('brand.700', 'brand.200');
+  const archColor = useColorModeValue('brand.400', 'brand.300');
 
   return (
     <Box
@@ -73,8 +73,8 @@ const HeroSection = () => {
               fontWeight={700}
               letterSpacing="0.12em"
               textTransform="uppercase"
-              color="purple.600"
-              _dark={{ color: 'purple.200' }}
+              color="brand.600"
+              _dark={{ color: 'brand.200' }}
             >
               Assalamu&apos;alaikum
             </Text>

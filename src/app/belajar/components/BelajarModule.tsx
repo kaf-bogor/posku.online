@@ -62,7 +62,7 @@ export default function BelajarModule({
             size="sm"
             borderRadius="full"
             variant={level === l.id ? 'solid' : 'outline'}
-            colorScheme="purple"
+            colorScheme="brand"
             onClick={() => {
               setLevel(l.id);
               setTab((current) =>
@@ -84,7 +84,7 @@ export default function BelajarModule({
         index={tab}
         onChange={setTab}
         variant="soft-rounded"
-        colorScheme="purple"
+        colorScheme="brand"
       >
         <TabList>
           <Tab fontSize="sm">📖 Materi</Tab>

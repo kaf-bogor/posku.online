@@ -231,7 +231,7 @@ export default function AdminNewsletterPage() {
                             target="_blank"
                             rel="noopener noreferrer"
                             fontSize="sm"
-                            color="blue.500"
+                            color="brand.600"
                             wordBreak="break-all"
                             _hover={{ textDecoration: 'underline' }}
                           >
@@ -250,7 +250,7 @@ export default function AdminNewsletterPage() {
                       >
                         <NavButton
                           size="sm"
-                          colorScheme="blue"
+                          colorScheme="brand"
                           variant="outline"
                           leftIcon={<FaEdit />}
                           href={`/admin/newsletter/${item.id}/edit`}

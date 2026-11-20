@@ -210,7 +210,7 @@ const QuizResultPage = () => {
                 </VStack>
 
                 <VStack>
-                  <Text fontSize="2xl" fontWeight="bold" color="blue.500">
+                  <Text fontSize="2xl" fontWeight="bold" color="brand.600">
                     {quiz.questions.length}
                   </Text>
                   <Text fontSize="sm" color="gray.600">
@@ -232,7 +232,7 @@ const QuizResultPage = () => {
               </HStack>
 
               <HStack spacing={4}>
-                <Badge colorScheme="blue" px={3} py={1} borderRadius="full">
+                <Badge colorScheme="brand" px={3} py={1} borderRadius="full">
                   Tingkat: {quiz.level}
                 </Badge>
                 <Badge colorScheme="gray" px={3} py={1} borderRadius="full">
@@ -380,7 +380,7 @@ const QuizResultPage = () => {
           <Button
             leftIcon={<FiTrendingUp />}
             onClick={() => router.push('/quiz/history')}
-            colorScheme="blue"
+            colorScheme="brand"
           >
             Lihat Semua Hasil
           </Button>

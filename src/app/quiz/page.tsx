@@ -143,7 +143,7 @@ const QuizListPage = () => {
                       </Flex>
 
                       <Button
-                        colorScheme="blue"
+                        colorScheme="brand"
                         leftIcon={<FiPlay />}
                         onClick={() => handleStartQuiz(quiz.id)}
                         size="sm"

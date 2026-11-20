@@ -171,7 +171,7 @@ const PersonCard = ({ record }: { record: DataWaliSantriRecord }) => {
         <Box>
           <HStack spacing={3} wrap="wrap" fontSize="sm">
             {phoneAyah && (
-              <Link href={`tel:+${phoneAyah}`} color="blue.400">
+              <Link href={`tel:+${phoneAyah}`} color="brand.500">
                 <HStack spacing={1}>
                   <FaPhoneAlt size={11} />
                   <Text>Ayah: {record.no_hp_ayah}</Text>
@@ -179,7 +179,7 @@ const PersonCard = ({ record }: { record: DataWaliSantriRecord }) => {
               </Link>
             )}
             {phoneIbu && (
-              <Link href={`tel:+${phoneIbu}`} color="blue.400">
+              <Link href={`tel:+${phoneIbu}`} color="brand.500">
                 <HStack spacing={1}>
                   <FaPhoneAlt size={11} />
                   <Text>Ibu: {record.no_hp_ibu}</Text>

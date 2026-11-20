@@ -30,14 +30,14 @@ export default function AccountMenu() {
   const muted = useColorModeValue('gray.500', 'gray.400');
 
   if (loading) {
-    return <Spinner size="sm" color="purple.500" />;
+    return <Spinner size="sm" color="brand.500" />;
   }
 
   if (!user) {
     return (
       <Button
         size={{ base: 'xs', md: 'sm' }}
-        colorScheme="purple"
+        colorScheme="brand"
         borderRadius="lg"
         onClick={login}
       >

@@ -56,7 +56,7 @@ export default function KehadiranEventDetailClient({
   } else if (recordsLoading) {
     recordsContent = (
       <Center py={6}>
-        <Spinner size="md" color="purple.500" />
+        <Spinner size="md" color="brand.500" />
       </Center>
     );
   } else if (records.length === 0) {
@@ -85,7 +85,7 @@ export default function KehadiranEventDetailClient({
   if (authLoading) {
     return (
       <Center py={12}>
-        <Spinner size="lg" color="purple.500" />
+        <Spinner size="lg" color="brand.500" />
       </Center>
     );
   }

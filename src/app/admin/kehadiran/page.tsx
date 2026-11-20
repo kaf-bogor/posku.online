@@ -179,7 +179,7 @@ export default function AdminKehadiranPage() {
                 <HStack>
                   <NavButton
                     size="sm"
-                    colorScheme="blue"
+                    colorScheme="brand"
                     variant="outline"
                     leftIcon={<FaEdit />}
                     isDisabled={isPastEvent(item.date)}

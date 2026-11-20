@@ -34,8 +34,8 @@ export default function DataSantriLayout({
   const cardBg = useColorModeValue('white', 'gray.700');
   const borderColor = useColorModeValue('gray.200', 'gray.600');
   const mutedTextColor = useColorModeValue('gray.600', 'gray.400');
-  const accentColor = useColorModeValue('blue.500', 'blue.300');
-  const iconBg = useColorModeValue('blue.50', 'blue.900');
+  const accentColor = useColorModeValue('brand.600', 'brand.300');
+  const iconBg = useColorModeValue('brand.50', 'bark.800');
   const cardShadow = useColorModeValue('md', 'dark-lg');
 
   const handleGoogleSignIn = async () => {
@@ -70,7 +70,7 @@ export default function DataSantriLayout({
     return (
       <Center minH="400px" py={12}>
         <VStack spacing={4}>
-          <Spinner size="xl" thickness="3px" color="blue.500" />
+          <Spinner size="xl" thickness="3px" color="brand.600" />
           <Text color="gray.500" fontSize="sm">
             Memeriksa status masuk...
           </Text>
@@ -110,7 +110,7 @@ export default function DataSantriLayout({
 
                 <Button
                   size="lg"
-                  colorScheme="blue"
+                  colorScheme="brand"
                   leftIcon={<FcGoogle />}
                   onClick={handleGoogleSignIn}
                   isLoading={isSubmitting}

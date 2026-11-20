@@ -92,7 +92,7 @@ export default function AddNewsPage() {
         <NavButton
           variant="link"
           leftIcon={<FaArrowLeft />}
-          colorScheme="blue"
+          colorScheme="brand"
           mb={1}
           href={LIST_PATH}
         >

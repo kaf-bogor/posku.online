@@ -61,7 +61,7 @@ export default async function Page() {
                 <Link
                   href={resolveStorageUrl(item.document_url)}
                   isExternal
-                  color="blue.500"
+                  color="brand.600"
                 >
                   Lihat dokumen
                 </Link>

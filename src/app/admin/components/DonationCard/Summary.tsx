@@ -14,10 +14,10 @@ export default function Summary({ summary, isDefaultExpanded = false }: Props) {
     <Box
       sx={{
         '& a': {
-          color: 'blue.500',
+          color: 'brand.600',
           textDecoration: 'underline',
           _hover: {
-            color: 'blue.600',
+            color: 'brand.600',
           },
         },
       }}

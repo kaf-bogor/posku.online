@@ -86,7 +86,7 @@ export default function AddEventPage() {
         <NavButton
           variant="link"
           leftIcon={<FaArrowLeft />}
-          colorScheme="blue"
+          colorScheme="brand"
           mb={1}
           href={LIST_PATH}
         >

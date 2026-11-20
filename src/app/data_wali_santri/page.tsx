@@ -249,7 +249,7 @@ const DataWaliSantriPage = () => {
     return (
       <Center py={24}>
         <VStack spacing={4}>
-          <Spinner size="lg" color="blue.500" thickness="3px" />
+          <Spinner size="lg" color="brand.600" thickness="3px" />
           <Text color={subHeadingColor}>Memuat data wali santri…</Text>
         </VStack>
       </Center>
@@ -267,7 +267,7 @@ const DataWaliSantriPage = () => {
             Gagal mengambil data dari server. Silakan periksa koneksi lalu coba
             lagi.
           </Text>
-          <Button colorScheme="blue" onClick={reload}>
+          <Button colorScheme="brand" onClick={reload}>
             Coba Lagi
           </Button>
         </VStack>
@@ -289,10 +289,10 @@ const DataWaliSantriPage = () => {
 
         {/* Ringkasan kategori */}
         <HStack spacing={2} wrap="wrap">
-          <Badge colorScheme="blue" variant="subtle" px={3} py={1}>
+          <Badge colorScheme="brand" variant="subtle" px={3} py={1}>
             Total {data.length} keluarga
           </Badge>
-          <Badge colorScheme="purple" variant="subtle" px={3} py={1}>
+          <Badge colorScheme="brand" variant="subtle" px={3} py={1}>
             Ditampilkan {filtered.length}
           </Badge>
           {KATEGORI_ORDER.filter((k) => k !== 'belum_terisi').map((k) => (
@@ -364,7 +364,7 @@ const DataWaliSantriPage = () => {
             }
             size="sm"
             variant={isOpen ? 'solid' : 'outline'}
-            colorScheme="purple"
+            colorScheme="brand"
             onClick={onToggle}
           >
             Filter per Kolom
@@ -427,7 +427,7 @@ const DataWaliSantriPage = () => {
 
         <Divider />
 
-        <Tabs variant="soft-rounded" colorScheme="blue" isLazy>
+        <Tabs variant="soft-rounded" colorScheme="brand" isLazy>
           <TabList>
             <Tab>
               <HStack spacing={2}>

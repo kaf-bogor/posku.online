@@ -77,10 +77,11 @@ export default function KalenderMonthView({
   const gridBg = useColorModeValue('white', 'gray.800');
   const borderColor = useColorModeValue('gray.200', 'gray.600');
   const muted = useColorModeValue('gray.500', 'gray.400');
-  const todayBg = useColorModeValue('blue.500', 'blue.400');
-  const selectedBg = useColorModeValue('purple.500', 'purple.400');
-  const selectedColor = 'white';
-  const selectedBgSoft = useColorModeValue('purple.50', 'purple.900');
+  const todayBg = useColorModeValue('brand.600', 'brand.600');
+  const selectedBg = useColorModeValue('brand.400', 'brand.300');
+  // Teks gelap di atas oranye logo (putih gagal kontras).
+  const selectedColor = useColorModeValue('bark.700', 'gray.900');
+  const selectedBgSoft = useColorModeValue('brand.50', 'brand.900');
   const todayText = useColorModeValue('white', 'white');
   const dimmed = useColorModeValue('gray.400', 'gray.500');
   const detailBg = useColorModeValue('gray.50', 'gray.700');

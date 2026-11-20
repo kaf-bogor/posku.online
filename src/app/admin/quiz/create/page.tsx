@@ -323,7 +323,7 @@ const CreateQuizPage = () => {
       <Container maxW="container.xl" py={8}>
         <Center minH="400px">
           <Button
-            colorScheme="blue"
+            colorScheme="brand"
             leftIcon={<FcGoogle />}
             onClick={login}
             size="lg"
@@ -378,7 +378,7 @@ const CreateQuizPage = () => {
               Back
             </Button>
             <Button
-              colorScheme="blue"
+              colorScheme="brand"
               leftIcon={<FiSave />}
               onClick={handleSaveQuiz}
               isLoading={saving}
@@ -471,7 +471,7 @@ const CreateQuizPage = () => {
                     leftIcon={<FiUpload />}
                     onClick={() => setShowJsonInput(!showJsonInput)}
                     variant="outline"
-                    colorScheme={showJsonInput ? 'red' : 'blue'}
+                    colorScheme={showJsonInput ? 'red' : 'brand'}
                   >
                     {showJsonInput ? 'Cancel Import' : 'Import from JSON'}
                   </Button>
@@ -487,7 +487,7 @@ const CreateQuizPage = () => {
 
               {/* JSON Import Section */}
               {showJsonInput && (
-                <Card bg="blue.50" border="1px" borderColor="blue.200">
+                <Card bg="brand.50" border="1px" borderColor="brand.200">
                   <CardBody>
                     <Stack spacing={4}>
                       <Box>
@@ -520,7 +520,7 @@ const CreateQuizPage = () => {
 
                       <HStack>
                         <Button
-                          colorScheme="blue"
+                          colorScheme="brand"
                           onClick={handleJsonImport}
                           isLoading={importing}
                           loadingText="Validating and importing..."
@@ -568,7 +568,7 @@ const CreateQuizPage = () => {
                       <CardBody>
                         <Stack spacing={4}>
                           <Flex justify="space-between" align="center">
-                            <Badge colorScheme="blue">
+                            <Badge colorScheme="brand">
                               Question {index + 1}
                             </Badge>
                             <HStack>

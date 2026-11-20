@@ -46,8 +46,8 @@ export default function WorldViewer({
           rel="noopener noreferrer"
           fontSize="xs"
           fontWeight="bold"
-          color="purple.600"
-          _dark={{ color: 'purple.200' }}
+          color="brand.600"
+          _dark={{ color: 'brand.200' }}
           whiteSpace="nowrap"
         >
           Layar penuh ↗

@@ -42,8 +42,8 @@ export default function BelajarPage() {
           fontWeight={700}
           letterSpacing="0.12em"
           textTransform="uppercase"
-          color="purple.600"
-          _dark={{ color: 'purple.300' }}
+          color="brand.600"
+          _dark={{ color: 'brand.300' }}
         >
           Ruang belajar
         </Text>
@@ -101,7 +101,7 @@ export default function BelajarPage() {
                 </Badge>
               )}
               {m.world && (
-                <Badge colorScheme="purple" variant="subtle">
+                <Badge colorScheme="brand" variant="subtle">
                   {m.world.label}
                 </Badge>
               )}

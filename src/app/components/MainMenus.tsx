@@ -18,7 +18,7 @@ const MainMenus = ({
   const labelColor = useColorModeValue('gray.800', 'gray.100');
   const iconBg = useColorModeValue('gray.100', 'gray.700');
   const iconColor = useColorModeValue('gray.700', 'gray.200');
-  const hoverBg = useColorModeValue('purple.50', 'gray.700');
+  const hoverBg = useColorModeValue('brand.50', 'gray.700');
 
   return (
     <Grid

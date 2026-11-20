@@ -176,7 +176,7 @@ export default function Page() {
         </Flex>
         <Tabs
           variant="soft-rounded"
-          colorScheme="blue"
+          colorScheme="brand"
           onChange={(idx) => {
             const metrics: ('total' | 'percent' | 'participants')[] = [
               'total',
@@ -260,7 +260,7 @@ export default function Page() {
                     {k.name}
                   </Text>
                   <Spacer />
-                  <Badge colorScheme="blue">
+                  <Badge colorScheme="brand">
                     Peringkat #{rankByName.get(k.name) ?? '-'}
                   </Badge>
                 </Flex>
@@ -278,7 +278,7 @@ export default function Page() {
                     size="sm"
                     flex="1"
                     borderRadius="sm"
-                    colorScheme="blue"
+                    colorScheme="brand"
                     mr={2}
                   />
                   <Text fontSize="sm" minW="45px" textAlign="right">

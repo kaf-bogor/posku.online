@@ -29,7 +29,7 @@ export default function KehadiranPageClient() {
   if (authLoading) {
     return (
       <Center py={12}>
-        <Spinner size="lg" color="purple.500" />
+        <Spinner size="lg" color="brand.500" />
       </Center>
     );
   }
@@ -53,7 +53,7 @@ export default function KehadiranPageClient() {
   if (eventsLoading) {
     return (
       <Center py={12}>
-        <Spinner size="lg" color="purple.500" />
+        <Spinner size="lg" color="brand.500" />
       </Center>
     );
   }

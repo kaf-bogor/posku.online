@@ -52,8 +52,8 @@ export default function DataSantriPage() {
   const cardShadow = useColorModeValue('md', 'dark-lg');
   const headingColor = useColorModeValue('gray.900', 'white');
   const subHeadingColor = useColorModeValue('gray.600', 'gray.400');
-  const cardHoverBg = useColorModeValue('blue.50', 'blue.900');
-  const labelColor = useColorModeValue('blue.700', 'blue.300');
+  const cardHoverBg = useColorModeValue('brand.50', 'bark.800');
+  const labelColor = useColorModeValue('brand.700', 'brand.300');
   const counts2026 = useYearCounts('2026/2027');
   const counts2025 = useYearCounts('2025/2026');
   const counts = {
@@ -106,7 +106,7 @@ export default function DataSantriPage() {
                   </Text>
                   <HStack spacing={2} flexShrink={0}>
                     <Badge
-                      colorScheme="purple"
+                      colorScheme="brand"
                       borderRadius="full"
                       px={3}
                       py={1}
@@ -115,7 +115,7 @@ export default function DataSantriPage() {
                       {hasData ? `${totalKelas} Kelas` : '— Kelas'}
                     </Badge>
                     <Badge
-                      colorScheme="blue"
+                      colorScheme="brand"
                       borderRadius="full"
                       px={3}
                       py={1}

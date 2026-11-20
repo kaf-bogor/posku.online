@@ -28,10 +28,10 @@ const Header = ({
   const { colorMode, toggleColorMode } = useColorMode();
   const shellBg = useColorModeValue(
     'rgba(255, 255, 255, 0.96)',
-    'rgba(26, 32, 44, 0.96)'
+    'rgba(41, 37, 36, 0.96)'
   );
   const muted = useColorModeValue('gray.600', 'gray.400');
-  const iconColor = useColorModeValue('purple.700', 'purple.200');
+  const iconColor = useColorModeValue('brand.700', 'brand.200');
   const logoBorder = useColorModeValue('white', 'gray.700');
 
   return (
@@ -51,7 +51,7 @@ const Header = ({
       pt="env(safe-area-inset-top)"
       minH={{ base: '64px', md: '72px' }}
       bg={shellBg}
-      boxShadow="0 2px 16px rgba(15, 23, 42, 0.06)"
+      boxShadow="0 2px 16px rgba(58, 42, 35, 0.06)"
       style={{ backdropFilter: 'blur(18px) saturate(160%)' }}
     >
       <HStack spacing={2.5} minW={0} flex={1}>
@@ -103,7 +103,7 @@ const Header = ({
           variant="ghost"
           color={iconColor}
           display={{ base: 'none', md: 'inline-flex' }}
-          _hover={{ bg: 'purple.50' }}
+          _hover={{ bg: 'brand.50' }}
         />
         <Box display={{ base: 'none', md: 'flex' }}>
           <PushBell />

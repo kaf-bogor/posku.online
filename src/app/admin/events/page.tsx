@@ -170,7 +170,7 @@ export default function EventsAdminPage() {
           <Text color={muted} mb={4}>
             {loadError}
           </Text>
-          <Button colorScheme="blue" onClick={reload}>
+          <Button colorScheme="brand" onClick={reload}>
             Coba Lagi
           </Button>
         </Box>
@@ -308,7 +308,7 @@ export default function EventsAdminPage() {
                       >
                         <NavButton
                           size="sm"
-                          colorScheme="blue"
+                          colorScheme="brand"
                           variant="outline"
                           leftIcon={<FaEdit />}
                           href={`/admin/event/${event.id}/edit`}

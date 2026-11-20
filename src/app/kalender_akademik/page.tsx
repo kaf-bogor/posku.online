@@ -60,7 +60,7 @@ const KalenderAkademikPage = () => {
           index={tab}
           onChange={setTab}
           variant="soft-rounded"
-          colorScheme="purple"
+          colorScheme="brand"
         >
           <TabList>
             {calendars.map((calendar) => (
@@ -85,7 +85,7 @@ const KalenderAkademikPage = () => {
                     <Text fontSize="sm" color={subColor}>
                       Sumber:
                     </Text>
-                    <Badge colorScheme="purple" variant="subtle" fontSize="xs">
+                    <Badge colorScheme="brand" variant="subtle" fontSize="xs">
                       {calendar.source_modul}
                     </Badge>
                   </HStack>

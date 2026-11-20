@@ -13,7 +13,7 @@ export default function AssistantMarkdown({ text }: { text: string }) {
   const headingColor = useColorModeValue('#0f172a', '#f1f5f9');
   const bodyColor = useColorModeValue('#1e293b', '#e2e8f0');
   const mutedColor = useColorModeValue('#64748b', '#94a3b8');
-  const linkColor = useColorModeValue('#2563eb', '#60a5fa');
+  const linkColor = useColorModeValue('#A9500B', '#F6AC5C');
   const dividerColor = useColorModeValue('#e2e8f0', '#334155');
 
   return (

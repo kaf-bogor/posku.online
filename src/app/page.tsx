@@ -49,7 +49,7 @@ import MainMenus from './components/MainMenus';
 
 const LoadingSection = () => (
   <Center py={8}>
-    <Spinner size="md" color="purple.500" thickness="3px" />
+    <Spinner size="md" color="brand.500" thickness="3px" />
   </Center>
 );
 

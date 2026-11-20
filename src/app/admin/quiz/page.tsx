@@ -217,7 +217,7 @@ const AdminQuizPage = () => {
       <Container maxW="container.xl" py={8}>
         <Center minH="400px">
           <Button
-            colorScheme="blue"
+            colorScheme="brand"
             leftIcon={<FcGoogle />}
             onClick={login}
             size="lg"
@@ -274,7 +274,7 @@ const AdminQuizPage = () => {
           </Box>
 
           <Button
-            colorScheme="blue"
+            colorScheme="brand"
             leftIcon={<FiPlus />}
             onClick={() => router.push('/admin/quiz/create')}
           >
@@ -294,7 +294,7 @@ const AdminQuizPage = () => {
                   <Icon as={FiTarget} mr={1} />
                   Total Kuis
                 </StatLabel>
-                <StatNumber color="blue.500">
+                <StatNumber color="brand.600">
                   {overallStats.totalQuizzes}
                 </StatNumber>
               </Stat>
@@ -314,7 +314,7 @@ const AdminQuizPage = () => {
                   <Icon as={FiUsers} mr={1} />
                   Pengguna Unik
                 </StatLabel>
-                <StatNumber color="purple.500">
+                <StatNumber color="brand.500">
                   {overallStats.uniqueUsers}
                 </StatNumber>
               </Stat>
@@ -345,7 +345,7 @@ const AdminQuizPage = () => {
                   No quizzes created yet
                 </Text>
                 <Button
-                  colorScheme="blue"
+                  colorScheme="brand"
                   onClick={() => router.push('/admin/quiz/create')}
                 >
                   Create Your First Quiz
@@ -410,7 +410,7 @@ const AdminQuizPage = () => {
                             </Flex>
                           </Td>
                           <Td>
-                            <Text fontWeight="medium" color="blue.500">
+                            <Text fontWeight="medium" color="brand.600">
                               {stats.totalAttempts}
                             </Text>
                           </Td>

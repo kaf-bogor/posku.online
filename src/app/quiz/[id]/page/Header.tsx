@@ -43,18 +43,18 @@ export default function Header({
             <FiClock />
             <Text
               fontWeight="bold"
-              color={timeLeft < 60 ? 'red.500' : 'blue.500'}
+              color={timeLeft < 60 ? 'red.500' : 'brand.600'}
             >
               {formatTime(timeLeft)}
             </Text>
           </HStack>
-          <Badge colorScheme="blue">
+          <Badge colorScheme="brand">
             {answeredQuestions}/{quiz.questions.length} terjawab
           </Badge>
         </VStack>
       </HStack>
 
-      <Progress value={progress} colorScheme="blue" />
+      <Progress value={progress} colorScheme="brand" />
     </Box>
   );
 }

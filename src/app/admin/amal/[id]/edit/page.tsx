@@ -197,7 +197,7 @@ const DonationDetailPage = () => {
                   size="sm"
                   flex="1"
                   borderRadius="sm"
-                  colorScheme="blue"
+                  colorScheme="brand"
                   mr={2}
                 />
                 <Text fontSize="sm" minW="45px" textAlign="right">
@@ -366,7 +366,7 @@ const DonationDetailPage = () => {
                         <VStack align="start" spacing={0}>
                           <Text fontSize="sm" fontWeight="bold">
                             {act.userName ?? 'Unknown'}{' '}
-                            <Badge colorScheme="purple">{act.type}</Badge>
+                            <Badge colorScheme="brand">{act.type}</Badge>
                           </Text>
                           <Text fontSize="sm">{act.description}</Text>
                           <Text fontSize="xs" color="gray.500">

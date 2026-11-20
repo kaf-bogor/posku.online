@@ -47,7 +47,7 @@ type SentraMeta = { icon: IconType; color: string };
 
 const SENTRA_META: { match: string; meta: SentraMeta }[] = [
   { match: 'bugar', meta: { icon: FaDumbbell, color: 'teal' } },
-  { match: 'kreatif', meta: { icon: FaPalette, color: 'purple' } },
+  { match: 'kreatif', meta: { icon: FaPalette, color: 'brand' } },
   { match: 'literasi', meta: { icon: FaBookOpen, color: 'blue' } },
   { match: 'sehat', meta: { icon: FaHeartbeat, color: 'pink' } },
 ];

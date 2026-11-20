@@ -265,7 +265,7 @@ export default function KalenderView({
         index={tab}
         onChange={setTab}
         variant="soft-rounded"
-        colorScheme="blue"
+        colorScheme="brand"
       >
         <TabList>
           <Tab>

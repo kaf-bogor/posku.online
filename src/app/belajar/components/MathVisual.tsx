@@ -27,8 +27,8 @@ function Dot({ color }: { color: string }) {
  * Selain pola itu ditampilkan sebagai teks.
  */
 export default function MathVisual({ line }: { line: string }) {
-  const dot = useColorModeValue('purple.500', 'purple.300');
-  const boxBg = useColorModeValue('purple.50', 'whiteAlpha.100');
+  const dot = useColorModeValue('brand.500', 'brand.300');
+  const boxBg = useColorModeValue('brand.50', 'whiteAlpha.100');
   const text = line.trim();
 
   const mul = MUL.exec(text);

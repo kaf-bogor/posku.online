@@ -44,7 +44,7 @@ const Layout = ({ children }: LayoutProps) => {
         position="relative"
         boxShadow={{
           base: 'none',
-          md: '0 24px 80px rgba(15, 23, 42, 0.12)',
+          md: '0 24px 80px rgba(58, 42, 35, 0.12)',
         }}
       >
         {isDisplayPromo && <Promo />}

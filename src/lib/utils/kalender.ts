@@ -79,7 +79,7 @@ export const KATEGORI_LABEL: Record<KalenderKategori, string> = {
 };
 
 export const KATEGORI_COLOR: Record<KalenderKategori, string> = {
-  event: 'purple',
+  event: 'brand',
   rutin: 'blue',
   insidential: 'teal',
 };

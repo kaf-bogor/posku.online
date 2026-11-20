@@ -51,7 +51,7 @@ export default function BelajarModulPage() {
       <Center py={20}>
         <VStack spacing={3}>
           <Text color="gray.500">Gagal memuat materi.</Text>
-          <Button size="sm" colorScheme="purple" onClick={load}>
+          <Button size="sm" colorScheme="brand" onClick={load}>
             Coba Lagi
           </Button>
         </VStack>
@@ -63,7 +63,7 @@ export default function BelajarModulPage() {
     return (
       <Center py={20}>
         <VStack spacing={3}>
-          <Spinner size="lg" color="purple.500" />
+          <Spinner size="lg" color="brand.500" />
           <Text fontSize="sm" color="gray.500">
             Memuat materi...
           </Text>

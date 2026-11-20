@@ -88,7 +88,7 @@ function getClassBg(name: string, isDark: boolean): string {
   const map = isDark ? CLASS_BG_DARK : CLASS_BG_LIGHT;
   const found = map.find(([key]) => lower.includes(key));
   if (found) return found[1];
-  return isDark ? '#1a202c' : '#ffffff';
+  return isDark ? '#1C1917' : '#ffffff';
 }
 
 function escapeRegExp(s: string): string {
@@ -125,7 +125,7 @@ function DataStateFallback({
     return (
       <Center py={24}>
         <VStack spacing={4}>
-          <Spinner size="lg" color="blue.500" thickness="3px" />
+          <Spinner size="lg" color="brand.600" thickness="3px" />
           <Text color={bodyColor}>{loadingText}</Text>
         </VStack>
       </Center>
@@ -142,7 +142,7 @@ function DataStateFallback({
             Gagal mengambil data dari server. Silakan periksa koneksi lalu coba
             lagi.
           </Text>
-          <Button colorScheme="blue" onClick={onRetry}>
+          <Button colorScheme="brand" onClick={onRetry}>
             Coba Lagi
           </Button>
         </VStack>
@@ -208,15 +208,15 @@ export default function DataSantriTA20262027Page() {
   const cardShadow = useColorModeValue('md', 'dark-lg');
   const headingColor = useColorModeValue('gray.900', 'white');
   const subHeadingColor = useColorModeValue('gray.700', 'gray.300');
-  const teacherBg = useColorModeValue('#f9fafb', '#2d3748');
-  const studentListBg = useColorModeValue('#fefefe', '#1a202c');
-  const classNameColor = useColorModeValue('blue.700', 'blue.300');
+  const teacherBg = useColorModeValue('#f9fafb', '#292524');
+  const studentListBg = useColorModeValue('#fefefe', '#1C1917');
+  const classNameColor = useColorModeValue('brand.700', 'brand.300');
   const teacherTextColor = useColorModeValue('gray.800', 'gray.100');
   const sectionHeadingColor = useColorModeValue('gray.800', 'gray.100');
   const matchedStudentColor = useColorModeValue('gray.900', 'gray.100');
   const studentHoverBg = useColorModeValue('gray.50', 'whiteAlpha.100');
-  const siblingBg = useColorModeValue('blue.50', 'blue.900');
-  const siblingColor = useColorModeValue('blue.700', 'blue.200');
+  const siblingBg = useColorModeValue('brand.50', 'bark.800');
+  const siblingColor = useColorModeValue('brand.700', 'brand.200');
   const modalBg = useColorModeValue('white', 'gray.800');
   const modalLabelColor = useColorModeValue('gray.500', 'gray.400');
 
@@ -361,7 +361,7 @@ export default function DataSantriTA20262027Page() {
             <HStack spacing={2} flexShrink={0}>
               <Button
                 size="md"
-                colorScheme="purple"
+                colorScheme="brand"
                 borderRadius="lg"
                 px={4}
                 fontSize="sm"
@@ -374,13 +374,13 @@ export default function DataSantriTA20262027Page() {
                 type="button"
                 px={4}
                 py={2}
-                bg="blue.600"
+                bg="brand.600"
                 color="white"
                 borderRadius="lg"
                 fontWeight="medium"
                 fontSize="sm"
                 onClick={toggleAll}
-                _hover={{ bg: 'blue.700' }}
+                _hover={{ bg: 'brand.700' }}
                 transition="background 0.15s ease"
               >
                 {allOpen ? 'Tutup Semua' : 'Buka Semua'}
@@ -395,7 +395,7 @@ export default function DataSantriTA20262027Page() {
               value={search}
               onChange={handleSearch}
               size="lg"
-              focusBorderColor="blue.400"
+              focusBorderColor="brand.500"
               borderColor={borderColor}
             />
             {search && (
@@ -457,7 +457,7 @@ export default function DataSantriTA20262027Page() {
                           }}
                         />
                         <Badge
-                          colorScheme="blue"
+                          colorScheme="brand"
                           borderRadius="full"
                           px={3}
                           py={1}
@@ -501,7 +501,7 @@ export default function DataSantriTA20262027Page() {
                               key={teacher.name}
                               style={{ backgroundColor: teacherBg }}
                               borderLeft="4px solid"
-                              borderColor="blue.400"
+                              borderColor="brand.500"
                               p={3}
                               borderRadius="md"
                               justify="space-between"
@@ -620,7 +620,7 @@ export default function DataSantriTA20262027Page() {
               {selected?.student.name}
             </Text>
             {selected?.student.kode_registrasi && (
-              <Badge colorScheme="blue" fontSize="xs" mt={1}>
+              <Badge colorScheme="brand" fontSize="xs" mt={1}>
                 {selected.student.kode_registrasi}
               </Badge>
             )}

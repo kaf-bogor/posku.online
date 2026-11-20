@@ -80,7 +80,7 @@ const HasilSayaTab = ({
                 {/* Header */}
                 <HStack justify="space-between">
                   <VStack align="start" spacing={1}>
-                    <Text fontSize="sm" fontWeight="bold" color="blue.600">
+                    <Text fontSize="sm" fontWeight="bold" color="brand.600">
                       {qa.quizTitle}
                     </Text>
                     <Text fontSize="xs" color="gray.500">

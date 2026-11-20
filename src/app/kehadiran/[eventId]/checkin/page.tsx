@@ -62,7 +62,7 @@ export default function CheckInPage() {
   if (authLoading) {
     return (
       <Center minH="60vh">
-        <Spinner size="xl" color="purple.500" />
+        <Spinner size="xl" color="brand.500" />
       </Center>
     );
   }
@@ -97,7 +97,7 @@ export default function CheckInPage() {
     return (
       <Center minH="60vh">
         <VStack spacing={4}>
-          <Spinner size="xl" color="purple.500" />
+          <Spinner size="xl" color="brand.500" />
           <Text color={muted}>Memproses check-in...</Text>
         </VStack>
       </Center>

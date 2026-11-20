@@ -31,7 +31,7 @@ const PodcastPage = () => {
   if (loading) {
     return (
       <Center py={8}>
-        <Spinner size="md" color="purple.500" />
+        <Spinner size="md" color="brand.500" />
       </Center>
     );
   }

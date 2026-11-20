@@ -24,10 +24,10 @@ const SectionHeader = ({
   viewAllText = 'Lihat semua',
 }: SectionHeaderProps) => {
   const iconBg = useColorModeValue('gray.100', 'gray.700');
-  const iconColor = useColorModeValue('purple.600', 'purple.200');
+  const iconColor = useColorModeValue('brand.600', 'brand.200');
   const titleColor = useColorModeValue('gray.800', 'gray.50');
-  const linkColor = useColorModeValue('purple.600', 'purple.200');
-  const hoverBg = useColorModeValue('purple.50', 'gray.700');
+  const linkColor = useColorModeValue('brand.600', 'brand.200');
+  const hoverBg = useColorModeValue('brand.50', 'gray.700');
 
   return (
     <Flex
