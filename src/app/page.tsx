@@ -10,19 +10,16 @@ import {
   useColorModeValue,
   Flex,
   Icon,
-  Badge,
 } from '@chakra-ui/react';
 import { format } from 'date-fns';
 import { id as localeID } from 'date-fns/locale';
 import Link from 'next/link';
-import { useContext, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   FaUsers,
   FaEnvelopeOpenText,
   FaNewspaper,
   FaCalendarAlt,
-  FaHourglassHalf,
-  FaCalendarCheck,
   FaUserCheck,
   FaBookOpen,
   FaChevronRight,
@@ -33,7 +30,6 @@ import { FiHelpCircle } from 'react-icons/fi';
 import HeroSection from '~/lib/components/HeroSection';
 import OnlineNow from '~/lib/components/OnlineNow';
 import SectionHeader from '~/lib/components/SectionHeader';
-import { AppContext } from '~/lib/context/app';
 import { storageUrl } from '~/lib/context/baseUrl';
 import {
   POSKU_SUGGESTION_POOL,
@@ -44,145 +40,12 @@ import { listEvents, listNews } from '~/lib/services/contentService';
 import type { EventItem } from '~/lib/types/event';
 import type { NewsItem } from '~/lib/types/news';
 import { contentDetailHref, MENU_HREF } from '~/lib/utils/homeLinks';
-import type {
-  KalenderData,
-  KalenderEvent,
-  KalenderOngoing,
-} from '~/lib/utils/kalender';
-import {
-  KATEGORI_COLOR,
-  KATEGORI_LABEL,
-  formatRentang,
-  upcomingEvents,
-} from '~/lib/utils/kalender';
+import type { KalenderData } from '~/lib/utils/kalender';
+import { upcomingEvents } from '~/lib/utils/kalender';
 
 import DataChatBox from './components/DataChatBox';
+import KalenderAgenda from './components/KalenderAgenda';
 import MainMenus from './components/MainMenus';
-
-const KalenderSection = ({
-  upcoming,
-  ongoing,
-}: {
-  upcoming: KalenderEvent[];
-  ongoing: KalenderOngoing[];
-}) => {
-  const { bgColor } = useContext(AppContext);
-  const dateColor = useColorModeValue('gray.600', 'gray.300');
-  const mutedColor = useColorModeValue('gray.500', 'gray.400');
-  const alwaysOn = ongoing.filter((o) =>
-    /menyusul|belum ditentukan|insidental/i.test(o.cadence)
-  );
-  const othersOngoing = ongoing.filter(
-    (o) => !/menyusul|belum ditentukan|insidental/i.test(o.cadence)
-  );
-  const displayOnGoing = [...alwaysOn, ...othersOngoing];
-
-  return (
-    <Box>
-      <SectionHeader
-        title="Kalender POSKU"
-        icon={FaCalendarAlt}
-        viewAllLink="/kalender_posku"
-        viewAllText="Lihat Semua Kegiatan"
-      />
-
-      {/* 4 kegiatan akan datang — dalam satu baris */}
-      <Box overflowX="auto" pb={1}>
-        {upcoming.length === 0 && displayOnGoing.length === 0 && (
-          <Text color={mutedColor} fontSize="sm">
-            Belum ada kegiatan.
-          </Text>
-        )}
-        <HStack spacing={3} align="stretch" minW="max-content">
-          {upcoming.map((ev) => (
-            <Flex
-              key={`${ev.name}-${ev.start}`}
-              bg={bgColor}
-              w={{ base: '190px', md: '210px' }}
-              flexShrink={0}
-              p={3.5}
-              flexDir="column"
-              rounded="card"
-              boxShadow="soft"
-            >
-              <HStack spacing={1.5} mb={2}>
-                <Box
-                  color={
-                    KATEGORI_COLOR[ev.category] === 'purple'
-                      ? 'purple.400'
-                      : 'blue.400'
-                  }
-                >
-                  <FaCalendarCheck size={13} />
-                </Box>
-                <Badge
-                  colorScheme={KATEGORI_COLOR[ev.category]}
-                  variant="subtle"
-                  fontSize="10px"
-                >
-                  {KATEGORI_LABEL[ev.category]}
-                </Badge>
-              </HStack>
-              <Text fontSize="sm" fontWeight="semibold" noOfLines={2} flex={1}>
-                {ev.name}
-              </Text>
-              <Text fontSize="xs" color={mutedColor} mt={1} noOfLines={1}>
-                {formatRentang(ev)}
-              </Text>
-            </Flex>
-          ))}
-        </HStack>
-      </Box>
-
-      {/* Kegiatan berjalan / belum berjadwal — selalu tampil */}
-      {displayOnGoing.length > 0 && (
-        <VStack spacing={2} align="stretch" mt={3}>
-          {displayOnGoing.map((o) => (
-            <Flex
-              key={o.name}
-              bg={bgColor}
-              p={3}
-              rounded="card"
-              alignItems="center"
-              boxShadow="soft"
-              borderLeft="4px solid"
-              borderLeftColor="teal.400"
-            >
-              <Box mr={3} color="teal.500">
-                <FaHourglassHalf size={14} />
-              </Box>
-              <Box flex={1} minW={0}>
-                <Text
-                  as="span"
-                  fontSize="sm"
-                  fontWeight="semibold"
-                  noOfLines={1}
-                >
-                  {o.name}
-                </Text>
-                <Text as="div" fontSize="xs" color={mutedColor} noOfLines={1}>
-                  {o.cadence}
-                </Text>
-              </Box>
-              <Badge
-                colorScheme="teal"
-                variant="subtle"
-                fontSize="10px"
-                ml={2}
-                flexShrink={0}
-              >
-                Berjalan
-              </Badge>
-            </Flex>
-          ))}
-        </VStack>
-      )}
-      <Text fontSize="xs" color={dateColor} mt={3}>
-        Sumber: kalender program POSKU tahun ajaran 2026/2027
-      </Text>
-    </Box>
-  );
-};
 
 const LoadingSection = () => (
   <Center py={8}>
@@ -524,9 +387,10 @@ const Home = () => {
       <EventsSection eventItems={eventItems} loading={eventsLoading} />
 
       {/* Kalender POSKU — diletakkan di bagian paling bawah */}
-      <KalenderSection
+      <KalenderAgenda
         upcoming={kalender.upcoming}
         ongoing={kalender.data.ongoing_programs}
+        today={today}
       />
 
       <Box h={{ base: '20px', md: '40px' }} />
