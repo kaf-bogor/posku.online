@@ -1,7 +1,7 @@
 // Kumpulan saran pertanyaan TanyaPOSKU (chat informasi publik).
 // Semua pertanyaan dipilih agar bisa dijawab dari index RAG posku-rag-docs:
 // halaman statis (/tentang, /muslimah_center, /links), Modul Kuttab & Madrasah,
-// kalender, acara, berita, newsletter, podcast, donasi/wakaf, dan kuis.
+// kalender, acara, berita, newsletter, podcast, donasi/amal, dan kuis.
 
 export const POSKU_SUGGESTION_POOL: Record<string, string[]> = {
   tentang: [
@@ -36,12 +36,12 @@ export const POSKU_SUGGESTION_POOL: Record<string, string[]> = {
   ],
   donasi: [
     'Kampanye donasi apa yang sedang berjalan?',
-    'Bagaimana progres wakaf per kelas?',
+    'Berapa dana yang sudah terkumpul untuk donasi aktif?',
     'Apa itu program Ta’awun Tali Asih POSKU?',
     'Bagaimana cara ikut berdonasi lewat POSKU?',
     'Donasi apa saja yang pernah dibuka POSKU?',
-    'Kelas mana yang wakafnya paling tinggi?',
-    'Untuk apa dana wakaf kelas digunakan?',
+    'Kampanye donasi apa yang sudah selesai?',
+    'Bagaimana cara menyalurkan bantuan lewat Tali Asih?',
     'Apa saja amal yang sedang aktif?',
   ],
   konten: [

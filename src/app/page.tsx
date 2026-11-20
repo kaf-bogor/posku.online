@@ -537,7 +537,7 @@ const Home = () => {
         title="TanyaPOSKU"
         assistantLabel="Asisten Informasi POSKU"
         introLine="Tanya kurikulum, kalender & konten"
-        hint="Tanyakan seputar Modul Kuttab & Madrasah, kalender & jadwal kegiatan, donasi/wakaf, berita, podcast, atau konten POSKU lainnya."
+        hint="Tanyakan seputar Modul Kuttab & Madrasah, kalender & jadwal kegiatan, donasi/amal, berita, podcast, atau konten POSKU lainnya."
         placeholder="Tanya soal kurikulum, jadwal, kegiatan…"
         showCount={false}
         loadingSteps={[

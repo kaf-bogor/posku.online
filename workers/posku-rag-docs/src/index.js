@@ -6,7 +6,6 @@
 //   - fs_newsletter  : daftar edisi newsletter
 //   - fs_podcasts    : deskripsi episode podcast
 //   - fs_donation    : kampanye donasi (tanpa daftar donatur)
-//   - fs_wakaf_kelas : progres wakaf per kelas (agregat, tanpa nama)
 //   - fs_quiz        : judul, deskripsi, dan daftar pertanyaan (tanpa kunci jawaban)
 //
 // Endpoint:
@@ -308,28 +307,6 @@ async function buildDocuments(env) {
       id: `don-${r.id}`,
       type: 'donasi',
       title: r.title || 'Donasi',
-      text: parts.join('\n'),
-    });
-  }
-
-  // --- fs_wakaf_kelas: progres agregat ---
-  const wakaf = await qAll(
-    env,
-    `SELECT id, name, target, collected, santri_count FROM fs_wakaf_kelas`
-  );
-  for (const r of wakaf) {
-    if (!r.name && !r.id) continue;
-    const rupiah = (n) => Number(n ?? 0).toLocaleString('id-ID');
-    const parts = [
-      `Program wakaf kelas "${r.name || r.id}"`,
-      r.target ? `Target: ${rupiah(r.target)} rupiah` : null,
-      r.collected != null ? `Terkumpul: ${rupiah(r.collected)} rupiah` : null,
-      r.santri_count != null ? `Jumlah santri peserta: ${r.santri_count}` : null,
-    ].filter(Boolean);
-    docs.push({
-      id: `wk-${r.id}`,
-      type: 'wakaf',
-      title: r.name || r.id,
       text: parts.join('\n'),
     });
   }
@@ -640,7 +617,7 @@ async function handleChat(request, env) {
   const systemPrompt = `Kamu adalah asisten informasi publik POSKU & Kuttab Al-Fatih Bogor bernama "TanyaPOSKU". Hari ini: ${today} (WIB). Kamu menjawab pertanyaan tentang:
 1) Modul "Kuttab & Madrasah" (konsep kuttab, kurikulum nubuwwah, metode menghafal Al-Qur'an, peran guru, adab, dan materi madrasah).
 2) Kalender & kegiatan POSKU: acara yang akan datang, program rutin/berjalan, hari libur, dan peringatan.
-3) Konten situs POSKU: berita, acara, newsletter, podcast, kampanye donasi/wakaf per kelas, dan kuis.
+3) Konten situs POSKU: berita, acara, newsletter, podcast, kampanye donasi/amal, dan kuis.
 Sumber lain dari dalam file situs juga boleh digunakan bila relevan.
 
 FAKTA INTI (selalu benar, utamakan di atas hasil pencarian):
@@ -670,7 +647,7 @@ ATURAN FORMAT MARKDOWN (WAJIB):
 6. JANGAN mengarang fakta: jika tidak ada di konteks pencarian, katakan tidak menemukannya.
 
 BATASAN PRIVASI (SANGAT PENTING):
-- Kamu HANYA menjawab hal-hal publik (kurikulum, kegiatan, jadwal, konten, donasi/wakaf, berita).
+- Kamu HANYA menjawab hal-hal publik (kurikulum, kegiatan, jadwal, konten, donasi/amal, berita).
 - JANGAN pernah mengungkapkan data pribadi santri, wali santri, guru (nama orang tua, nomor HP/WA, alamat, email), data absensi/kehadiran santri, daftar donatur, atau skor kuis perorangan.
 - Jika user menanyakan hal pribadi/rahasia tsb (mis. "nomor WA wali santri", "siapa santri kelas 1A"), tolak dengan sopan dan singkat, contoh:
   "Maaf, saya hanya menjawab pertanyaan seputar informasi publik (kurikulum, kalender kegiatan, dan konten situs). Data pribadi santri/wali tidak bisa saya bagikan."
