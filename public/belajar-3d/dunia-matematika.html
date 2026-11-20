@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🪄 Dunia Matematika Ajaib</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+  :root {
+    --pink: #ff6b9d; --cyan: #4deeea; --yellow: #ffe66d;
+    --green: #74ee15; --purple: #9b5de5; --orange: #ff9f1c; --dark: #1a0b2e;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: 'Baloo 2', cursive; color: #fff; overflow: hidden; background: var(--dark); }
+
+  /* Langit Berbintang */
+  #sky { position: fixed; inset: 0; z-index: -2; background: radial-gradient(circle at 50% 25%, #3b1c6b 0%, #110522 100%); }
+  #stars { position: fixed; inset: 0; z-index: -1; background-image:
+      radial-gradient(2px 2px at 10% 20%, #fff, transparent),
+      radial-gradient(3px 3px at 80% 40%, var(--cyan), transparent),
+      radial-gradient(2px 2px at 30% 70%, var(--yellow), transparent),
+      radial-gradient(2px 2px at 70% 85%, #fff, transparent),
+      radial-gradient(1px 1px at 50% 50%, var(--pink), transparent);
+    background-size: 220px 220px; animation: twinkle 3s infinite alternate ease-in-out; }
+  @keyframes twinkle { 0% { opacity: .55; transform: scale(1); } 100% { opacity: 1; transform: scale(1.03); } }
+
+  /* Header */
+  header { display: flex; justify-content: space-between; align-items: center; padding: 8px 20px; background: rgba(255,255,255,.08); backdrop-filter: blur(10px); border-bottom: 2px solid rgba(255,255,255,.15); height: 64px; }
+  .logo { font-size: 1.7rem; font-weight: 800; color: var(--yellow); text-shadow: 0 3px 0 #d4a373; }
+  #progress { font-size: 1.7rem; letter-spacing: 4px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+
+  /* Layout */
+  main { display: flex; height: calc(100vh - 64px); }
+  #canvas-wrap { flex: 1.25; position: relative; }
+  canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
+
+  /* Robot Pemandu */
+  #robot { position: absolute; bottom: 20px; left: 20px; display: flex; align-items: flex-end; gap: 8px; font-size: 3.2rem; transition: transform .35s cubic-bezier(.34,1.56,.64,1); z-index: 5; pointer-events: none; }
+  #robot.pop { transform: scale(1.15) rotate(-6deg); }
+  #robot-msg { font-size: 1.05rem; background: #fff; color: var(--dark); padding: 10px 16px; border-radius: 20px 20px 20px 2px; box-shadow: 0 5px 0 #d1d1d1; font-weight: 600; max-width: 230px; line-height: 1.3; margin-bottom: 10px; }
+
+  /* Tombol Mengambang di Canvas */
+  #canvas-controls { position: absolute; top: 15px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; width: 92%; z-index: 10; }
+
+  /* Panel Edukasi */
+  aside { flex: .75; background: rgba(45,27,78,.88); backdrop-filter: blur(15px); border-left: 3px solid var(--purple); display: flex; flex-direction: column; }
+  nav { display: flex; overflow-x: auto; background: rgba(0,0,0,.25); padding: 10px; gap: 8px; scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  .tab { white-space: nowrap; padding: 8px 16px; border-radius: 20px; border: none; background: rgba(255,255,255,.12); color: #fff; font-family: inherit; font-weight: 600; font-size: 1rem; cursor: pointer; transition: .2s; }
+  .tab.active { background: var(--pink); box-shadow: 0 4px 0 #c44a75; transform: translateY(-2px); }
+
+  .scroll-content { flex: 1; overflow-y: auto; padding: 18px 22px 40px; }
+  .hidden { display: none !important; }
+  .philosophy { font-size: .85rem; background: rgba(0,0,0,.25); padding: 8px 12px; border-radius: 12px; margin-bottom: 15px; text-align: center; opacity: .9; }
+  h2 { color: var(--cyan); margin: 0 0 10px 0; font-size: 1.9rem; }
+  p { font-size: 1.12rem; line-height: 1.45; margin: 8px 0; }
+  .formula { background: rgba(0,0,0,.35); padding: 12px; border-radius: 15px; border-left: 5px solid var(--yellow); font-size: 1.25rem; margin: 12px 0; text-align: center; line-height: 1.4; }
+  .highlight { color: var(--yellow); font-weight: 800; }
+
+  /* Tombol Anak-anak (Tactile) */
+  .btn { padding: 10px 18px; border: none; border-radius: 14px; font-family: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer; color: var(--dark); box-shadow: 0 5px 0 rgba(0,0,0,.35); transition: transform .1s, box-shadow .1s; margin: 4px; }
+  .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,.35); }
+  .btn-cyan { background: var(--cyan); } .btn-yellow { background: var(--yellow); }
+  .btn-green { background: var(--green); } .btn-pink { background: var(--pink); color: #fff; }
+  .btn-purple { background: var(--purple); color: #fff; } .btn-orange { background: var(--orange); }
+  .btn-big { font-size: 1.5rem; padding: 12px 28px; min-width: 80px; }
+
+  /* Kotak Info Dinamis */
+  #info-container { position: relative; background: rgba(255,255,255,.96); color: var(--dark); border-radius: 20px; padding: 18px; margin-top: 20px; box-shadow: 0 8px 0 rgba(0,0,0,.25); border: 3px solid var(--cyan); animation: popIn .35s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes popIn { from { transform: scale(.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  #info-container h3 { color: var(--pink); font-size: 1.5rem; margin: 0 0 8px 0; }
+  #info-container .fact { background: var(--yellow); padding: 10px 12px; border-radius: 12px; font-size: 1rem; margin-top: 12px; }
+  .close-btn { position: absolute; top: -14px; right: -14px; background: var(--pink); color: #fff; border: 3px solid #fff; border-radius: 50%; width: 36px; height: 36px; font-size: 1rem; cursor: pointer; box-shadow: 0 3px 0 #c44a75; }
+
+  /* Slider */
+  input[type=range] { width: 100%; -webkit-appearance: none; background: transparent; margin: 12px 0; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; border-radius: 50%; background: var(--yellow); border: 3px solid #fff; cursor: pointer; box-shadow: 0 4px 0 #d4a373; margin-top: -11px; }
+  input[type=range]::-webkit-slider-runnable-track { height: 10px; background: rgba(255,255,255,.25); border-radius: 6px; }
+
+  .confetti { position: fixed; width: 12px; height: 12px; z-index: 9999; pointer-events: none; border-radius: 2px; }
+
+  /* Sertifikat */
+  #cert-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 20; }
+  .cert-card { background: #fffdf5; color: var(--dark); padding: 30px 40px; border-radius: 20px; border: 8px dashed var(--yellow); text-align: center; box-shadow: 0 15px 40px rgba(0,0,0,.6); transform: rotate(-2deg); pointer-events: auto; max-width: 85%; }
+  .cert-card h1 { font-size: 2.6rem; color: var(--pink); margin: 0 0 10px; text-shadow: 2px 2px 0 var(--cyan); line-height: 1.1; }
+  .cert-card p { font-size: 1.2rem; }
+
+  .subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 15px; }
+  .counter { display: inline-block; background: var(--purple); color: #fff; padding: 2px 12px; border-radius: 20px; font-size: 1.3rem; }
+
+  @media (max-width: 850px) {
+    main { flex-direction: column; }
+    #canvas-wrap { flex: 0 0 44vh; }
+    aside { flex: 1; border-left: none; border-top: 3px solid var(--purple); }
+    .logo { font-size: 1.25rem; } #progress { font-size: 1.25rem; letter-spacing: 2px; }
+    #robot { font-size: 2.2rem; bottom: 10px; left: 10px; } #robot-msg { font-size: .9rem; padding: 7px 12px; max-width: 170px; }
+    .btn { padding: 8px 12px; font-size: .92rem; }
+    #canvas-controls { top: 8px; gap: 6px; }
+    h2 { font-size: 1.6rem; } p { font-size: 1.05rem; }
+    .cert-card h1 { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="sky"></div><div id="stars"></div>
+
+<header>
+  <div class="logo">🪄 Dunia Matematika</div>
+  <div id="progress">⚪ ⚪ ⚪ ⚪</div>
+</header>
+
+<main>
+  <div id="canvas-wrap">
+    <canvas id="three-canvas"></canvas>
+    <div id="canvas-controls"></div>
+    <div id="robot">🤖 <span id="robot-msg">Halo! Ayo belajar sambil bermain! ✨</span></div>
+    <div id="cert-overlay" class="hidden"></div>
+  </div>
+
+  <aside>
+    <nav id="tabs">
+      <button class="tab active" id="tab-1" onclick="switchModule(1)">1️⃣ Persegi</button>
+      <button class="tab" id="tab-2" onclick="switchModule(2)">2️⃣ Akar ✨</button>
+      <button class="tab" id="tab-3" onclick="switchModule(3)">3️⃣ Rumah 🏠</button>
+      <button class="tab" id="tab-4" onclick="switchModule(4)">4️⃣ Main 🎮</button>
+      <button class="tab" id="tab-5" onclick="switchModule(5)">🏆 Hadiah</button>
+    </nav>
+
+    <div class="scroll-content">
+      <div class="philosophy">👁️ Lihat → 🖐️ Kenali → 🧠 Pahami → ✏️ Coba → 🔢 Hitung → 🎮 Mainkan</div>
+
+      <!-- MODUL 1 -->
+      <div id="lesson-1" class="lesson">
+        <h2>Mengenal Persegi 🟪</h2>
+        <p>Persegi punya <b>4 sisi sama panjang</b>. Punya <b>4 sudut siku-siku</b> (seperti huruf L).</p>
+        <p>👉 <i>Putar objeknya dengan jari! Klik sisi dan pojoknya, yuk.</i></p>
+
+        <div class="formula">
+          <b>🚶 Keliling</b> = jumlah panjang sekelilingnya<br>
+          Keliling = 4 × sisi<br>
+          <small>Jika sisi 5 cm → 4 × 5 = <span class="highlight">20 cm</span></small>
+        </div>
+        <div class="formula">
+          <b>🔲 Luas</b> = banyaknya space di dalamnya<br>
+          Luas = sisi × sisi<br>
+          <small>4 baris × 4 kolom = <span class="highlight">16 cm²</span></small>
+        </div>
+        <p id="m1-dynamic" class="hidden">Klik kotak kecilnya! Sudah klik: <span class="counter" id="m1-count">0</span></p>
+      </div>
+
+      <!-- MODUL 2 -->
+      <div id="lesson-2" class="lesson hidden">
+        <h2>Akar Kuadrat ✨</h2>
+        <p><b>"Jika ada 9 kotak kecil disusun jadi persegi, berapa kotak dalam setiap baris?"</b></p>
+        <p>Akar kuadrat adalah <b>kebalikan</b> dari perkalian angka dengan dirinya sendiri. Gampang kok, kita lihat kotaknya saja! 👀</p>
+
+        <div style="text-align:center; margin:15px 0;">
+          <button class="btn btn-pink" onclick="updateM2(m2N-1)">➖ Kurangi</button>
+          <span id="m2-n" style="font-size:2.2rem; margin:0 12px; color:var(--yellow); font-weight:800;">1</span>
+          <button class="btn btn-green" onclick="updateM2(m2N+1)">➕ Tambah</button>
+        </div>
+
+        <div class="formula" id="m2-calc"></div>
+        <p>1×1=1 · 2×2=4 · 3×3=9 · 4×4=16 · 5×5=25</p>
+        <p>Contoh: <b>√9 = 3</b>, karena 3 × 3 = 9. 🎉</p>
+      </div>
+
+      <!-- MODUL 3 -->
+      <div id="lesson-3" class="lesson hidden">
+        <h2>Rumah & Halaman 🏠</h2>
+        <p>Rumah berbentuk <b>persegi panjang</b>. Panjang = 8 meter, Lebar = 5 meter.</p>
+
+        <div class="formula">
+          <b>🚧 Keliling (Pagar)</b><br>
+          8 + 5 + 8 + 5 = <span class="highlight">26 meter</span><br>
+          <small>"Keliling adalah panjang pagar untuk mengelilingi rumah."</small>
+        </div>
+        <div class="formula">
+          <b>🧱 Luas Lantai</b><br>
+          8 × 5 = <span class="highlight">40 m²</span><br>
+          <small>"Luas adalah seberapa besar tempat yang bisa kita pakai di dalam rumah."</small>
+        </div>
+
+        <div id="m3-count-wrap" class="hidden" style="text-align:center; margin:10px 0;">
+          Klik keramiknya! Terhitung: <span class="counter" id="m3-count">0</span>
+        </div>
+
+        <div style="background:rgba(0,0,0,.25); padding:12px; border-radius:12px; margin-top:15px;">
+          <b>🌿 Ubah Halaman (Persegi)</b><br>
+          Sisi: <span id="m3-yard-val" class="highlight">6</span> meter
+          <input type="range" id="m3-yard" min="4" max="10" value="6" oninput="updateYard(this.value)">
+          <div id="m3-yard-calc" style="font-size:1.05rem;"></div>
+          <small>Luas buat beli rumput 🌱, Keliling buat beli pagar 🚧.</small>
+        </div>
+      </div>
+
+      <!-- MODUL 4: GAMES -->
+      <div id="lesson-4" class="lesson hidden">
+        <h2>Ayo Main! 🎮</h2>
+        <div class="subtabs">
+          <button class="btn btn-cyan" onclick="buildGames(1)">1️⃣ Tebak Keliling</button>
+          <button class="btn btn-yellow" onclick="buildGames(2)">2️⃣ Cari Akar</button>
+          <button class="btn btn-green" onclick="buildGames(3)">3️⃣ Rumah Impian</button>
+        </div>
+        <div id="game-area"></div>
+      </div>
+
+      <!-- MODUL 5 -->
+      <div id="lesson-5" class="lesson hidden">
+        <h2>Selesai! 🏆</h2>
+        <p>Kamu sudah menjelajahi persegi, akar kuadrat, dan rumah ajaib. <b>Kamu pasti bisa!</b></p>
+        <p>Lihat piala berputar di sebelah, dan ambil sertifikatmu! 🎓</p>
+      </div>
+
+      <!-- PANEL INFO DINAMIS (Selalu Ada) -->
+      <div id="info-container"></div>
+    </div>
+  </aside>
+</main>
+
+<script>
+/* =========================================================
+   1. DATA EDUKASI (Bahasa Indonesia Sederhana)
+   ========================================================= */
+const INFO = {
+  m1: { nama:'Persegi 🟪', penjelasan:'Bangun datar dengan 4 sisi sama panjang dan 4 sudut siku-siku.', contoh:'Kertas origami, ubin lantai, bingkai foto.', rumus:'Keliling = 4 × sisi<br>Luas = sisi × sisi', soal:'Sisi 5 cm → Keliling 20 cm, Luas 25 cm².', fakta:'Semua persegi itu persegi panjang, tapi tidak sebaliknya! 😲' },
+  sisi: { nama:'Sisi Persegi 📏', penjelasan:'Garis di tepi persegi. Semuanya panjangnya sama persis!', contoh:'Pinggiran meja kotak.', rumus:'atas = bawah = kiri = kanan', soal:'Kalau atas 5 cm, bawah juga 5 cm.', fakta:'Jalan dari pojok ke pojok = sedang menyusuri 1 sisi! 🚶' },
+  sudut: { nama:'Titik Sudut 🔆', penjelasan:'Tempat dua sisi bertemu. Bentuknya seperti huruf L.', contoh:'Pojokan buku, pojok kamar.', rumus:'Ada 4 sudut', soal:'1, 2, 3, 4! Empat pojokan.', fakta:'Namanya sudut siku-siku. Besarnya tepat 90°! 📐' },
+  balok: { nama:'Balok 🧊', penjelasan:'Kalau persegi dikasih tebal, jadilah balok (bangun ruang).', contoh:'Kardus susu, kotak mainan.', rumus:'Panjang × Lebar × Tinggi', soal:'Persegi 5 cm dikasih tebal 2 cm → jadi balok!', fakta:'Bangun datar punya 2 ukuran, bangun ruang punya 3! ✨' },
+  m2: { nama:'Akar Kuadrat ✨', penjelasan:'Mencari isi 1 baris kalau kita sudah tahu total kotaknya.', contoh:'9 kue disusun jadi 3 baris dan 3 kolom.', rumus:'√9 = 3, karena 3 × 3 = 9', soal:'Ada 16 kotak → 4 baris. Jadi √16 = 4.', fakta:'Angka 1, 4, 9, 16, 25 disebut bilangan kuadrat! 🌟' },
+  m3: { nama:'Rumah 🏠', penjelasan:'Bangun ruang. Tapi lantainya berbentuk persegi panjang!', contoh:'Rumahmu, sekolah, toko mainan.', rumus:'Keliling = P + L + P + L<br>Luas = P × L', soal:'P=8, L=5 → Pagar 26 m, Lantai 40 m².', fakta:'Keliling dipakai tukang pagar, Luas dipakai tukang keramik! 🧱' },
+  lantai: { nama:'Keramik Lantai 🔲', penjelasan:'Kotak-kotak kecil yang menutupi seluruh lantai.', contoh:'Ubin di kamar mandi.', rumus:'Banyak Baris × Banyak Kolom', soal:'8 baris × 5 kolom = 40 keramik.', fakta:'Satuan luas ditulis m² (dibaca: meter persegi). 📏' },
+  halaman: { nama:'Halaman 🌿', penjelasan:'Tempat bermain di luar rumah. Bisa diukur luas & kelilingnya.', contoh:'Kebun rumput, taman bermain.', rumus:'Luas = sisi × sisi<br>Keliling = 4 × sisi', soal:'Sisi 6 m → Luas 36 m², Pagar 24 m.', fakta:'Luas buat beli rumput, Keliling buat beli pagar! 🚧' },
+  pagar: { nama:'Pagar / Keliling 🚧', penjelasan:'Garis terang yang mengelilingi bagian luar rumah.', contoh:'Pagar kayu, tembok kebun.', rumus:'8 + 5 + 8 + 5 = 26 meter', soal:'Kepik jalan mengelilingi rumah = 26 meter.', fakta:'Kalau pagarnya putus, kelilingnya belum selesai! 😄' },
+  game: { nama:'Waktu Main! 🎮', penjelasan:'Saatnya mencoba apa yang sudah kamu lihat dan pahami.', contoh:'Tebak angka, susun kotak, rancang rumah.', rumus:'Pakai rumus tadi, yuk!', soal:'Salah tidak apa-apa. Coba lagi pasti bisa!', fakta:'Otak kita makin kuat setiap kali kita mencoba! 💪🧠' }
+};
+
+/* =========================================================
+   2. SETUP THREE.JS
+   ========================================================= */
+const canvas = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+camera.position.set(0, 4, 11);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.minDistance = 5; controls.maxDistance = 30;
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+dirLight.position.set(6, 12, 8); dirLight.castShadow = true;
+dirLight.shadow.mapSize.set(1024, 1024);
+dirLight.shadow.camera.left = -15; dirLight.shadow.camera.right = 15;
+dirLight.shadow.camera.top = 15; dirLight.shadow.camera.bottom = -15;
+scene.add(dirLight);
+const fillLight = new THREE.PointLight(0x4deeea, 0.5, 40);
+fillLight.position.set(-6, 4, -6); scene.add(fillLight);
+
+// Penangkap bayangan halus (tidak ikut dihapus saat ganti modul)
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), new THREE.ShadowMaterial({ opacity: 0.25 }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -2.2; ground.receiveShadow = true;
+scene.add(ground);
+
+let currentGroup = new THREE.Group(); scene.add(currentGroup);
+let clickables = [];
+let currentModule = 1;
+let activeTweens = [];
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+const clock = new THREE.Clock();
+
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== w || canvas.height !== h) {
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+}
+window.addEventListener('resize', resize);
+
+/* =========================================================
+   3. HELPER: Animasi, Teks 3D, Robot, Confetti
+   ========================================================= */
+function tween(obj, prop, to, dur = 0.6, cb = null) {
+  activeTweens.push({ obj, prop, from: obj[prop], to, t: 0, dur, cb });
+}
+
+function moveCamera(pos, look, dur = 0.8) {
+  tween(camera.position, 'x', pos.x, dur); tween(camera.position, 'y', pos.y, dur); tween(camera.position, 'z', pos.z, dur);
+  tween(controls.target, 'x', look.x, dur); tween(controls.target, 'y', look.y, dur); tween(controls.target, 'z', look.z, dur);
+}
+
+function makeTextSprite(text, bg = 'rgba(255,255,255,0.95)', color = '#1a0b2e') {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = bg; ctx.beginPath();
+  const r = 48, x = 16, y = 32, w = 480, h = 192;
+  ctx.moveTo(x+r, y); ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = color; ctx.font = '800 104px "Baloo 2", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 256, 132);
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+  spr.scale.set(1.8, 0.9, 1);
+  return spr;
+}
+
+let walker = null, walkerActive = false, walkPath = [], walkT = 0;
+function makeWalker() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d'); ctx.font = '100px Arial';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🐞', 64, 70);
+  const g = new THREE.Group();
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+  s.scale.set(1.3, 1.3, 1); g.add(s);
+  return g;
+}
+
+let robotTimer;
+function robotSay(msg) {
+  const el = document.getElementById('robot-msg');
+  el.innerText = msg; el.parentElement.classList.add('pop');
+  clearTimeout(robotTimer);
+  robotTimer = setTimeout(() => {
+    el.parentElement.classList.remove('pop');
+    el.innerText = "Ayo coba lagi! Kamu pasti bisa! 💪";
+  }, 4200);
+}
+
+function burstConfetti() {
+  const cols = ['#ff6b9d','#4deeea','#ffe66d','#74ee15','#9b5de5','#fff'];
+  for (let i = 0; i < 70; i++) {
+    const d = document.createElement('div'); d.className = 'confetti';
+    d.style.background = cols[Math.floor(Math.random()*cols.length)];
+    d.style.left = Math.random()*100 + 'vw'; d.style.top = '-20px';
+    if(Math.random()>0.5) d.style.borderRadius = '50%';
+    document.body.appendChild(d);
+    const a = d.animate([
+      { top: '-20px', opacity: 1, transform: 'rotate(0deg) translateX(0)' },
+      { top: '105vh', opacity: 0, transform: `rotate(${Math.random()*800}deg) translateX(${Math.random()*240-120}px)` }
+    ], { duration: 1800 + Math.random()*1200, easing: 'cubic-bezier(.25,.46,.45,.94)' });
+    a.onfinish = () => d.remove();
+  }
+}
+
+let stars = [false, false, false, false];
+function awardStar(idx) {
+  if (stars[idx]) return;
+  stars[idx] = true; burstConfetti();
+  document.getElementById('progress').innerHTML = stars.map(s => s ? '⭐' : '⚪').join(' ');
+  robotSay("Bintang untukmu! ⭐ Hebat sekali! 🎉");
+  if (stars.every(s => s)) setTimeout(() => switchModule(5), 2200);
+}
+
+function renderInfo(data, isTemp = false) {
+  const box = document.getElementById('info-container');
+  box.innerHTML = `
+    ${isTemp ? '<button class="close-btn" onclick="closeInfo()">❌</button>' : ''}
+    <h3>${data.nama}</h3>
+    <p><b>💡 Penjelasan:</b> ${data.penjelasan}</p>
+    <p><b>🌍 Contoh sehari-hari:</b> ${data.contoh}</p>
+    <div class="formula" style="background:rgba(0,0,0,.08); color:var(--dark); border-left-color:var(--pink);"><b>📐 Rumus:</b><br>${data.rumus}</div>
+    <p><b>✏️ Contoh soal:</b> ${data.soal}</p>
+    <p class="fact"><b>✨ Tahukah Kamu?</b> ${data.fakta}</p>`;
+  box.style.animation = 'none'; void box.offsetWidth; box.style.animation = 'popIn .35s';
+}
+function closeInfo() { renderInfo(INFO[currentModule === 4 ? 'game' : 'm' + currentModule]); }
+
+/* =========================================================
+   4. MANAJEMEN MODUL
+   ========================================================= */
+function clearModule() {
+  while (currentGroup.children.length) {
+    const c = currentGroup.children[0]; currentGroup.remove(c);
+    c.geometry?.dispose();
+    if (c.material) Array.isArray(c.material) ? c.material.forEach(m => m.dispose()) : c.material.dispose();
+  }
+  clickables = []; activeTweens.length = 0;
+  walkerActive = false; walker = null;
+  currentGroup.rotation.set(0, 0, 0); currentGroup.scale.set(1, 1, 1);
+  controls.target.set(0, 0, 0); camera.position.set(0, 4, 11); controls.update();
+  document.getElementById('canvas-controls').innerHTML = '';
+  document.getElementById('cert-overlay').classList.add('hidden');
+  document.getElementById('cert-overlay').innerHTML = '';
+}
+
+function switchModule(id) {
+  if (currentModule === id && clickables.length) return;
+  currentModule = id;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id)?.classList.add('active');
+  document.querySelectorAll('.lesson').forEach(l => l.classList.add('hidden'));
+  document.getElementById('lesson-' + id)?.classList.remove('hidden');
+
+  // Transisi halus: mengecil -> ganti -> membesar
+  tween(currentGroup.scale, 'x', 0.01, 0.25);
+  tween(currentGroup.scale, 'y', 0.01, 0.25);
+  tween(currentGroup.scale, 'z', 0.01, 0.25, () => {
+    clearModule();
+    if (id === 1) buildM1();
+    else if (id === 2) buildM2();
+    else if (id === 3) buildM3();
+    else if (id === 4) buildGames(1);
+    else if (id === 5) buildCert();
+    currentGroup.scale.set(0.01, 0.01, 0.01);
+    tween(currentGroup.scale, 'x', 1, 0.45); tween(currentGroup.scale, 'y', 1, 0.45); tween(currentGroup.scale, 'z', 1, 0.45);
+    renderInfo(INFO[id === 4 ? 'game' : 'm' + id]);
+  });
+}
+
+/* =========================================================
+   MODUL 1: PERSEGI
+   ========================================================= */
+let m1Count = 0;
+function buildM1() {
+  m1Count = 0; document.getElementById('m1-count').innerText = '0';
+  document.getElementById('m1-dynamic').classList.add('hidden');
+  document.getElementById('canvas-controls').innerHTML = `
+    <button class="btn btn-purple" onclick="m1To3D()">🧊 Jadi Balok</button>
+    <button class="btn btn-cyan" onclick="m1Keliling()">🚶 Jalan Keliling</button>
+    <button class="btn btn-yellow" onclick="m1Luas()">🔲 Hitung Luas</button>`;
+
+  const sq = new THREE.Mesh(new THREE.BoxGeometry(4, 4, 0.2), new THREE.MeshPhongMaterial({ color: 0xff6b9d, shininess: 60 }));
+  sq.castShadow = true; sq.receiveShadow = true; sq.userData = { info: 'm1' };
+  currentGroup.add(sq); clickables.push(sq); window.m1sq = sq;
+
+  const eCols = [0x4deeea, 0xffe66d, 0x74ee15, 0xff9f1c];
+  const eGeo = new THREE.CylinderGeometry(0.09, 0.09, 4.25, 16);
+  window.m1Edges = [];
+  for (let i = 0; i < 4; i++) {
+    const e = new THREE.Mesh(eGeo, new THREE.MeshPhongMaterial({ color: eCols[i], emissive: eCols[i], emissiveIntensity: 0.3 }));
+    if (i % 2 === 0) e.rotation.z = Math.PI / 2;
+    if (i === 0) e.position.y = 2.05; if (i === 1) e.position.x = 2.05;
+    if (i === 2) e.position.y = -2.05; if (i === 3) e.position.x = -2.05;
+    e.position.z = 0.12; e.userData = { info: 'sisi', isEdge: true, id: i };
+    currentGroup.add(e); clickables.push(e); window.m1Edges.push(e);
+  }
+
+  const cGeo = new THREE.SphereGeometry(0.19, 16, 16);
+  for (let x of [-2.05, 2.05]) for (let y of [-2.05, 2.05]) {
+    const c = new THREE.Mesh(cGeo, new THREE.MeshPhongMaterial({ color: 0xffffff, emissive: 0xffe66d, emissiveIntensity: 0.9 }));
+    c.position.set(x, y, 0.18); c.userData = { info: 'sudut' };
+    currentGroup.add(c); clickables.push(c);
+  }
+
+  window.m1Labels = [];
+  [[0, 2.7], [2.7, 0], [0, -2.7], [-2.7, 0]].forEach(p => {
+    const l = makeTextSprite('5 cm'); l.position.set(p[0], p[1], 0.3);
+    currentGroup.add(l); window.m1Labels.push(l);
+  });
+
+  const grid = new THREE.Group(); grid.visible = false;
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+    const t = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.92, 0.22), new THREE.MeshPhongMaterial({ color: 0x9b5de5 }));
+    t.position.set(-1.5 + c, 1.5 - r, 0); t.castShadow = true;
+    t.userData = { isTile: true, counted: false, mod: 1 };
+    grid.add(t); clickables.push(t);
+  }
+  currentGroup.add(grid); window.m1Grid = grid;
+
+  walker = makeWalker(); walker.visible = false; currentGroup.add(walker);
+  currentGroup.rotation.x = -0.18;
+  robotSay("Lihat 4 sisinya! Klik warna-warni itu, yuk 🖐️");
+}
+function m1To3D() {
+  tween(window.m1sq.scale, 'z', 10, 1);
+  tween(currentGroup.rotation, 'y', 0.65, 1);
+  tween(currentGroup.rotation, 'x', -0.35, 1);
+  renderInfo(INFO.balok, true);
+  robotSay("Wah! Persegi jadi balok. Sekarang ada tebalnya! 🧊");
+}
+function m1Keliling() {
+  window.m1sq.visible = true; window.m1Grid.visible = false;
+  window.m1Edges.forEach(e => e.visible = true); window.m1Labels.forEach(l => l.visible = true);
+  document.getElementById('m1-dynamic').classList.add('hidden');
+  walker.visible = true; walkerActive = true; walkT = 0;
+  walkPath = [ new THREE.Vector3(-2,-2,0.4), new THREE.Vector3(2,-2,0.4), new THREE.Vector3(2,2,0.4), new THREE.Vector3(-2,2,0.4), new THREE.Vector3(-2,-2,0.4) ];
+  renderInfo({ nama:'Keliling 🚶', penjelasan:'Kepik berjalan menyusuri semua 4 sisi. Total jalannya = keliling!', contoh:'Pagar taman, pita di bingkai.', rumus:'4 × 5 cm = 20 cm', soal:'5 + 5 + 5 + 5 = 20 cm.', fakta:'Kata "keliling" artinya "mengelilingi"! 🔄' }, true);
+  robotSay("Kepik jalan 4 kali sisi 5 cm → 20 cm! 🐞");
+}
+function m1Luas() {
+  walkerActive = false; walker.visible = false;
+  window.m1sq.visible = false; window.m1Grid.visible = true;
+  window.m1Edges.forEach(e => e.visible = false); window.m1Labels.forEach(l => l.visible = false);
+  tween(currentGroup.rotation, 'x', 0, 0.5); tween(currentGroup.rotation, 'y', 0, 0.5);
+  moveCamera({x:0, y:0, z:9}, {x:0,y:0,z:0});
+  m1Count = 0; document.getElementById('m1-count').innerText = '0';
+  window.m1Grid.children.forEach(t => { t.userData.counted = false; t.material.color.setHex(0x9b5de5); t.scale.z = 1; });
+  document.getElementById('m1-dynamic').classList.remove('hidden');
+  robotSay("Klik semua kotak kecilnya! Ada 16, lho 🔲");
+}
+
+/* =========================================================
+   MODUL 2: AKAR KUADRAT
+   ========================================================= */
+let m2N = 1; const m2Blocks = [];
+function buildM2() {
+  m2Blocks.length = 0;
+  const geo = new THREE.BoxGeometry(0.9, 0.9, 0.9);
+  const cols = [0xff6b9d, 0x4deeea, 0xffe66d, 0x74ee15, 0xff9f1c, 0x9b5de5];
+  for (let i = 0; i < 25; i++) {
+    const m = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color: cols[i % 6], shininess: 40 }));
+    m.castShadow = true; m.visible = false; m.scale.set(0.01, 0.01, 0.01);
+    m.userData = { info: 'm2' };
+    currentGroup.add(m); m2Blocks.push(m); clickables.push(m);
+  }
+  currentGroup.rotation.x = -0.25;
+  updateM2(1);
+}
+function updateM2(n) {
+  m2N = Math.max(1, Math.min(5, n));
+  document.getElementById('m2-n').innerText = m2N;
+  let idx = 0;
+  for (let r = 0; r < m2N; r++) for (let c = 0; c < m2N; c++) {
+    const b = m2Blocks[idx++]; b.visible = true;
+    tween(b.position, 'x', (c - (m2N-1)/2) * 1.05, 0.5);
+    tween(b.position, 'y', ((m2N-1)/2 - r) * 1.05, 0.5);
+    tween(b.position, 'z', 0, 0.5);
+    tween(b.scale, 'x', 1, 0.5); tween(b.scale, 'y', 1, 0.5); tween(b.scale, 'z', 1, 0.5);
+  }
+  for (; idx < 25; idx++) {
+    const b = m2Blocks[idx];
+    tween(b.scale, 'x', 0.01, 0.35, () => b.visible = false);
+    tween(b.scale, 'y', 0.01, 0.35); tween(b.scale, 'z', 0.01, 0.35);
+  }
+  const total = m2N * m2N;
+  document.getElementById('m2-calc').innerHTML = `
+    <span style="font-size:1.8em; color:var(--dark); font-weight:800;">${m2N} × ${m2N} = ${total}</span><br>
+    Ada <b>${total}</b> kotak. Tiap baris isinya <b>${m2N}</b> kotak.<br>
+    Jadi, <span class="highlight" style="color:var(--pink)">√${total} = ${m2N}</span> ✨`;
+  robotSay(`${m2N} baris, ${m2N} kolom. Total ${total} kotak! Coba tambah lagi ➕`);
+  if (m2N === 5) awardStar(1);
+}
+
+/* =========================================================
+   MODUL 3: RUMAH & HALAMAN
+   ========================================================= */
+let m3Count = 0;
+function buildM3() {
+  m3Count = 0; document.getElementById('m3-count').innerText = '0';
+  document.getElementById('m3-count-wrap').classList.add('hidden');
+  document.getElementById('canvas-controls').innerHTML = `
+    <button class="btn btn-cyan" onclick="m3View(false)">🏠 Tampak 3D</button>
+    <button class="btn btn-purple" onclick="m3View(true)">👁️ Tampak Atas</button>
+    <button class="btn btn-yellow" onclick="m3Keliling()">🚧 Lihat Pagar</button>`;
+
+  const yard = new THREE.Mesh(new THREE.BoxGeometry(12, 0.2, 12), new THREE.MeshPhongMaterial({ color: 0x74ee15 }));
+  yard.position.y = -1.1; yard.receiveShadow = true; yard.userData = { info: 'halaman' };
+  currentGroup.add(yard); clickables.push(yard); window.m3Yard = yard;
+
+  const base = new THREE.Mesh(new THREE.BoxGeometry(8, 2, 5), new THREE.MeshPhongMaterial({ color: 0x4deeea }));
+  base.castShadow = true; base.receiveShadow = true; base.userData = { info: 'm3' };
+  currentGroup.add(base); clickables.push(base);
+
+  const roof = new THREE.Mesh(new THREE.CylinderGeometry(0, 5.9, 2, 4), new THREE.MeshPhongMaterial({ color: 0xff6b9d }));
+  roof.rotation.y = Math.PI / 4; roof.position.y = 2; roof.scale.z = 5/8; roof.castShadow = true;
+  currentGroup.add(roof); window.m3Roof = roof;
+
+  const door = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.4, 0.12), new THREE.MeshPhongMaterial({ color: 0xff9f1c }));
+  door.position.set(0, -0.3, 2.56); currentGroup.add(door);
+  const winMat = new THREE.MeshPhongMaterial({ color: 0xffe66d, emissive: 0xffe66d, emissiveIntensity: 0.4 });
+  [-2.6, 2.6].forEach(x => {
+    const w = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.12), winMat);
+    w.position.set(x, 0.3, 2.56); currentGroup.add(w);
+  });
+
+  const grid = new THREE.Group(); grid.visible = false;
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) {
+    const t = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.1, 0.92), new THREE.MeshPhongMaterial({ color: (r+c)%2 ? 0x9b5de5 : 0x00bbf9 }));
+    t.position.set(-3.5 + c, -0.94, -2 + r);
+    t.userData = { isTile: true, counted: false, mod: 3, info: 'lantai' };
+    grid.add(t); clickables.push(t);
+  }
+  currentGroup.add(grid); window.m3Grid = grid;
+
+  const pts = [ new THREE.Vector3(-4,-0.85,-2.5), new THREE.Vector3(4,-0.85,-2.5), new THREE.Vector3(4,-0.85,2.5), new THREE.Vector3(-4,-0.85,2.5), new THREE.Vector3(-4,-0.85,-2.5) ];
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xffe66d }));
+  line.visible = false; currentGroup.add(line); window.m3Line = line; window.m3Pts = pts;
+
+  walker = makeWalker(); walker.visible = false; currentGroup.add(walker);
+  camera.position.set(10, 8, 14); controls.target.set(0, 0, 0); controls.update();
+  updateYard(6);
+  robotSay("Ini rumahku! Coba lihat dari atas, yuk 👁️");
+}
+function m3View(top) {
+  if (top) {
+    moveCamera({ x: 0, y: 17, z: 0.01 }, { x: 0, y: 0, z: 0 });
+    window.m3Roof.visible = false; window.m3Grid.visible = true;
+    window.m3Line.visible = false; walkerActive = false; walker.visible = false;
+    document.getElementById('m3-count-wrap').classList.remove('hidden');
+    m3Count = 0; document.getElementById('m3-count').innerText = '0';
+    window.m3Grid.children.forEach(t => { t.userData.counted = false; t.material.emissive?.setHex(0x000000); });
+    robotSay("Klik keramiknya! 8 baris × 5 kolom = 40 🧱");
+  } else {
+    moveCamera({ x: 10, y: 8, z: 14 }, { x: 0, y: 0, z: 0 });
+    window.m3Roof.visible = true; window.m3Grid.visible = false;
+    document.getElementById('m3-count-wrap').classList.add('hidden');
+  }
+}
+function m3Keliling() {
+  m3View(false);
+  window.m3Line.visible = true; walker.visible = true; walkerActive = true; walkT = 0;
+  walkPath = window.m3Pts;
+  renderInfo(INFO.pagar, true);
+  robotSay("8 + 5 + 8 + 5 = 26 meter pagar! 🚧🐞");
+  awardStar(2);
+}
+function updateYard(s) {
+  document.getElementById('m3-yard-val').innerText = s;
+  if (window.m3Yard) {
+    tween(window.m3Yard.scale, 'x', s/12, 0.35);
+    tween(window.m3Yard.scale, 'z', s/12, 0.35);
+  }
+  document.getElementById('m3-yard-calc').innerHTML =
+    `Luas = ${s} × ${s} = <b class="highlight">${s*s} m²</b> 🌱<br>Pagar = 4 × ${s} = <b class="highlight">${4*s} m</b> 🚧`;
+  if (s >= 8) awardStar(2);
+}
+
+/* =========================================================
+   MODUL 4: MINI GAMES
+   ========================================================= */
+function buildGames(sub) {
+  clearModule(); currentModule = 4;
+  renderInfo(INFO.game);
+  const area = document.getElementById('game-area');
+  document.getElementById('canvas-controls').innerHTML = '';
+
+  if (sub === 1) {
+    const s = Math.floor(Math.random() * 5) + 3; // 3..7
+    const correct = 4 * s;
+    const opts = [correct, correct + s, correct - s].sort(() => Math.random() - 0.5);
+    area.innerHTML = `
+      <h3 style="color:var(--yellow)">1️⃣ Tebak Keliling</h3>
+      <p id="g1-q" style="font-size:1.3rem;">Jika sisi persegi adalah <b>${s} cm</b>, berapa kelilingnya?</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:15px 0;">
+        ${opts.map(o => `<button class="btn btn-big btn-cyan" onclick="checkG1(${o}, ${correct}, ${s})">${o} cm</button>`).join('')}
+      </div>
+      <div id="g1-fb" style="text-align:center; font-size:1.2rem; min-height:30px;"></div>`;
+    const sq = new THREE.Mesh(new THREE.BoxGeometry(s, s, 0.3), new THREE.MeshPhongMaterial({ color: 0xff6b9d }));
+    sq.castShadow = true; sq.userData = { info: 'm1' }; currentGroup.add(sq); clickables.push(sq);
+    const lbl = makeTextSprite(s + ' cm'); lbl.position.set(0, s/2 + 0.8, 0.2); currentGroup.add(lbl);
+    camera.position.set(0, 1, 12); controls.update();
+    robotSay("Ingat ya: Keliling = 4 × sisi! 🤔");
+  }
+  else if (sub === 2) {
+    area.innerHTML = `
+      <h3 style="color:var(--yellow)">2️⃣ Cari Akar Kuadrat</h3>
+      <p>Ada <b>16 kotak</b> berantakan! Klik satu-satu supaya tersusun jadi persegi ya ✨</p>
+      <p>Sudah tersusun: <span class="counter" id="g2-count">0</span> / 16</p>
+      <div id="g2-fb" style="color:var(--green); font-weight:800; font-size:1.2rem;"></div>`;
+    window.g2Snapped = 0;
+    const cols = [0xff6b9d, 0x4deeea, 0xffe66d, 0x74ee15, 0x9b5de5];
+    for (let i = 0; i < 16; i++) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.9,0.9,0.9), new THREE.MeshPhongMaterial({ color: cols[i%5], shininess:50 }));
+      b.position.set((Math.random()-0.5)*9, (Math.random()-0.5)*6, (Math.random()-0.5)*2);
+      b.rotation.set(Math.random(), Math.random(), Math.random());
+      b.castShadow = true; b.userData = { isSnap: true, snapped: false };
+      currentGroup.add(b); clickables.push(b);
+    }
+    camera.position.set(0, 0, 11); controls.update();
+    robotSay("Klik kotaknya, nanti ia terbang ke tempatnya! 🪄");
+  }
+  else if (sub === 3) {
+    area.innerHTML = `
+      <h3 style="color:var(--yellow)">3️⃣ Bangun Rumah Impian 🏠</h3>
+      <p>Geser ukurannya, lihat rumahnya membesar!</p>
+      <p>📏 Panjang: <b id="g3-p-val" class="highlight">8</b> m <input type="range" id="g3-p" min="4" max="12" value="8" oninput="updateG3()"></p>
+      <p>📏 Lebar: &nbsp;&nbsp;<b id="g3-l-val" class="highlight">5</b> m <input type="range" id="g3-l" min="3" max="9" value="5" oninput="updateG3()"></p>
+      <div class="formula" id="g3-res" style="font-size:1.15rem;"></div>
+      <p><small>💡 Luas buat keramik, Keliling buat pagar.</small></p>`;
+    const h = new THREE.Group();
+    const b = new THREE.Mesh(new THREE.BoxGeometry(1, 1.2, 1), new THREE.MeshPhongMaterial({color:0x4deeea}));
+    b.position.y = 0.6; b.castShadow = true; b.userData = {info:'m3'}; h.add(b); clickables.push(b);
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(0, 0.78, 0.8, 4), new THREE.MeshPhongMaterial({color:0xff6b9d}));
+    r.rotation.y = Math.PI/4; r.position.y = 1.6; r.castShadow = true; h.add(r);
+    const d = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.6, 0.05), new THREE.MeshPhongMaterial({color:0xff9f1c}));
+    d.position.set(0, 0.3, 0.51); h.add(d);
+    currentGroup.add(h); window.g3House = h;
+    camera.position.set(9, 7, 13); controls.update();
+    updateG3();
+    robotSay("Rumahmu, aturanmu! Geser slider-nya 🛠️");
+  }
+}
+function checkG1(val, correct, s) {
+  const fb = document.getElementById('g1-fb');
+  if (val === correct) {
+    burstConfetti(); awardStar(3);
+    fb.innerHTML = `<span style="color:var(--green)">Hebat! 4 × ${s} = ${correct} cm ✅</span>`;
+    robotSay("Benar sekali! Kamu jago keliling! 🎉");
+  } else {
+    fb.innerHTML = `<span style="color:var(--yellow)">Ayo coba lagi! Ingat: 4 × ${s}. Kamu pasti bisa! 💡</span>`;
+    robotSay("Belum tepat, nggak apa-apa. Coba hitung 4 kalinya yuk 💪");
+  }
+}
+function updateG3() {
+  const P = +document.getElementById('g3-p').value, L = +document.getElementById('g3-l').value;
+  document.getElementById('g3-p-val').innerText = P; document.getElementById('g3-l-val').innerText = L;
+  if (window.g3House) { tween(window.g3House.scale, 'x', P, 0.35); tween(window.g3House.scale, 'z', L, 0.35); }
+  document.getElementById('g3-res').innerHTML = `
+    🏠 <b>Luas lantai:</b> ${P} × ${L} = <span style="color:var(--cyan)">${P*L} m²</span><br>
+    🚧 <b>Pagar / Keliling:</b> ${P}+${L}+${P}+${L} = <span style="color:var(--yellow)">${2*(P+L)} meter</span>`;
+  if (P >= 10 && L >= 7) awardStar(3);
+}
+
+/* =========================================================
+   MODUL 5: SERTIFIKAT
+   ========================================================= */
+function buildCert() {
+  const cup = new THREE.Group();
+  const gold = new THREE.MeshPhongMaterial({ color: 0xffe66d, shininess: 120 });
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(1, 0.5, 1.2, 32), gold); bowl.castShadow = true;
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.6, 16), gold); stem.position.y = -0.9;
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.25, 16), new THREE.MeshPhongMaterial({ color: 0xff9f1c })); base.position.y = -1.3;
+  [-1, 1].forEach(s => {
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.08, 8, 16, Math.PI), gold);
+    handle.position.set(s*1.05, 0.15, 0); handle.rotation.z = s > 0 ? -Math.PI/2 : Math.PI/2; cup.add(handle);
+  });
+  cup.add(bowl, stem, base); cup.position.y = 0.5;
+  currentGroup.add(cup); window.trophy = cup;
+
+  camera.position.set(0, 2, 8); controls.update();
+  const ov = document.getElementById('cert-overlay');
+  ov.classList.remove('hidden');
+  ov.innerHTML = `<div class="cert-card">
+    <div style="font-size:3rem">🎓 🏆 ✨</div>
+    <h1>Aku Jago<br>Matematika!</h1>
+    <p>Sudah paham <b>Persegi</b>, <b>Akar Kuadrat</b>,<br>dan <b>Luas & Keliling Rumah</b>.</p>
+    <p style="color:var(--pink); font-weight:800; font-size:1.4rem;">Hebat sekali! 💖</p>
+  </div>`;
+  burstConfetti(); robotSay("Selamat! Kamu lulus petualangan matematika! 🏆");
+  renderInfo({ nama:'Piala Juara 🏆', penjelasan:'Hadiah untuk anak yang rajin mencoba dan tidak menyerah.', contoh:'Kamu! 🤖', rumus:'Coba + Coba lagi = Hebat', soal:'4 bintang terkumpul ⭐⭐⭐⭐', fakta:'Besok bisa belajar segitiga, lho! 🔺' });
+}
+
+/* =========================================================
+   5. INTERAKSI KLIK (RAYCASTING)
+   ========================================================= */
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  const rect = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+  const hits = raycaster.intersectObjects(clickables, false);
+  if (hits.length) handleClick(hits[0].object);
+});
+
+function handleClick(obj) {
+  const d = obj.userData;
+
+  // Game 2: Snap blok
+  if (d.isSnap && !d.snapped) {
+    d.snapped = true;
+    const i = window.g2Snapped++;
+    const r = Math.floor(i / 4), c = i % 4;
+    tween(obj.position, 'x', (c - 1.5) * 1.05, 0.5);
+    tween(obj.position, 'y', (1.5 - r) * 1.05, 0.5);
+    tween(obj.position, 'z', 0, 0.5);
+    tween(obj.rotation, 'x', 0, 0.5); tween(obj.rotation, 'y', 0, 0.5); tween(obj.rotation, 'z', 0, 0.5);
+    document.getElementById('g2-count').innerText = window.g2Snapped;
+    if (window.g2Snapped === 16) {
+      burstConfetti(); awardStar(3);
+      document.getElementById('g2-fb').innerHTML = "Hebat! 16 kotak jadi 4 × 4. Jadi, √16 = 4! 🎉";
+      robotSay("Hebat! 16 kotak bisa disusun 4 × 4. √16 = 4! ✨");
+    } else robotSay("Mantap! Lanjut klik yang lain~ 🪄");
+    return;
+  }
+
+  // Klik Tile (Luas)
+  if (d.isTile && !d.counted) {
+    d.counted = true;
+    if (d.mod === 1) {
+      obj.material.color.setHex(0xffe66d); tween(obj.scale, 'z', 2.5, 0.25);
+      m1Count++; document.getElementById('m1-count').innerText = m1Count;
+      if (m1Count === 16) { burstConfetti(); awardStar(0); robotSay("Hebat! Luas = 4 × 4 = 16 cm²! 🎉"); }
+      else robotSay(`Kotak ke-${m1Count}! Terus klik~ 🔲`);
+    } else {
+      obj.material.emissive = new THREE.Color(0xffe66d); obj.material.emissiveIntensity = 0.7;
+      tween(obj.position, 'y', -0.85, 0.2);
+      m3Count++; document.getElementById('m3-count').innerText = m3Count;
+      if (m3Count === 40) { burstConfetti(); awardStar(2); robotSay("Wah, 40 keramik! Luas = 40 m²! 🏠"); }
+    }
+    if (d.info) renderInfo(INFO[d.info], true);
+    return;
+  }
+
+  // Highlight sisi M1
+  if (d.isEdge) {
+    window.m1Edges?.forEach(e => e.material.emissiveIntensity = 0.3);
+    obj.material.emissiveIntensity = 1.0;
+    tween(obj.scale, 'y', 1.15, 0.2, () => tween(obj.scale, 'y', 1, 0.2));
+    robotSay("Sisi ini panjangnya 5 cm, sama seperti teman-temannya! 📏");
+  }
+
+  if (d.info) {
+    renderInfo(INFO[d.info], true);
+    if (d.info === 'sudut') robotSay("Ini titik sudut! Bentuknya siku-siku 📐");
+    else if (d.info === 'halaman') robotSay("Halaman hijau! Geser slider di panel, yuk 🌿");
+    else if (!d.isEdge) robotSay("Wah, kamu menemukan bagian baru! 🔍");
+  }
+}
+
+/* =========================================================
+   6. LOOP ANIMASI
+   ========================================================= */
+function animate() {
+  requestAnimationFrame(animate);
+  resize();
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.getElapsedTime();
+
+  // Tween engine
+  for (let i = activeTweens.length - 1; i >= 0; i--) {
+    const tw = activeTweens[i]; tw.t += dt;
+    let p = Math.min(tw.t / tw.dur, 1);
+    p = 1 - Math.pow(1 - p, 3); // easeOutCubic
+    tw.obj[tw.prop] = tw.from + (tw.to - tw.from) * p;
+    if (p >= 1) { if (tw.cb) tw.cb(); activeTweens.splice(i, 1); }
+  }
+
+  // Kepik berjalan
+  if (walkerActive && walker && walkPath.length > 1) {
+    walkT += dt * 0.65;
+    const seg = walkPath.length - 1;
+    const idx = Math.floor(walkT) % seg;
+    const f = walkT % 1;
+    walker.position.lerpVectors(walkPath[idx], walkPath[idx+1], f);
+    walker.position.y += Math.sin(walkT * 12) * 0.08; // loncat-loncat kecil
+  }
+
+  // Idle & kedip
+  if (window.trophy) window.trophy.rotation.y += dt * 0.8;
+  if (currentModule === 1 && !walkerActive && clickables.length) currentGroup.rotation.y = Math.sin(t * 0.6) * 0.12;
+  clickables.forEach(c => {
+    if (c.userData.isEdge && c.material.emissiveIntensity < 0.9)
+      c.material.emissiveIntensity = 0.25 + Math.sin(t * 3 + c.userData.id) * 0.15;
+  });
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+// 🚀 Mulai Petualangan
+// Level dari menu belajar (mudah/sedang/sulit) membuka modul awal yang sesuai.
+const LEVEL_MODULE = { mudah: 1, sedang: 2, sulit: 3 };
+const queryLevel = new URLSearchParams(window.location.search).get('level');
+const hashLevel = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('level');
+const startLevel = hashLevel || queryLevel;
+const startModule = LEVEL_MODULE[startLevel] || 1;
+resize();
+switchModule(startModule);
+animate();
+</script>
+</body>
+</html>

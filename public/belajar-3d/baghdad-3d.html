@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>مدينة بغداد | Abbasid Baghdad 3D</title>
+<style>
+  :root{--bg:rgba(248,244,235,.88);--bd:#cbb994;--tx:#4a3b2c;--ac:#a8843c}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;overflow:hidden;font-family:"Palatino Linotype","Book Antiqua","Amiri",serif;color:var(--tx);background:#dcd3c0;user-select:none}
+  canvas{display:block;width:100vw;height:100vh;touch-action:none}
+  .pan{position:absolute;background:var(--bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--bd);border-radius:8px;box-shadow:0 4px 20px rgba(60,40,20,.15);padding:12px;transition:.3s;z-index:10}
+  #left{top:12px;left:12px;width:265px;max-height:92vh;overflow-y:auto} [dir=rtl] #left{left:auto;right:12px}
+  #left.coll{width:44px;height:44px;overflow:hidden;padding:6px}
+  #tgl{cursor:pointer;font-size:18px;font-weight:bold;color:var(--ac);border-bottom:1px solid var(--bd);padding-bottom:6px;margin-bottom:8px;display:flex;justify-content:space-between}
+  #left.coll #tgl{border:none;margin:0;padding:0;height:100%;width:100%;justify-content:center;align-items:center}
+  #left.coll #tgl > span:first-child{font-size:0}
+  #left.coll #tgl > span:first-child::before{content:"☰";font-size:18px}
+  #left.coll #tgl > span:last-child{display:none}
+  h3{margin:12px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--ac);border-bottom:1px dotted var(--bd)}
+  label{display:flex;justify-content:space-between;font-size:12px;margin:6px 0;align-items:center}
+  input[type=range]{width:115px;accent-color:var(--ac)} select,button{font-family:inherit;font-size:12px;background:#fff8ea;border:1px solid var(--bd);border-radius:4px;padding:5px 6px;color:var(--tx);cursor:pointer;transition:.2s}
+  button:hover,select:hover{background:#f0e2c0} button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+  .row{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}.row button{flex:1}
+  #right{top:12px;right:12px;width:290px;display:none} [dir=rtl] #right{right:auto;left:12px}
+  #right h2{margin:0 0 8px;font-size:18px;color:var(--ac)} #right p{font-size:13px;line-height:1.65;margin:0}
+  #close{float:right;cursor:pointer;font-weight:bold;font-size:16px}
+  #bottom{bottom:12px;left:50%;transform:translateX(-50%);width:min(620px,90vw);text-align:center;padding:10px 16px}
+  #map{position:absolute;bottom:12px;right:12px;width:200px;height:200px;border:2px solid var(--bd);border-radius:6px;background:#e8dcc5;cursor:crosshair;z-index:10} [dir=rtl] #map{right:auto;left:12px}
+  #labels{position:absolute;inset:0;pointer-events:none;z-index:5}
+  .lbl{position:absolute;transform:translate(-50%,-100%);background:rgba(255,250,235,.92);border:1px solid var(--ac);padding:3px 9px;border-radius:4px;font-size:12px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+  #disc{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:11px;color:#5a4a38;background:rgba(255,250,240,.75);padding:4px 14px;border-radius:12px;text-align:center;pointer-events:none;direction:rtl;z-index:10}
+  #hud{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:12px;background:var(--bg);border:1px solid var(--bd);padding:6px 16px;border-radius:20px;z-index:10;backdrop-filter:blur(8px)}
+  .ar{font-family:"Amiri",serif;font-size:1.15em}
+  ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+
+  /* Layar sedang / iframe aplikasi */
+  @media(max-width:900px){
+    #left{width:230px;max-height:calc(100vh - 120px)}
+    #right{width:250px;max-height:calc(100vh - 120px)}
+    #bottom{width:calc(100vw - 24px);left:12px;transform:none;bottom:10px}
+    #map{width:140px;height:140px;bottom:92px;right:10px}
+    #hud{font-size:10px;padding:5px 11px}
+    #disc{font-size:9px;padding:3px 10px}
+    .lbl{font-size:10px;padding:2px 6px}
+  }
+
+  /* Layar HP */
+  @media(max-width:640px){
+    #left{width:200px;max-height:56vh}
+    #right{width:calc(100vw - 20px);left:10px;right:auto;top:auto;bottom:76px;max-height:40vh}
+    #map{display:none}
+    #bottom{padding:7px 10px}
+    #tlYear,#tlText{font-size:12px}
+    #hud{max-width:calc(100vw - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  }
+</style></head><body dir="ltr">
+<canvas id="c"></canvas>
+<div id="hud"><span id="modeInd">Orbit | Explore</span> • <span id="timeInd">12:00</span> • <span id="coord">X:0 Z:0</span></div>
+<div id="labels"></div>
+
+<div class="pan" id="left">
+  <div id="tgl"><span>☰ <span data-en="Tools" data-ar="أدوات">Tools</span></span><span>×</span></div>
+  <div id="lcont">
+    <div class="row"><button onclick="setLang('en')">English</button><button onclick="setLang('ar')">العربية</button></div>
+    <h3 data-en="Camera & Movement" data-ar="الكاميرا والحركة">Camera & Movement</h3>
+    <div class="row"><button id="btnOrbit" class="on" data-en="Orbit" data-ar="دوران">Orbit</button><button id="btnFP" data-en="1st Person" data-ar="شخص أول">1st Person</button><button id="btnTP" data-en="3rd Person" data-ar="شخص ثالث">3rd Person</button></div>
+    <div style="font-size:10px;opacity:.8;line-height:1.4" data-en="WASD move • Mouse look • Shift sprint • Space jump • Drag to orbit" data-ar="WASD حركة • الفأرة للنظر • Shift جري • Space قفز • اسحب للدوران">WASD move • Mouse look • Shift sprint • Space jump • Drag to orbit</div>
+
+    <h3 data-en="Teleport to Landmark" data-ar="انتقل إلى معلم">Teleport to Landmark</h3>
+    <div class="row"><button data-tp="palace" data-en="Palace" data-ar="القصر">Palace</button><button data-tp="mosque" data-en="Mosque" data-ar="الجامع">Mosque</button><button data-tp="how" data-en="Wisdom" data-ar="الحكمة">Wisdom</button></div>
+    <div class="row"><button data-tp="suq" data-en="Markets" data-ar="الأسواق">Markets</button><button data-tp="river" data-en="Tigris" data-ar="دجلة">Tigris</button><button data-tp="gate" data-en="Gates" data-ar="الأبواب">Gates</button></div>
+
+    <h3 data-en="Environment & Time" data-ar="البيئة والزمن">Environment & Time</h3>
+    <label><span data-en="Time of Day" data-ar="وقت اليوم">Time</span><input type="range" id="time" min="0" max="24" step="0.5" value="12"></label>
+    <label><span data-en="Haze / Dust" data-ar="الغبار / الضباب">Weather</span><input type="range" id="weather" min="0" max="100" value="10"></label>
+    <label><span data-en="Cutaway View" data-ar="قطع معماري">Cutaway</span><input type="range" id="cut" min="0" max="100" value="0"></label>
+
+    <h3 data-en="Historical Overlays" data-ar="طبقات تاريخية">Historical Overlays</h3>
+    <label><span data-en="Landmark Labels" data-ar="أسماء المعالم">Labels</span><input type="checkbox" id="ovLabels" checked></label>
+    <label><span data-en="City Walls" data-ar="أسوار المدينة">Walls</span><input type="checkbox" id="ovWalls" checked></label>
+    <label><span data-en="Radial Roads" data-ar="الطرق الشعاعية">Roads</span><input type="checkbox" id="ovRoads" checked></label>
+    <label><span data-en="District Rings" data-ar="حدود الأحياء">Districts</span><input type="checkbox" id="ovDist"></label>
+
+    <h3 data-en="Cinematic Guided Tours" data-ar="جولات إرشادية">Cinematic Guided Tours</h3>
+    <select id="tourSel" style="width:100%">
+      <option value="" data-en="— Select a tour —" data-ar="— اختر جولة —">— Select a tour —</option>
+      <option value="t1" data-en="1. Round City & Four Gates" data-ar="١. المدينة والأبواب الأربعة">1. Round City & Four Gates</option>
+      <option value="t2" data-en="2. Golden Palace & Great Mosque" data-ar="٢. قصر الذهب والجامع الكبير">2. Palace & Great Mosque</option>
+      <option value="t3" data-en="3. Tigris & Commercial Districts" data-ar="٣. دجلة والأسواق">3. Tigris & Commerce</option>
+      <option value="t4" data-en="4. House of Wisdom" data-ar="٤. بيت الحكمة">4. House of Wisdom</option>
+      <option value="t5" data-en="5. Daily Life Streets" data-ar="٥. الحياة اليومية">5. Daily Life</option>
+    </select>
+
+    <h3 data-en="Capture" data-ar="التصوير والتسجيل">Capture</h3>
+    <div class="row"><button id="btnShot" data-en="📷 Screenshot" data-ar="📷 لقطة">📷 Screenshot</button><button id="btnRec" data-en="● Record" data-ar="● تسجيل">● Record</button></div>
+  </div>
+</div>
+
+<div class="pan" id="right"><span id="close">×</span><h2 id="iTitle"></h2><p id="iDesc"></p><div style="margin-top:12px;font-size:10px;opacity:.7" data-en="Click any major building in the 3D scene to explore its history." data-ar="انقر على أي مبنى رئيسي في المشهد لاستكشاف تاريخه.">Click any major building in the 3D scene to explore its history.</div></div>
+
+<div class="pan" id="bottom">
+  <div style="font-size:13px;color:var(--ac);font-weight:bold"><span id="tlYear">762 CE</span> — <span id="tlText">Al-Mansur founds the Round City</span></div>
+  <input type="range" id="timeline" min="762" max="1258" step="1" value="762" style="width:100%;margin-top:8px">
+</div>
+
+<canvas id="map" width="200" height="200"></canvas>
+<div id="disc">历史复原模型，非考古测绘 &nbsp;•&nbsp; إعادة بناء تاريخية تقريبية، وليست مسحًا أثريًا</div>
+
+<script>
+/* =====================================================================
+   Self-contained WebGL2 micro-kernel (offline, zero dependencies).
+   Scene graph, instancing, ray picking, procedural materials, cutaway.
+   ===================================================================== */
+const T = (()=>{
+  class V3{constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z}set(x,y,z){this.x=x;this.y=y;this.z=z;return this}copy(v){return this.set(v.x,v.y,v.z)}clone(){return new V3(this.x,this.y,this.z)}add(v){this.x+=v.x;this.y+=v.y;this.z+=v.z;return this}sub(v){this.x-=v.x;this.y-=v.y;this.z-=v.z;return this}mult(s){this.x*=s;this.y*=s;this.z*=s;return this}len(){return Math.hypot(this.x,this.y,this.z)}norm(){let l=this.len()||1;return this.mult(1/l)}cross(v){return new V3(this.y*v.z-this.z*v.y,this.z*v.x-this.x*v.z,this.x*v.y-this.y*v.x)}dot(v){return this.x*v.x+this.y*v.y+this.z*v.z}lerp(v,a){this.x+=(v.x-this.x)*a;this.y+=(v.y-this.y)*a;this.z+=(v.z-this.z)*a;return this}}
+  /* Column-major 4x4. */
+  class M4{constructor(){this.e=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1])}
+    compose(p,r,s){let rx=r.x,ry=r.y,rz=r.z,cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz),m=this.e;
+      m[0]=cy*cz*s.x;m[1]=(sx*sy*cz+cx*sz)*s.x;m[2]=(-cx*sy*cz+sx*sz)*s.x;m[3]=0;
+      m[4]=-cy*sz*s.y;m[5]=(-sx*sy*sz+cx*cz)*s.y;m[6]=(cx*sy*sz+sx*cz)*s.y;m[7]=0;
+      m[8]=sy*s.z;m[9]=-sx*cy*s.z;m[10]=cx*cy*s.z;m[11]=0;
+      m[12]=p.x;m[13]=p.y;m[14]=p.z;m[15]=1;return this}
+    mult(m2){let a=this.e,b=m2.e,o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}this.e=o;return this}}
+  return {V3,M4,Version:'inline-microkernel'};
+})();
+const {V3,M4} = T;
+
+const canvas=document.getElementById('c'), gl=canvas.getContext('webgl2',{preserveDrawingBuffer:true,antialias:true});
+if(!gl){document.body.innerHTML='<h2 style="padding:20px">WebGL2 is required. Please use a modern browser.</h2>';throw new Error('No WebGL2');}
+gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+
+const VS=`#version 300 es
+in vec3 aPos,aNorm; in vec2 aUv; in vec4 aI0,aI1,aI2,aI3;
+uniform mat4 uProj,uView,uModel; uniform bool uIsInst;
+out vec3 vW,vN; out vec2 vUv;
+void main(){mat4 m=uModel; if(uIsInst)m=m*mat4(aI0,aI1,aI2,aI3); vec4 w=m*vec4(aPos,1.); vW=w.xyz; vN=mat3(m)*aNorm; vUv=aUv; gl_Position=uProj*uView*w;}`;
+
+const FS=`#version 300 es
+precision highp float;
+in vec3 vW,vN; in vec2 vUv; out vec4 frag;
+uniform vec3 uCam,uLightDir,uLightCol,uAmb,uFogCol,uColor;
+uniform float uTime,uFogDen,uOpacity,uCutaway; uniform int uMat;
+float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){
+  if(vW.y>uCutaway) discard;
+  vec3 N=normalize(vN), L=normalize(uLightDir), V=normalize(uCam-vW);
+  float diff=max(dot(N,L),0.0), spec=pow(max(dot(reflect(-L,N),V),0.0),32.0);
+  vec3 base=uColor; float rough=0.85;
+  if(uMat==1){ float b=step(0.9,fract(vUv.y*10.0+floor(vUv.x*8.0)*0.5)); base*=0.85+0.15*b+0.1*hash(floor(vW.xz*2.0)); }
+  else if(uMat==2){ vec2 g=fract(vUv*8.0)-0.5; float st=max(abs(g.x),abs(g.y))+0.2*abs(g.x*g.y)*10.0; base=mix(base*0.4,base,step(0.35,st)); rough=0.2; spec*=2.0; }
+  else if(uMat==3){ base=vec3(0.92,0.76,0.22); rough=0.1; spec*=3.5; }
+  else if(uMat==4){ float w=sin(vW.x*1.5+uTime)*sin(vW.z*2.0-uTime*0.8)*0.5+0.5; base=mix(vec3(0.02,0.18,0.24),vec3(0.08,0.42,0.48),w); N=normalize(N+vec3(cos(vW.x+uTime),0.,sin(vW.z-uTime))*0.25); diff=max(dot(N,L),0.0); spec=pow(max(dot(reflect(-L,N),V),0.0),64.0)*2.0; }
+  else if(uMat==5){ base*=0.7+0.3*sin(vUv.x*40.0); }
+  else if(uMat==6){ base*=0.6+0.4*hash(floor(vUv*10.0)); }
+  else if(uMat==7){ float s=step(0.94,fract(vUv.x*12.0))*step(0.94,fract(vUv.y*12.0)); base*=0.8+0.2*s; }
+  else if(uMat==8){ base*=0.55+0.75*hash(floor(vW.xz*0.3)); base*=0.85+0.15*step(0.5,fract(vUv.x*6.0+vUv.y*6.0)); }
+  else if(uMat==9){ base=vec3(0.14,0.44,0.24); rough=0.3; spec*=1.5; }
+  else { base*=0.9+0.2*hash(floor(vW.xz*4.0)); }
+  float ao=clamp(vW.y*0.15+0.6,0.4,1.0);
+  vec3 col=base*(uAmb+uLightCol*diff)*ao + uLightCol*spec*(1.0-rough);
+  if(uMat==1 && uLightCol.r<0.45){ float win=step(0.93,hash(floor(vW.xz*1.5)+floor(vW.y*2.0))); col+=vec3(0.9,0.6,0.2)*win*0.9; }
+  float dist=length(uCam-vW), fog=1.0-exp(-uFogDen*dist*dist);
+  frag=vec4(mix(col,uFogCol,fog),uOpacity);
+}`;
+
+function sh(t,s){let o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o}
+const prog=gl.createProgram(); gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS)); gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS)); gl.linkProgram(prog); gl.useProgram(prog);
+const loc={}; ['aPos','aNorm','aUv','aI0','aI1','aI2','aI3'].forEach(n=>loc[n]=gl.getAttribLocation(prog,n));
+['uProj','uView','uModel','uCam','uTime','uLightDir','uLightCol','uAmb','uFogCol','uFogDen','uMat','uColor','uOpacity','uIsInst','uCutaway'].forEach(n=>loc[n]=gl.getUniformLocation(prog,n));
+
+function geo(p,n,u,i){let g={vbo:{},ibo:null,count:i.length},bind=(nm,d,s)=>{let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);g.vbo[nm]={b,s}};bind('aPos',p,3);bind('aNorm',n,3);bind('aUv',u,2);g.ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(i),gl.STATIC_DRAW);return g}
+const G={};
+(function(){let p=[],n=[],u=[],i=[],f=[[[1,0,0],[0,1,0],[0,0,1]],[[-1,0,0],[0,1,0],[0,0,-1]],[[0,1,0],[0,0,1],[1,0,0]],[[0,-1,0],[0,0,-1],[1,0,0]],[[0,0,1],[0,1,0],[-1,0,0]],[[0,0,-1],[0,1,0],[1,0,0]]];f.forEach((q,fi)=>{let N=q[0],U=q[1],V=q[2];for(let k=0;k<4;k++){let su=k==0||k==3?-1:1,sv=k<2?-1:1;p.push(N[0]+U[0]*su+V[0]*sv,N[1]+U[1]*su+V[1]*sv,N[2]+U[2]*su+V[2]*sv);n.push(...N);u.push(k==0||k==3?0:1,k<2?0:1)}let b=fi*4;i.push(b,b+1,b+2,b,b+2,b+3)});G.box=geo(p,n,u,i)})();
+G.plane=geo([-1,0,-1,1,0,-1,1,0,1,-1,0,1],[0,1,0,0,1,0,0,1,0,0,1,0],[0,0,1,0,1,1,0,1],[0,1,2,0,2,3]);
+function cyl(rt,rb,s=8){let p=[],n=[],u=[],i=[];for(let y=0;y<2;y++)for(let k=0;k<=s;k++){let a=k/s*Math.PI*2,c=Math.cos(a),z=Math.sin(a),r=y?rt:rb;p.push(c*r,y-0.5,z*r);n.push(c,rb-rt,z);u.push(k/s,y)}for(let k=0;k<s;k++){let t=k,b=k+s+1;i.push(t,t+1,b+1,t,b+1,b)}if(rt>0){p.push(0,0.5,0);n.push(0,1,0);u.push(.5,.5);let c=p.length/3-1;for(let k=0;k<s;k++)i.push(c,s+1+k,s+1+k+1)}return geo(p,n,u,i)}
+G.cyl=cyl(1,1,8); G.cone=cyl(0,1,8); G.mina=cyl(0.6,0.8,12); G.palm=cyl(0.6,1,6);
+function sph(rgs=12){let p=[],n=[],u=[],i=[],s=12;for(let y=0;y<=rgs;y++){let ph=y/rgs*Math.PI;for(let x=0;x<=s;x++){let th=x/s*Math.PI*2,vx=Math.sin(ph)*Math.cos(th),vy=Math.cos(ph),vz=Math.sin(ph)*Math.sin(th);p.push(vx,vy,vz);n.push(vx,vy,vz);u.push(x/s,y/rgs)}}for(let y=0;y<rgs;y++)for(let x=0;x<s;x++){let a=y*(s+1)+x,b=a+s+1;i.push(a,b,a+1,a+1,b,b+1)}return geo(p,n,u,i)}
+G.sph=sph(12); G.dome=sph(6);
+
+class Obj{constructor(g,m){this.g=g;this.m=m||{};this.p=new V3();this.r=new V3();this.s=new V3(1,1,1);this.children=[];this.visible=true;this.userData={};this.im=null;this.count=0;this.ib=null;this.dirty=true}add(c){this.children.push(c);c.parent=this;return this}}
+window.THREE={Scene:Obj,Mesh:Obj,Group:Obj,InstancedMesh:Obj,BoxGeometry:G.box,PlaneGeometry:G.plane,Vector3:V3,Matrix4:M4,Version:T.Version};
+
+const scene=new Obj(null,null), colliders=[];
+function hero(g,m,p,s,ar,en,dAr,dEn){let o=new Obj(null,null);o.p.copy(p);o.userData={ar,en,dAr,dEn};if(g){let d=new Obj(g,m);d.s.copy(s);o.add(d)}scene.add(o);colliders.push({min:new V3(p.x-s.x,p.y-s.y,p.z-s.z),max:new V3(p.x+s.x,p.y+s.y,p.z+s.z),obj:o});return o}
+function inst(g,m,count,cb){let o=new Obj(g,m);o.count=count;o.im=new Float32Array(count*16);let M=new M4(),P=new V3(),R=new V3(),S=new V3(1,1,1);for(let i=0;i<count;i++){P.set(0,0,0);R.set(0,0,0);S.set(1,1,1);cb(i,P,R,S);M.compose(P,R,S);o.im.set(M.e,i*16)}return o}
+
+/* ===================== PROCEDURAL ABBASID BAGHDAD ===================== */
+// 1. Ground, Tigris & Riverbanks
+let ground=new Obj(G.plane,{mat:0,color:[0.82,0.72,0.55]}); ground.p.y=-1; ground.s.set(1200,1,1200); scene.add(ground);
+let river=new Obj(G.plane,{mat:4,color:[0.05,0.3,0.35]}); river.p.set(350,-0.4,0); river.s.set(70,1,1200); scene.add(river);
+[-1,1].forEach(sg=>{let b=new Obj(G.plane,{mat:6,color:[0.3,0.5,0.25]});b.p.set(350+sg*45,-0.35,0);b.s.set(20,1,1200);scene.add(b);let ir=new Obj(G.plane,{mat:4});ir.p.set(350+sg*62,-0.3,0);ir.s.set(3,1,1100);scene.add(ir)});
+
+// 2. Round City Walls, Towers & Crenellations (R=200)
+const gWalls=new Obj(null,null); scene.add(gWalls);
+gWalls.add(inst(G.box,{mat:1,color:[0.78,0.65,0.48]},120,(i,p,r,s)=>{let a=i/120*Math.PI*2;p.set(Math.cos(a)*200,9,Math.sin(a)*200);r.y=-a;s.set(6,9,Math.PI*200/120+1)}));
+gWalls.add(inst(G.box,{mat:1,color:[0.75,0.62,0.45]},480,(i,p,r,s)=>{let sg=Math.floor(i/4),a=sg/120*Math.PI*2,off=(i%4-1.5)*2.5;p.set(Math.cos(a)*200+Math.sin(a)*off,19,Math.sin(a)*200-Math.cos(a)*off);r.y=-a;s.set(1.2,1.5,3)}));
+gWalls.add(inst(G.cyl,{mat:1,color:[0.72,0.6,0.45]},120,(i,p,r,s)=>{let a=(i+0.5)/120*Math.PI*2;p.set(Math.cos(a)*200,12.5,Math.sin(a)*200);s.set(7,25,7)}));
+
+// 3. Four Monumental Gates
+[{a:0,ar:"باب الكوفة",en:"Bab al-Kufa",dAr:"بوابة الجنوب الغربي المؤدية إلى الكوفة.",dEn:"Southwest gate leading to Kufa."},
+ {a:Math.PI/2,ar:"باب البصرة",en:"Bab al-Basra",dAr:"بوابة الجنوب الشرقي نحو البصرة ودجلة.",dEn:"Southeast gate toward Basra & the Tigris."},
+ {a:Math.PI,ar:"باب خراسان",en:"Bab Khurasan",dAr:"بوابة الشمال الشرقي، مبدأ طريق الحرير.",dEn:"Northeast gate, start of the Silk Road caravans."},
+ {a:Math.PI*1.5,ar:"باب الشام",en:"Bab al-Sham",dAr:"بوابة الشمال الغربي نحو بلاد الشام.",dEn:"Northwest gate toward the Levant."}].forEach(gn=>{
+  let gx=Math.cos(gn.a)*200,gz=Math.sin(gn.a)*200, gate=new Obj(null,null); gate.p.set(gx,0,gz);gate.r.y=-gn.a;gate.userData=gn;gWalls.add(gate);
+  let b=new Obj(G.box,{mat:1,color:[0.8,0.68,0.5]});b.p.y=12;b.s.set(16,12,20);gate.add(b);
+  let d=new Obj(G.dome,{mat:9,color:[0.2,0.5,0.3]});d.p.y=24;d.s.set(10,8,10);gate.add(d);
+  [16.1,-16.1].forEach(xx=>{let t=new Obj(G.box,{mat:2,color:[0.1,0.6,0.65]});t.p.set(xx,12,0);t.s.set(0.5,8,10);gate.add(t)});
+  let g=new Obj(G.cone,{mat:3});g.p.y=32;g.s.set(2,5,2);gate.add(g);
+  colliders.push({min:new V3(gx-20,0,gz-20),max:new V3(gx+20,32,gz+20),obj:gate});
+});
+
+// 4. Radial Roads & Residential Rings
+const gRoads=new Obj(null,null); scene.add(gRoads);
+for(let k=0;k<4;k++){let a=k*Math.PI/2,rd=new Obj(G.plane,{mat:7,color:[0.72,0.69,0.6]});rd.p.set(Math.cos(a)*120,0.05,Math.sin(a)*120);rd.r.y=-a;rd.s.set(80,1,6);gRoads.add(rd)}
+const gDist=new Obj(null,null); scene.add(gDist); gDist.visible=false;
+[80,120,160,200].forEach(r=>{for(let i=0;i<64;i++){let a=i/64*Math.PI*2,p=new Obj(G.plane,{mat:8,color:[0.9,0.75,0.2],opacity:0.4});p.p.set(Math.cos(a)*r,0.25,Math.sin(a)*r);p.r.y=-a;p.s.set(Math.PI*r/64,1,1);gDist.add(p)}});
+let rh=[]; for(let i=0;i<450;i++){let a=Math.random()*Math.PI*2,r=60+Math.random()*120,da=Math.min(a%(Math.PI/2),Math.PI/2-a%(Math.PI/2));if(da<0.12)continue;rh.push({a,r,h:6+Math.random()*6,w:5+Math.random()*4,d:5+Math.random()*4})}
+scene.add(inst(G.box,{mat:1,color:[0.76,0.64,0.5]},rh.length,(i,p,r,s)=>{let d=rh[i];p.set(Math.cos(d.a)*d.r,d.h/2,Math.sin(d.a)*d.r);r.y=-d.a+(Math.random()-0.5)*0.2;s.set(d.w,d.h,d.d)}));
+
+// 5. Golden Gate Palace (Qasr al-Dhahab)
+let palace=hero(null,{mat:1},new V3(0,0,0),new V3(24,36,24),"قصر الذهب (باب الذهب)","Golden Gate Palace",
+ "قصر الخليفة المنصور في قلب المدينة المدورة، تعلوه القبة الخضراء الشهيرة والزخرفة الذهبية. إعادة بناء تخيلي مستند إلى المصادر التاريخية. استخدم شريط القطع المعماري لرؤية الأفنية الداخلية.","Caliph Al-Mansur's palace at the exact center of the Round City, crowned by the legendary Green Dome and golden finial. Artistic reconstruction based on 9th-c. sources. Use the Cutaway slider to reveal inner courtyards.");
+[[-16,0],[16,0],[0,-16],[0,16]].forEach(([x,z])=>{let w=new Obj(G.box,{mat:1,color:[0.85,0.72,0.55]});w.p.set(x,8,z);w.s.set(x?6:16,8,z?6:16);palace.add(w);let a=new Obj(G.box,{mat:2,color:[0.1,0.6,0.65]});a.p.set(x,8,z+(z>0?-3:3));a.s.set(x?6:16,5,0.4);palace.add(a)});
+let gd=new Obj(G.dome,{mat:9,color:[0.15,0.45,0.25]});gd.p.set(0,16,0);gd.s.set(12,14,12);palace.add(gd);
+let fin=new Obj(G.cone,{mat:3});fin.p.set(0,30,0);fin.s.set(2,6,2);palace.add(fin);
+let orb=new Obj(G.sph,{mat:3});orb.p.set(0,34,0);orb.s.set(2,2,2);palace.add(orb);
+
+// 6. Great Mosque of Baghdad
+let mosque=hero(null,{mat:1},new V3(38,0,0),new V3(22,24,26),"الجامع الكبير","Great Mosque of Baghdad",
+ "جامع المنصور الملاصق للقصر، بصحن واسع وأروقة معمدة وقبة مزججة ومئذنة. مركز صلاة الجمعة في العصر العباسي الذهبي.","Al-Mansur's congregational mosque adjacent to the palace, featuring a vast courtyard, repeating arcades, a tiled dome and a minaret. The Friday prayer center of Abbasid Baghdad.");
+let mh=new Obj(G.box,{mat:1,color:[0.8,0.68,0.5]});mh.p.set(8,6,0);mh.s.set(10,6,22);mosque.add(mh);
+let md=new Obj(G.dome,{mat:2,color:[0.15,0.65,0.7]});md.p.set(8,12,0);md.s.set(9,8,9);mosque.add(md);
+let mcourt=new Obj(G.plane,{mat:7,color:[0.75,0.72,0.62]});mcourt.p.set(-8,0.2,0);mcourt.s.set(12,1,22);mosque.add(mcourt);
+mosque.add(inst(G.cyl,{mat:1,color:[0.78,0.65,0.5]},16,(i,p,r,s)=>{p.set(i<8?-13:-3,4,(i%8-3.5)*5.5);s.set(0.8,8,0.8)}));
+let mi=new Obj(G.mina,{mat:1,color:[0.82,0.7,0.52]});mi.p.set(-14,22,-18);mi.s.set(3,44,3);mosque.add(mi);
+let mt=new Obj(G.cone,{mat:3});mt.p.set(-14,46,-18);mt.s.set(3,6,3);mosque.add(mt);
+
+// 7. House of Wisdom (Bayt al-Hikma)
+let how=hero(null,{},new V3(260,0,-120),new V3(26,12,26),"بيت الحكمة","House of Wisdom",
+ "مركز الترجمة والعلم في عصر المأمون. يضم خزائن المخطوطات وقاعات القراءة وأدوات فلكية (ذات الحلق والكرة الأرضية). العناصر الداخلية إعادة بناء تعليمي تخيلي، وليست مسحاً أثرياً.","The translation & science hub under Al-Ma'mun. Contains manuscript vaults, reading halls & astronomical instruments (armillary sphere, globe). Interior scholarly elements are clearly distinguished as educational artistic reconstruction.");
+[[-18,0],[18,0],[0,-18],[0,18]].forEach(([x,z])=>{let w=new Obj(G.box,{mat:1,color:[0.84,0.72,0.56]});w.p.set(x,6,z);w.s.set(x?6:18,6,z?6:18);how.add(w);let t=new Obj(G.box,{mat:2,color:[0.1,0.55,0.6]});t.p.set(x,6,z+(z>0?-3:3));t.s.set(x?6:18,3,0.3);how.add(t)});
+let globe=new Obj(G.sph,{mat:3,color:[0.9,0.75,0.2]});globe.p.set(0,3,0);globe.s.set(4,4,4);how.add(globe);
+let arm=new Obj(G.sph,{mat:5,color:[0.4,0.25,0.1]});arm.p.set(8,4,8);arm.s.set(5,0.25,5);arm.r.x=0.5;how.add(arm);
+let tbl=new Obj(G.box,{mat:5});tbl.p.set(-8,2,8);tbl.s.set(4,1,6);how.add(tbl);
+
+// 8. Great Markets & Caravanserai
+let suq=hero(null,{},new V3(260,0,100),new V3(52,10,62),"الأسواق الكبرى","Great Markets (Al-Aswaq)",
+ "شوارع ضيقة مغطاة بالأقمشة، حوانيت المنسوجات والتوابل والوراقين والصناع، وجرار الخزف والسلال.","Narrow shaded passages, textile/spice/bookshops, craftsmen stalls, clay storage jars and merchant baskets.");
+suq.add(inst(G.box,{mat:1,color:[0.75,0.62,0.48]},80,(i,p,r,s)=>{p.set((i%10-4.5)*10,3,(Math.floor(i/10)-3.5)*13);s.set(3.5,3,5)}));
+[[1,0.6,0.2],[0.7,0.2,0.2],[0.2,0.4,0.7]].forEach((c,ci)=>suq.add(inst(G.plane,{mat:8,color:c,opacity:0.92},27,(i,p,r,s)=>{let k=i*3+ci;p.set((k%10-4.5)*10,7,(Math.floor(k/10)-3.5)*13);r.x=0.15;s.set(5,1,7)})));
+suq.add(inst(G.cyl,{mat:1,color:[0.6,0.45,0.3]},120,(i,p,r,s)=>{p.set((Math.random()-0.5)*90,1,(Math.random()-0.5)*80);s.set(0.8,2,0.8)}));
+let khan=hero(null,{},new V3(-280,0,120),new V3(32,10,32),"خان التجار","Merchants' Caravanserai",
+ "فناء داخلي لإيواء القوافل والدواب وتخزين البضائع القادمة من خراسان والشام.","Inner courtyard lodging caravans, pack animals and goods arriving from Khurasan and the Levant.");
+[[-22,0],[22,0],[0,-22],[0,22]].forEach(([x,z])=>{let w=new Obj(G.box,{mat:1,color:[0.77,0.64,0.5]});w.p.set(x,5,z);w.s.set(x?6:22,5,z?6:22);khan.add(w)});
+
+// 9. Wider Metropolitan Residential Districts
+let oh=[];for(let i=0;i<950;i++){let x=(Math.random()-0.5)*1300,z=(Math.random()-0.5)*1300;if(Math.hypot(x,z)<215||Math.abs(x-350)<80)continue;if(Math.abs(x-260)<60&&Math.abs(z-100)<70)continue;if(Math.abs(x-260)<40&&Math.abs(z+120)<40)continue;if(Math.abs(x+280)<40&&Math.abs(z-120)<40)continue;oh.push({x,z,h:5+Math.random()*7,w:5+Math.random()*5,d:5+Math.random()*5})}
+scene.add(inst(G.box,{mat:1,color:[0.78,0.66,0.52]},oh.length,(i,p,r,s)=>{let d=oh[i];p.set(d.x,d.h/2,d.z);r.y=Math.random()*0.35;s.set(d.w,d.h,d.d)}));
+scene.add(inst(G.box,{mat:5,color:[0.4,0.25,0.15]},160,(i,p,r,s)=>{let d=oh[Math.floor(Math.random()*oh.length)];p.set(d.x+d.w,d.h*0.7,d.z);s.set(2,0.4,d.d*0.6)}));
+
+// 10. Date Palm Groves & Gardens
+let pl=[];for(let i=0;i<550;i++){let x=Math.random()<0.6?350+(Math.random()-0.5)*190:(Math.random()-0.5)*1000,z=(Math.random()-0.5)*1150;if(Math.hypot(x,z)<210)continue;pl.push({x,z,h:9+Math.random()*6})}
+scene.add(inst(G.palm,{mat:5,color:[0.45,0.32,0.2]},pl.length,(i,p,r,s)=>{let d=pl[i];p.set(d.x,d.h/2,d.z);s.set(1,d.h,1)}));
+scene.add(inst(G.cone,{mat:6,color:[0.25,0.55,0.2]},pl.length*3,(i,p,r,s)=>{let d=pl[Math.floor(i/3)],a=i%3*Math.PI*2/3;p.set(d.x+Math.cos(a)*2,d.h,d.z+Math.sin(a)*2);r.z=Math.cos(a)*0.6;r.x=Math.sin(a)*0.6;s.set(5,3,5)}));
+
+// 11. Pontoon Bridges & Animated River Boats
+const boats=[];
+[-180,180].forEach(z=>{
+  let br=hero(G.box,{mat:5,color:[0.5,0.35,0.2]},new V3(350,1,z),new V3(80,2,7),"جسر دجلة","Tigris Pontoon Bridge","جسر خشبي عائم يربط ضفتي دجلة بين المدينة المدورة والأحياء الشرقية.","Wooden pontoon bridge linking the Round City's bank with the eastern districts.");
+  br.add(inst(G.cyl,{mat:5,color:[0.4,0.28,0.15]},16,(i,p,r,s)=>{p.set((i-7.5)*10,-1.5,0);r.z=Math.PI/2;s.set(1.5,5,1.5)}));
+  let r1=new Obj(G.box,{mat:5});r1.p.set(0,2,3.2);r1.s.set(80,1.5,0.4);br.add(r1);let r2=new Obj(G.box,{mat:5});r2.p.set(0,2,-3.2);r2.s.set(80,1.5,0.4);br.add(r2);
+});
+for(let i=0;i<14;i++){
+  let b=new Obj(G.box,{mat:5,color:[0.45,0.3,0.18]});b.s.set(2.5,1.5,7);
+  let sl=new Obj(G.plane,{mat:8,color:[0.9,0.85,0.7]});sl.p.y=4;sl.r.y=Math.PI/2;sl.s.set(4,1,5);b.add(sl);
+  let pr=new Obj(G.cone,{mat:5});pr.p.z=4;pr.r.x=Math.PI/2;pr.s.set(1.5,3,1.5);b.add(pr);
+  b.p.set(350+(Math.random()-0.5)*50,0.5,(Math.random()-0.5)*1200);b.userData={spd:8+Math.random()*12,dir:Math.random()<0.5?1:-1};scene.add(b);boats.push(b);
+}
+
+// 12. Populated Metropolis
+const crowd=inst(G.cyl,{mat:8,color:[0.8,0.75,0.65]},650,(i,p,r,s)=>{
+  if(Math.random()<0.4)p.set(260+(Math.random()-0.5)*110,3,100+(Math.random()-0.5)*130);
+  else {let a=Math.random()*Math.PI*2,rd=Math.random()*500;p.set(Math.cos(a)*rd,3,Math.sin(a)*rd)}s.set(1.2,6,1.2);
+}); scene.add(crowd);
+scene.add(inst(G.cyl,{mat:8,color:[0.9,0.88,0.8]},45,(i,p,r,s)=>{p.set(30+(Math.random()-0.5)*20,3,(Math.random()-0.5)*20);s.set(1.2,6,1.2)}));
+scene.add(inst(G.cyl,{mat:8,color:[0.4,0.5,0.7]},14,(i,p,r,s)=>{p.set(260+(Math.random()-0.5)*22,3,-120+(Math.random()-0.5)*22);s.set(1.2,6,1.2)}));
+scene.add(inst(G.box,{mat:1,color:[0.55,0.42,0.3]},50,(i,p,r,s)=>{p.set((Math.random()-0.5)*900,2,(Math.random()-0.5)*900);s.set(2,3,5)}));
+scene.add(inst(G.box,{mat:1,color:[0.5,0.4,0.3]},24,(i,p,r,s)=>{let a=Math.floor(i/6)*Math.PI/2,off=(i%6-2.5)*6;p.set(Math.cos(a)*225+Math.sin(a)*off,2,Math.sin(a)*225-Math.cos(a)*off);r.y=-a;s.set(2,3,4)}));
+
+/* ===================== RENDERER & INTERACTION ===================== */
+function persp(fov,asp,n,f){let t=1/Math.tan(fov/2),m=new M4();m.e.set([t/asp,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0]);return m}
+let proj=persp(Math.PI/3,innerWidth/innerHeight,1,3000), view=new M4();
+addEventListener('resize',()=>{canvas.width=innerWidth;canvas.height=innerHeight;proj=persp(Math.PI/3,innerWidth/innerHeight,1,3000)});canvas.width=innerWidth;canvas.height=innerHeight;
+
+let mode=0,yaw=0.8,pitch=0.55,dist=480,target=new V3(0,0,0),camPos=new V3(),vy=0,keys={},tour=null,tourT=0;
+let avatar=new Obj(G.cyl,{mat:2,color:[0.2,0.55,0.65]});avatar.s.set(1.5,7,1.5);avatar.visible=false;scene.add(avatar);
+let _bx=new V3(1,0,0),_by=new V3(0,1,0),_bz=new V3(0,0,1);
+
+function buildView(eye,tgt){let z=eye.clone().sub(tgt).norm(),x=new V3(0,1,0).cross(z).norm(),y=z.cross(x);view.e.set([x.x,y.x,z.x,0,x.y,y.y,z.y,0,x.z,y.z,z.z,0,-x.dot(eye),-y.dot(eye),-z.dot(eye),1]);_bx=x;_by=y;_bz=z}
+function raycast(nx,ny){let d=new V3(nx*Math.tan(Math.PI/6)*(innerWidth/innerHeight),ny*Math.tan(Math.PI/6),-1).norm();let wd=new V3(d.x*_bx.x+d.y*_by.x+d.z*_bz.x,d.x*_bx.y+d.y*_by.y+d.z*_bz.y,d.x*_bx.z+d.y*_by.z+d.z*_bz.z);let best=null,bd=1e9;
+  colliders.forEach(c=>{let t1=(c.min.x-camPos.x)/wd.x,t2=(c.max.x-camPos.x)/wd.x,tmin=Math.min(t1,t2),tmax=Math.max(t1,t2);t1=(c.min.y-camPos.y)/wd.y;t2=(c.max.y-camPos.y)/wd.y;tmin=Math.max(tmin,Math.min(t1,t2));tmax=Math.min(tmax,Math.max(t1,t2));t1=(c.min.z-camPos.z)/wd.z;t2=(c.max.z-camPos.z)/wd.z;tmin=Math.max(tmin,Math.min(t1,t2));tmax=Math.min(tmax,Math.max(t1,t2));if(tmax>Math.max(tmin,0)&&tmin<bd&&tmin>0){bd=tmin;best=c.obj}});return best}
+
+document.addEventListener('keydown',e=>keys[e.code]=true);document.addEventListener('keyup',e=>keys[e.code]=false);
+let drag=false,lx=0,ly=0,sx0=0,sy0=0;
+canvas.addEventListener('mousedown',e=>{if(mode>0){canvas.requestPointerLock?.();return}drag=true;lx=sx0=e.clientX;ly=sy0=e.clientY});
+canvas.addEventListener('mouseup',e=>{drag=false;if(mode===0&&Math.abs(e.clientX-sx0)<4&&Math.abs(e.clientY-sy0)<4){let h=raycast((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1);if(h&&h.userData.ar)showInfo(h.userData)}});
+canvas.addEventListener('mousemove',e=>{if(mode>0&&document.pointerLockElement===canvas){yaw-=e.movementX*0.002;pitch=Math.max(-1.3,Math.min(1.3,pitch-e.movementY*0.002))}else if(drag){yaw-=(e.clientX-lx)*0.005;pitch=Math.max(0.05,Math.min(1.5,pitch+(e.clientY-ly)*0.005));lx=e.clientX;ly=e.clientY}});
+canvas.addEventListener('wheel',e=>{if(mode===0)dist=Math.max(15,Math.min(1100,dist+e.deltaY*0.6))});
+
+/* Touch: orbit/pan look, pinch zoom, tap landmark. */
+let touchDrag=false,touchMoved=false,pinch0=0;
+canvas.addEventListener('touchstart',e=>{
+  if(e.touches.length===1){touchDrag=true;touchMoved=false;lx=sx0=e.touches[0].clientX;ly=sy0=e.touches[0].clientY}
+  else if(e.touches.length===2){touchDrag=false;pinch0=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)}
+},{passive:true});
+canvas.addEventListener('touchmove',e=>{
+  e.preventDefault();
+  if(e.touches.length===1&&touchDrag){const t=e.touches[0],dx=t.clientX-lx,dy=t.clientY-ly;
+    if(Math.abs(t.clientX-sx0)+Math.abs(t.clientY-sy0)>6)touchMoved=true;
+    if(mode>0){yaw-=dx*0.005;pitch=Math.max(-1.3,Math.min(1.3,pitch-dy*0.005))}
+    else{yaw-=dx*0.005;pitch=Math.max(0.05,Math.min(1.5,pitch+dy*0.005))}
+    lx=t.clientX;ly=t.clientY}
+  else if(e.touches.length===2&&pinch0>0&&mode===0){const p=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);dist=Math.max(15,Math.min(1100,dist*(pinch0/p)));pinch0=p}
+},{passive:false});
+canvas.addEventListener('touchend',e=>{
+  if(touchDrag&&!touchMoved&&mode===0){const t=e.changedTouches[0];let h=raycast((t.clientX/innerWidth)*2-1,-(t.clientY/innerHeight)*2+1);if(h&&h.userData.ar)showInfo(h.userData)}
+  touchDrag=false;pinch0=0;
+});
+
+/* FIX: fog density was ~40x too strong. */
+let L=[1,0.95,0.85],A=[0.5,0.5,0.5],F=[0.85,0.85,0.82],baseFog=[0.85,0.85,0.82],D=[0.4,1,0.2],fogDen=0.0000005,cutY=999;
+function updCam(dt){
+  if(tour){tourT+=dt*0.12;let k=Math.floor(tourT),f=tourT-k;if(k>=tour.length-1){tour=null;$('tourSel').value=''}else{let a=tour[k],b=tour[k+1];target.lerp(new V3(...a.p).lerp(new V3(...b.p),f),0.1);yaw=a.y+(b.y-a.y)*f;pitch=a.q+(b.q-a.q)*f;dist=a.d+(b.d-a.d)*f}}
+  if(mode>0){let sp=keys['ShiftLeft']?65:28,fx=Math.sin(yaw),fz=Math.cos(yaw),mx=0,mz=0;if(keys['KeyW']){mx-=fx;mz-=fz}if(keys['KeyS']){mx+=fx;mz+=fz}if(keys['KeyA']){mx-=fz;mz+=fx}if(keys['KeyD']){mx+=fz;mz-=fx}let nx=target.x+mx*sp*dt,nz=target.z+mz*sp*dt,ok=true;for(let c of colliders)if(nx>c.min.x-2&&nx<c.max.x+2&&nz>c.min.z-2&&nz<c.max.z+2&&target.y<c.max.y)ok=false;if(Math.abs(nx-350)<42)ok=false;if(ok){target.x=nx;target.z=nz}if(keys['Space']&&target.y<=0)vy=13;vy-=32*dt;target.y+=vy*dt;if(target.y<0){target.y=0;vy=0}avatar.p.copy(target);avatar.p.y+=3.5;avatar.r.y=yaw}
+  avatar.visible=(mode===2);
+  if(mode===0){camPos.set(target.x+Math.sin(yaw)*Math.cos(pitch)*dist,target.y+Math.sin(pitch)*dist,target.z+Math.cos(yaw)*Math.cos(pitch)*dist);buildView(camPos,target)}
+  else{let cd=mode===2?18:0;camPos.set(target.x+Math.sin(yaw)*cd,target.y+6+(mode===2?4:0),target.z+Math.cos(yaw)*cd);let look=new V3(camPos.x-Math.sin(yaw)*Math.cos(pitch)*10,camPos.y-Math.sin(pitch)*10,camPos.z-Math.cos(yaw)*Math.cos(pitch)*10);buildView(camPos,look)}
+}
+
+function draw(o,pm){if(!o.visible)return;let wm=new M4();wm.e.set(pm.e);wm.mult(new M4().compose(o.p,o.r,o.s)); /* world = parent * local */
+  if(o.g){gl.uniformMatrix4fv(loc.uModel,false,wm.e);let m=o.m;gl.uniform1i(loc.uMat,m.mat||0);gl.uniform3f(loc.uColor,...(m.color||[0.8,0.7,0.55]));gl.uniform1f(loc.uOpacity,m.opacity===undefined?1:m.opacity);
+    const bind=(n,ob)=>{gl.bindBuffer(gl.ARRAY_BUFFER,ob.b);gl.enableVertexAttribArray(loc[n]);gl.vertexAttribPointer(loc[n],ob.s,gl.FLOAT,false,0,0)};bind('aPos',o.g.vbo.aPos);bind('aNorm',o.g.vbo.aNorm);bind('aUv',o.g.vbo.aUv);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,o.g.ibo);
+    if(o.count>0&&o.im){gl.uniform1i(loc.uIsInst,1);if(!o.ib)o.ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,o.ib);if(o.dirty){gl.bufferData(gl.ARRAY_BUFFER,o.im,gl.DYNAMIC_DRAW);o.dirty=false}for(let k=0;k<4;k++){let l=loc['aI'+k];if(l<0)continue;gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,64,k*16);gl.vertexAttribDivisor(l,1)}gl.drawElementsInstanced(gl.TRIANGLES,o.g.count,gl.UNSIGNED_SHORT,0,o.count);for(let k=0;k<4;k++){let l=loc['aI'+k];if(l>=0){gl.vertexAttribDivisor(l,0);gl.disableVertexAttribArray(l)}}}
+    else{gl.uniform1i(loc.uIsInst,0);gl.drawElements(gl.TRIANGLES,o.g.count,gl.UNSIGNED_SHORT,0)}
+  }o.children.forEach(c=>draw(c,wm))}
+
+/* ===================== UI, TIMELINE, MINIMAP & MEDIA ===================== */
+const $=id=>document.getElementById(id);let lang='en',currentInfo=null;
+function setLang(l){lang=l;document.body.dir=l==='ar'?'rtl':'ltr';document.querySelectorAll('[data-en]').forEach(e=>e.textContent=e.dataset[l]);if(currentInfo)showInfo(currentInfo);updMode();$('timeline').dispatchEvent(new Event('input'))}
+function showInfo(d){if(!d)return;currentInfo=d;$('iTitle').textContent=d[lang];$('iDesc').textContent=d[lang==='ar'?'dAr':'dEn'];$('right').style.display='block'}
+$('close').onclick=()=>$('right').style.display='none';
+$('tgl').onclick=()=>{$('left').classList.toggle('coll');$('lcont').style.display=$('left').classList.contains('coll')?'none':'block'};
+function updMode(){$('modeInd').textContent=['Orbit','First Person','Third Person'][mode]+' | '+(lang==='ar'?'تجول':'Explore');['btnOrbit','btnFP','btnTP'].forEach((id,i)=>$(id).classList.toggle('on',mode===i))}
+$('btnOrbit').onclick=()=>{mode=0;document.exitPointerLock?.();updMode()};$('btnFP').onclick=()=>{mode=1;updMode()};$('btnTP').onclick=()=>{mode=2;updMode()};
+
+$('cut').oninput=e=>cutY=e.target.value==0?999:40-e.target.value*0.32;
+$('time').oninput=e=>{let t=+e.target.value;$('timeInd').textContent=String(Math.floor(t)).padStart(2,'0')+':'+(t%1?'30':'00');let c;if(t<6||t>=20)c={l:[0.1,0.15,0.3],a:[0.1,0.12,0.2],f:[0.05,0.06,0.12],d:[0,1,0]};else if(t<9)c={l:[1,0.6,0.35],a:[0.35,0.35,0.45],f:[0.8,0.55,0.4],d:[1,0.2,0]};else if(t<17)c={l:[1,0.95,0.85],a:[0.5,0.5,0.5],f:[0.85,0.85,0.82],d:[0.4,1,0.2]};else c={l:[1,0.5,0.2],a:[0.4,0.35,0.4],f:[0.7,0.45,0.3],d:[-1,0.2,0]};L=c.l;A=c.a;baseFog=c.f;F=[...baseFog];D=c.d};
+$('weather').oninput=e=>{let v=+e.target.value;fogDen=0.0000003+v*0.000000015;F=v>55?[0.78,0.68,0.52]:[...baseFog]};
+$('ovLabels').onchange=e=>$('labels').style.display=e.target.checked?'block':'none';
+$('ovWalls').onchange=e=>gWalls.visible=e.target.checked;$('ovRoads').onchange=e=>gRoads.visible=e.target.checked;$('ovDist').onchange=e=>gDist.visible=e.target.checked;
+
+const tours={t1:[{p:[0,0,0],y:0,q:1.3,d:520},{p:[0,0,0],y:1.57,q:0.8,d:320},{p:[0,0,0],y:3.14,q:0.6,d:260},{p:[0,0,0],y:4.71,q:1.3,d:520}],t2:[{p:[0,0,0],y:0,q:0.35,d:130},{p:[25,0,0],y:1,q:0.2,d:65},{p:[0,0,0],y:2,q:0.9,d:110}],t3:[{p:[350,0,0],y:0,q:0.45,d:220},{p:[280,0,100],y:1.2,q:0.3,d:110},{p:[350,0,200],y:0,q:0.5,d:190}],t4:[{p:[260,0,-120],y:0,q:0.65,d:85},{p:[260,0,-120],y:2,q:0.95,d:60}],t5:[{p:[200,0,100],y:1,q:0.08,d:20},{p:[260,0,100],y:1.5,q:0.08,d:20},{p:[260,0,180],y:2.5,q:0.08,d:25}]};
+$('tourSel').onchange=e=>{if(e.target.value){tour=tours[e.target.value];tourT=0;mode=0;updMode()}else tour=null};
+const tl={762:["تأسيس المدينة المدورة بقيادة الخليفة المنصور","Al-Mansur founds the concentric Round City"],786:["عصر هارون الرشيد: ذروة القوة والثقافة والتجارة","Harun al-Rashid: apex of power, culture & trade"],813:["المأمون وبيت الحكمة وحركة الترجمة الكبرى","Al-Ma'mun, House of Wisdom & Translation Movement"],836:["انتقال البلاط العباسي إلى سامراء","Abbasid court relocates to Samarra"],1258:["سقوط بغداد أمام المغول ونهاية العصر الذهبي","Mongol siege & fall of Baghdad"]};
+$('timeline').oninput=e=>{let v=+e.target.value,k=Object.keys(tl).reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a);$('tlText').textContent=tl[k][lang==='ar'?0:1];$('tlYear').textContent=k+' CE'};
+const tps={palace:[0,0,70],mosque:[70,0,0],how:[260,0,-75],suq:[260,0,35],river:[285,0,0],gate:[0,0,235]};
+document.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{let p=tps[b.dataset.tp];target.set(p[0],0,p[2]);dist=65;yaw=Math.atan2(p[0],p[2]);mode=0;tour=null;$('tourSel').value='';updMode()});
+
+$('btnShot').onclick=()=>{let a=document.createElement('a');a.download='Abbasid_Baghdad.png';a.href=canvas.toDataURL('image/png');a.click()};
+let rec,chunks=[];$('btnRec').onclick=e=>{if(rec){rec.stop();rec=null;e.target.textContent=lang==='ar'?'● تسجيل':'● Record';e.target.style.color='';return}try{let st=canvas.captureStream(30);rec=new MediaRecorder(st,{mimeType:MediaRecorder.isTypeSupported('video/webm')?'video/webm':''});rec.ondataavailable=ev=>chunks.push(ev.data);rec.onstop=()=>{let b=new Blob(chunks,{type:'video/webm'}),a=document.createElement('a');a.download='Baghdad_Tour.webm';a.href=URL.createObjectURL(b);a.click();chunks=[]};rec.start();e.target.textContent='■ Stop';e.target.style.color='#a33'}catch(err){rec=null;alert('Recording not supported in this browser.')}};
+
+/* ---------- Minimap ---------- */
+const mapC=$('map'),mapX=mapC.getContext('2d'),MS=0.15;
+function drawMap(){const X=mapX,c=100;
+  X.fillStyle='#e8dcc5';X.fillRect(0,0,200,200);
+  X.fillStyle='#2a7a85';X.fillRect(c+(350-70)*MS,0,140*MS,200);
+  X.fillStyle='#d9c597';X.beginPath();X.arc(c,c,200*MS,0,Math.PI*2);X.fill();
+  X.strokeStyle='#b49f72';X.lineWidth=2;
+  for(let k=0;k<4;k++){let a=k*Math.PI/2;X.beginPath();X.moveTo(c,c);X.lineTo(c+Math.cos(a)*200*MS,c+Math.sin(a)*200*MS);X.stroke()}
+  X.strokeStyle='#b49f72';X.lineWidth=1;X.beginPath();X.arc(c,c,80*MS,0,Math.PI*2);X.stroke();
+  X.strokeStyle='#7a5a2a';X.lineWidth=3;X.beginPath();X.arc(c,c,200*MS,0,Math.PI*2);X.stroke();
+  X.fillStyle='#2f8a4f';X.beginPath();X.arc(c,c,4,0,Math.PI*2);X.fill();
+  X.fillStyle='#7a5a2a';for(let k=0;k<4;k++){let a=k*Math.PI/2;X.fillRect(c+Math.cos(a)*200*MS-3,c+Math.sin(a)*200*MS-3,6,6)}
+  X.fillStyle='#a33';[[38,0],[260,-120],[260,100],[-280,120],[350,-180],[350,180]].forEach(p=>{X.beginPath();X.arc(c+p[0]*MS,c+p[1]*MS,2.5,0,Math.PI*2);X.fill()});
+  let px=c+target.x*MS,py=c+target.z*MS;X.save();X.translate(px,py);X.rotate(-yaw);X.fillStyle='#223';X.strokeStyle='#fff';X.lineWidth=1.5;X.beginPath();X.moveTo(0,-8);X.lineTo(5,6);X.lineTo(-5,6);X.closePath();X.fill();X.stroke();X.restore()}
+mapC.onclick=e=>{let r=mapC.getBoundingClientRect();target.set((e.clientX-r.left-100)/MS,0,(e.clientY-r.top-100)/MS);tour=null;$('tourSel').value=''};
+
+const labels=[{p:new V3(0,38,0),en:"Golden Gate Palace",ar:"قصر الذهب"},{p:new V3(38,26,0),en:"Great Mosque",ar:"الجامع الكبير"},{p:new V3(260,18,-120),en:"House of Wisdom",ar:"بيت الحكمة"},{p:new V3(350,6,0),en:"Tigris River",ar:"نهر دجلة"},{p:new V3(260,12,100),en:"Great Markets",ar:"الأسواق الكبرى"}];
+const labelBox=$('labels'),labelEls=labels.map(l=>{const el=document.createElement('div');el.className='lbl';labelBox.appendChild(el);return el});
+function updLabels(){labels.forEach((l,i)=>{const el=labelEls[i],dx=l.p.x-camPos.x,dy=l.p.y-camPos.y,dz=l.p.z-camPos.z,z=dx*_bz.x+dy*_bz.y+dz*_bz.z;if(z>=0){el.style.display='none';return}let vx=dx*_bx.x+dy*_bx.y+dz*_bx.z,vyy=dx*_by.x+dy*_by.y+dz*_by.z,sx=(vx/(-z)/Math.tan(Math.PI/6)/(innerWidth/innerHeight))*0.5+0.5,sy=(vyy/(-z)/Math.tan(Math.PI/6))*-0.5+0.5;if(sx>0&&sx<1&&sy>0&&sy<1){el.style.display='block';el.style.left=(sx*100)+'%';el.style.top=(sy*100)+'%';const t=l[lang];if(el.textContent!==t)el.textContent=t}else el.style.display='none'})}
+
+/* ===================== MAIN LOOP ===================== */
+let last=performance.now(),tm=0,ident=new M4();
+$('time').dispatchEvent(new Event('input'));$('timeline').dispatchEvent(new Event('input'));$('weather').dispatchEvent(new Event('input'));updMode();
+if(innerWidth<900){$('left').classList.add('coll');$('lcont').style.display='none'}
+
+function loop(now){let dt=Math.min((now-last)/1000,0.05);last=now;tm+=dt;updCam(dt);
+  boats.forEach(b=>{b.p.z+=b.userData.spd*b.userData.dir*dt;if(b.p.z>600)b.p.z=-600;if(b.p.z<-600)b.p.z=600;b.p.y=0.5+Math.sin(tm*2+b.p.x)*0.15;b.r.z=Math.sin(tm+b.p.x)*0.05});
+  for(let i=0;i<crowd.count;i++){let o=i*16,x=crowd.im[o+12],z=crowd.im[o+14];crowd.im[o+13]=3+Math.abs(Math.sin(tm*3+x*0.1+z*0.1))*0.6}
+  crowd.dirty=true;
+
+  gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(...F,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(prog);
+  gl.uniformMatrix4fv(loc.uProj,false,proj.e);gl.uniformMatrix4fv(loc.uView,false,view.e);gl.uniform3f(loc.uCam,camPos.x,camPos.y,camPos.z);gl.uniform1f(loc.uTime,tm);
+  let ld=new V3(D[0],D[1],D[2]).norm();gl.uniform3f(loc.uLightDir,ld.x,ld.y,ld.z);gl.uniform3f(loc.uLightCol,...L);gl.uniform3f(loc.uAmb,...A);gl.uniform3f(loc.uFogCol,...F);gl.uniform1f(loc.uFogDen,fogDen);gl.uniform1f(loc.uCutaway,cutY);
+  draw(scene,ident);drawMap();updLabels();$('coord').textContent=`X:${target.x.toFixed(0)} Z:${target.z.toFixed(0)}`;
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>

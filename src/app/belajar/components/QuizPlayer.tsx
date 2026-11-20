@@ -39,9 +39,10 @@ export default function QuizPlayer({
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [best, setBest] = useState<number | null>(null);
 
-  const cardBg = useColorModeValue('white', 'gray.700');
-  const borderColor = useColorModeValue('gray.200', 'gray.600');
+  const cardBg = useColorModeValue('white', 'gray.800');
   const optionBg = useColorModeValue('gray.50', 'whiteAlpha.100');
+  const correctBg = useColorModeValue('green.100', 'green.900');
+  const wrongBg = useColorModeValue('red.50', 'red.900');
 
   const load = useCallback(async () => {
     setPhase('loading');
@@ -125,7 +126,7 @@ export default function QuizPlayer({
       <Center py={8}>
         <VStack spacing={4} textAlign="center">
           <Heading size="lg">{resultTitle(pct)}</Heading>
-          <Text fontSize="2xl" fontWeight="bold" color="purple.500">
+          <Text fontSize="2xl" fontWeight="bold" color="purple.600">
             {score} / {soal.length}
           </Text>
           <Text fontSize="sm" color="gray.500">
@@ -169,11 +170,9 @@ export default function QuizPlayer({
 
       <Box
         bg={cardBg}
-        border="1px solid"
-        borderColor={borderColor}
-        borderRadius="2xl"
-        p={{ base: 4, sm: 6 }}
-        boxShadow="sm"
+        borderRadius="card"
+        p={{ base: 4, sm: 5 }}
+        boxShadow="card"
       >
         <Heading size="sm" mb={3}>
           {s.pertanyaan}
@@ -197,8 +196,8 @@ export default function QuizPlayer({
             const isCorrect = i === s.jawaban;
             const isChosen = chosen === i;
             let bg = optionBg;
-            if (answered && isCorrect) bg = 'green.100';
-            else if (answered && isChosen) bg = 'red.100';
+            if (answered && isCorrect) bg = correctBg;
+            else if (answered && isChosen) bg = wrongBg;
             return (
               <Button
                 key={p}
@@ -227,7 +226,7 @@ export default function QuizPlayer({
             mt={4}
             p={3}
             borderRadius="lg"
-            bg={chosen === s.jawaban ? 'green.50' : 'red.50'}
+            bg={chosen === s.jawaban ? correctBg : wrongBg}
           >
             <Text fontSize="sm" fontWeight="bold">
               {chosen === s.jawaban ? 'Benar! ✅' : 'Belum tepat ❌'}

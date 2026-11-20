@@ -280,7 +280,76 @@ function makeDivision(level: LevelId): MathSoal {
   };
 }
 
+function makeBangunDatar(level: LevelId): MathSoal {
+  if (level === 'mudah') {
+    // Keliling persegi dan panjang sisi dari keliling.
+    if (randInt(0, 1) === 0) {
+      const sisi = randInt(2, 10);
+      return {
+        expr: `4 × ${sisi}`,
+        answer: 4 * sisi,
+        story: `Sisi persegi ${sisi} cm. Kelilingnya 4 × ${sisi} cm.`,
+      };
+    }
+    const sisi = randInt(2, 10);
+    const keliling = 4 * sisi;
+    return {
+      expr: `${keliling} ÷ 4`,
+      answer: sisi,
+      story: `Keliling persegi ${keliling} cm. Panjang sisinya ${keliling} ÷ 4 cm.`,
+    };
+  }
+
+  if (level === 'sedang') {
+    // Luas persegi dan akar kuadratnya.
+    if (randInt(0, 1) === 0) {
+      const sisi = randInt(3, 12);
+      return {
+        expr: `${sisi} × ${sisi}`,
+        answer: sisi * sisi,
+        story: `Persegi dengan sisi ${sisi} cm. Luasnya ${sisi} × ${sisi} cm².`,
+      };
+    }
+    const sisi = randInt(2, 12);
+    const total = sisi * sisi;
+    return {
+      expr: `√${total}`,
+      answer: sisi,
+      story: `Ada ${total} kotak kecil tersusun menjadi persegi. Banyak kotak tiap baris adalah √${total}.`,
+    };
+  }
+
+  // Sulit: persegi panjang (rumah & halaman).
+  const jenis = randInt(0, 2);
+  if (jenis === 0) {
+    const panjang = randInt(5, 15);
+    const lebar = randInt(3, panjang - 1);
+    return {
+      expr: `${panjang} × ${lebar}`,
+      answer: panjang * lebar,
+      story: `Lantai rumah berbentuk persegi panjang ${panjang} m × ${lebar} m. Luas lantainya ${panjang} × ${lebar} m².`,
+    };
+  }
+  if (jenis === 1) {
+    const panjang = randInt(5, 15);
+    const lebar = randInt(3, panjang - 1);
+    return {
+      expr: `2 × (${panjang} + ${lebar})`,
+      answer: 2 * (panjang + lebar),
+      story: `Rumah berukuran panjang ${panjang} m dan lebar ${lebar} m. Kelilingnya 2 × (${panjang} + ${lebar}) m.`,
+    };
+  }
+  const sisi = randInt(9, 15);
+  const total = sisi * sisi;
+  return {
+    expr: `√${total}`,
+    answer: sisi,
+    story: `Halaman persegi ditutup ${total} keramik. Panjang sisinya √${total} keramik.`,
+  };
+}
+
 function buildMath(modul: ModulId, level: LevelId): MathSoal {
+  if (modul === 'bangun-datar') return makeBangunDatar(level);
   if (modul === 'penjumlahan') return makeAddition(level);
   if (modul === 'pengurangan') return makeSubtraction(level);
   if (modul === 'perkalian') return makeMultiplication(level);
@@ -344,7 +413,16 @@ async function mathStories(
   }
 }
 
+function bangunDatarPetunjuk(level: LevelId): string {
+  if (level === 'mudah')
+    return 'Keliling persegi = 4 × sisi. Untuk mencari sisi: keliling ÷ 4.';
+  if (level === 'sedang')
+    return 'Luas persegi = sisi × sisi. Akar kuadrat adalah kebalikan dari kuadrat.';
+  return 'Keliling persegi panjang = 2 × (panjang + lebar). Luas = panjang × lebar.';
+}
+
 function mathPetunjuk(modul: ModulId, level: LevelId): string {
+  if (modul === 'bangun-datar') return bangunDatarPetunjuk(level);
   if (modul === 'perkalian') {
     if (level === 'mudah')
       return 'Kali = tambah berulang. Contoh 3 × 2 = 2 + 2 + 2.';
@@ -510,6 +588,322 @@ const SPOK_BANK: Record<LevelId, SpokSeed[]> = {
   ],
 };
 
+// ---------- Baghdad 3D (bank soal statis) ----------
+const AL_MANSUR = 'Al-Mansur';
+const HARUN_AL_RASHID = 'Harun al-Rashid';
+const AL_MAMUN = "Al-Ma'mun";
+
+const BAGHDAD_BANK: Record<LevelId, SpokSeed[]> = {
+  mudah: [
+    [
+      'Apa ibu kota negara Irak?',
+      ['Baghdad', 'Basra', 'Mosul', 'Erbil'],
+      0,
+      'Irak adalah negara di Timur Tengah.',
+      'Ibu kota Irak adalah Baghdad.',
+    ],
+    [
+      'Sungai apa yang membelah Kota Baghdad?',
+      ['Sungai Tigris', 'Sungai Nil', 'Sungai Eufrat', 'Sungai Amazon'],
+      0,
+      'Sungai ini juga mengalir di Irak.',
+      'Sungai Tigris membelah Baghdad menjadi dua sisi.',
+    ],
+    [
+      'Siapa khalifah yang membangun Kota Bulat Baghdad?',
+      [AL_MANSUR, HARUN_AL_RASHID, 'Abu Bakar', 'Umar bin Khattab'],
+      0,
+      'Ia adalah khalifah Abbasiyah.',
+      'Kota Bulat dibangun oleh Khalifah Al-Mansur.',
+    ],
+    [
+      'Tahun berapa Kota Bulat Baghdad mulai dibangun?',
+      ['762 M', '1062 M', '562 M', '1262 M'],
+      0,
+      'Terjadi pada abad ke-8.',
+      'Kota Bulat dibangun pada tahun 762 M.',
+    ],
+    [
+      'Apa nama lain dari Kota Bulat Baghdad?',
+      [
+        'Madinat al-Salam',
+        'Madinat an-Nur',
+        'Madinat al-Hikmah',
+        'Madinat al-Mulk',
+      ],
+      0,
+      'Artinya Kota Perdamaian.',
+      'Kota Bulat juga disebut Madinat al-Salam.',
+    ],
+    [
+      'Bagaimana bentuk Kota Bulat Baghdad?',
+      ['Lingkaran', 'Segitiga', 'Persegi panjang', 'Bintang'],
+      0,
+      'Namanya sudah memberi petunjuk.',
+      'Kota Bulat berbentuk lingkaran dengan tembok dan parit.',
+    ],
+    [
+      'Apa yang berada di pusat Kota Bulat?',
+      [
+        'Istana dan masjid',
+        'Pelabuhan dan gudang',
+        'Sawah dan ladang',
+        'Barak tentara',
+      ],
+      0,
+      'Pusat kota adalah bagian paling penting.',
+      'Di pusat Kota Bulat berdiri istana dan masjid.',
+    ],
+    [
+      'Apa warna kubah Istana Gerbang Emas?',
+      ['Hijau', 'Merah', 'Hitam', 'Putih'],
+      0,
+      'Warnanya seperti daun.',
+      'Kubah istana berwarna hijau dengan hiasan emas.',
+    ],
+    [
+      'Apa nama pusat ilmu di Baghdad pada masa Abbasiyah?',
+      ['Bait al-Hikmah', 'Al-Azhar', 'Cordoba', 'Borobudur'],
+      0,
+      'Namanya berarti Rumah Hikmah.',
+      'Bait al-Hikmah adalah pusat ilmu dan penerjemahan.',
+    ],
+    [
+      'Apa nama pasar besar di Kota Baghdad?',
+      ['Al-Aswaq', 'Al-Haram', 'Al-Aqsa', 'Al-Nur'],
+      0,
+      'Namanya berkaitan dengan kata pasar.',
+      'Pasar besar Baghdad disebut Al-Aswaq.',
+    ],
+  ],
+  sedang: [
+    [
+      'Salah satu gerbang Kota Bulat Baghdad adalah?',
+      ['Bab al-Kufa', 'Bab al-Nil', 'Bab al-Madinah', 'Bab al-Quds'],
+      0,
+      'Gerbang ini mengarah ke kota Kufa.',
+      'Bab al-Kufa adalah salah satu dari empat gerbang utama.',
+    ],
+    [
+      'Gerbang Bab Khurasan mengarah ke wilayah?',
+      ['Khurasan', 'Mesir', 'Andalusia', 'Roma'],
+      0,
+      'Wilayah ini berada di sebelah timur Baghdad.',
+      'Bab Khurasan mengarah ke Khurasan dan jalur karavan timur.',
+    ],
+    [
+      'Apa fungsi Bait al-Hikmah?',
+      [
+        'Pusat ilmu dan penerjemahan',
+        'Istana khalifah',
+        'Pasar rempah',
+        'Benteng pertahanan',
+      ],
+      0,
+      'Di sana banyak buku diterjemahkan.',
+      'Bait al-Hikmah adalah pusat ilmu dan penerjemahan.',
+    ],
+    [
+      'Khalifah yang sangat mendukung Bait al-Hikmah adalah?',
+      [AL_MAMUN, AL_MANSUR, HARUN_AL_RASHID, "Al-Mu'tashim"],
+      0,
+      'Ia memerintah setelah Harun al-Rashid.',
+      "Al-Ma'mun mendukung besar-besaran gerakan penerjemahan.",
+    ],
+    [
+      'Bangunan ibadah besar di samping istana adalah?',
+      ['Masjid Agung', 'Khan', 'Pasar', 'Gerbang'],
+      0,
+      'Tempat salat Jumat pada masa Abbasiyah.',
+      'Masjid Agung berdiri di samping Istana Gerbang Emas.',
+    ],
+    [
+      'Jembatan di Sungai Tigris pada model ini memakai?',
+      ['Perahu ponton', 'Beton bertulang', 'Kabel baja', 'Batu bata'],
+      0,
+      'Jembatan ini mengapung di atas air.',
+      'Jembatan ponton menggunakan perahu kayu sebagai penopang.',
+    ],
+    [
+      'Barang apa yang dijual di pasar Baghdad?',
+      [
+        'Kain, rempah, dan buku',
+        'Mobil dan mesin',
+        'Pesawat dan kapal',
+        'Komputer dan telepon',
+      ],
+      0,
+      'Barang-barang ini dibawa oleh karavan.',
+      'Pasar menjual kain, rempah, buku, dan keramik.',
+    ],
+    [
+      'Para pedagang karavan banyak datang dari?',
+      [
+        'Khurasan dan Syam',
+        'Amerika dan Eropa',
+        'Australia dan Selandia Baru',
+        'Jepang dan Korea',
+      ],
+      0,
+      'Mereka datang dari timur dan barat Baghdad.',
+      'Karavan datang dari Khurasan dan Syam.',
+    ],
+    [
+      'Apa yang mengelilingi Kota Bulat?',
+      [
+        'Tembok dan parit',
+        'Hutan dan sungai',
+        'Gurun dan gunung',
+        'Sawah dan kebun',
+      ],
+      0,
+      'Bangunan pertahanan ini terlihat di model 3D.',
+      'Kota Bulat dikelilingi tembok tinggi dan parit.',
+    ],
+    [
+      'Jembatan ponton menghubungkan?',
+      [
+        'Kedua tepi Sungai Tigris',
+        'Dua menara istana',
+        'Pasar dan masjid',
+        'Kota Baghdad dan Samarra',
+      ],
+      0,
+      'Jembatan melintasi sungai.',
+      'Jembatan ponton menghubungkan kedua tepi Sungai Tigris.',
+    ],
+  ],
+  sulit: [
+    [
+      'Peristiwa apa yang terjadi pada tahun 762 M?',
+      [
+        'Pembangunan Kota Bulat',
+        'Pembangunan Menara Baghdad',
+        'Pendirian Bait al-Hikmah',
+        'Pindah ibukota ke Samarra',
+      ],
+      0,
+      'Peristiwa ini terjadi pada masa Al-Mansur.',
+      'Pada 762 M, Khalifah Al-Mansur membangun Kota Bulat.',
+    ],
+    [
+      'Tahun 786 M dikaitkan dengan pemerintahan?',
+      [HARUN_AL_RASHID, AL_MANSUR, AL_MAMUN, "Al-Mu'tashim"],
+      0,
+      'Masa ini dikenal sebagai puncak kejayaan Abbasiyah.',
+      'Harun al-Rashid memerintah mulai 786 M.',
+    ],
+    [
+      'Tahun 813 M dikaitkan dengan?',
+      [
+        "Al-Ma'mun dan Bait al-Hikmah",
+        'Pembangunan Kota Bulat',
+        'Jatuhnya Baghdad ke Mongol',
+        'Pindah ke Samarra',
+      ],
+      0,
+      'Pada masa ini gerakan penerjemahan berkembang pesat.',
+      "Al-Ma'mun memerintah mulai 813 M dan mendukung Bait al-Hikmah.",
+    ],
+    [
+      'Apa yang terjadi pada tahun 836 M?',
+      [
+        'Ibukota pindah ke Samarra',
+        'Baghdad dibangun',
+        'Masjid Agung dibangun',
+        'Pasar Al-Aswaq dibuka',
+      ],
+      0,
+      'Khalifah memindahkan pusat pemerintahan.',
+      'Pada 836 M, ibukota Abbasiyah pindah ke Samarra.',
+    ],
+    [
+      'Apa yang terjadi pada tahun 1258 M?',
+      [
+        'Baghdad jatuh ke tangan Mongol',
+        'Kota Bulat dibangun',
+        'Bait al-Hikmah didirikan',
+        'Harun al-Rashid naik tahta',
+      ],
+      0,
+      'Peristiwa ini mengakhiri masa kejayaan Abbasiyah di Baghdad.',
+      'Pada 1258 M, Baghdad jatuh ke tangan Mongol.',
+    ],
+    [
+      'Model 3D Baghdad dibuat berdasarkan?',
+      ['Citra dan sumber sejarah', 'Survei resmi', 'Peta pajak', 'Data sensus'],
+      0,
+      'Halaman model menyebutkan bukan survei arkeologi.',
+      'Model dibuat dari citra dan sumber sejarah, bukan survei resmi.',
+    ],
+    [
+      'Apa fungsi slider Cutaway?',
+      [
+        'Melihat bagian dalam bangunan',
+        'Mengubah warna langit',
+        'Menghapus semua bangunan',
+        'Mempercepat waktu',
+      ],
+      0,
+      'Slider ini memotong bangunan secara horizontal.',
+      'Cutaway memotong bangunan agar bagian dalamnya terlihat.',
+    ],
+    [
+      'Apa warna kubah Masjid Agung pada model?',
+      ['Biru kehijauan', 'Merah menyala', 'Hitam pekat', 'Putih bersih'],
+      0,
+      'Warnanya mirip keramik berlapis.',
+      'Kubah Masjid Agung berwarna biru kehijauan.',
+    ],
+    [
+      'Apa nama pasar besar Baghdad?',
+      ['Al-Aswaq', 'Al-Haram', 'Al-Aqsa', 'Al-Nur'],
+      0,
+      'Namanya berkaitan dengan kata pasar.',
+      'Pasar besar Baghdad disebut Al-Aswaq.',
+    ],
+    [
+      'Material utama bangunan Baghdad pada model ini adalah?',
+      [
+        'Bata lumpur dan bata bakar',
+        'Baja dan kaca',
+        'Marmer dan beton',
+        'Kayu dan bambu',
+      ],
+      0,
+      'Material ini memberi warna cokelat khas.',
+      'Bangunan menggunakan bata lumpur dan bata bakar.',
+    ],
+  ],
+};
+
+function buildStaticSoal(
+  bank: Record<LevelId, SpokSeed[]>,
+  level: LevelId,
+  jumlah: number,
+  prefix: string
+): Soal[] {
+  const base = shuffle(bank[level]);
+  return Array.from({ length: jumlah }, (_, i) => {
+    const [pertanyaan, pilihan, jawaban, petunjuk, pembahasan] =
+      base[i % base.length];
+    const correct = pilihan[jawaban];
+    const shuffled = shuffle(pilihan);
+    return {
+      id: `${prefix}-${level}-${Date.now()}-${i}`,
+      pertanyaan,
+      pilihan: shuffled,
+      jawaban: shuffled.indexOf(correct),
+      petunjuk,
+      pembahasan,
+    };
+  });
+}
+
+function generateBaghdadSoal(level: LevelId, jumlah: number): Soal[] {
+  return buildStaticSoal(BAGHDAD_BANK, level, jumlah, 'baghdad');
+}
+
 function fallbackSpok(level: LevelId, jumlah: number): Soal[] {
   const base = SPOK_BANK[level];
   return Array.from({ length: jumlah }, (_, i) => {
@@ -620,10 +1014,14 @@ export async function getSoalSet(
   const cached = await readCache(key);
   if (cached) return { modul, level, soal: cached };
 
-  const soal =
-    modul === 'spok'
-      ? await generateSpokSoal(level, jumlah)
-      : await generateMathSoal(modul, level, jumlah);
+  let soal: Soal[];
+  if (modul === 'spok') {
+    soal = await generateSpokSoal(level, jumlah);
+  } else if (modul === 'baghdad-3d') {
+    soal = generateBaghdadSoal(level, jumlah);
+  } else {
+    soal = await generateMathSoal(modul, level, jumlah);
+  }
 
   await writeCache(key, soal);
   return { modul, level, soal };

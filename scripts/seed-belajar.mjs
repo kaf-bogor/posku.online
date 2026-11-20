@@ -23,13 +23,19 @@ const MODULES = [
         {
           title: 'Subjek itu Pelaku',
           body: 'Subjek adalah PELAKU, yaitu yang melakukan kegiatan. Bayangkan subjek seperti pemain utama dalam cerita.',
-          contoh: ['Adik bermain. → Pelaku (subjek): Adik', 'Ibu memasak. → Pelaku (subjek): Ibu'],
+          contoh: [
+            'Adik bermain. → Pelaku (subjek): Adik',
+            'Ibu memasak. → Pelaku (subjek): Ibu',
+          ],
           tips: 'Tanya: "Siapa yang melakukan?" Jawabannya biasanya subjek.',
         },
         {
           title: 'Predikat itu Kegiatan',
           body: 'Predikat adalah KEGIATAN yang dilakukan pelaku. Kalau subjek pelakunya, predikat aksinya.',
-          contoh: ['Adik bermain. → Kegiatan (predikat): bermain', 'Burung terbang. → Kegiatan (predikat): terbang'],
+          contoh: [
+            'Adik bermain. → Kegiatan (predikat): bermain',
+            'Burung terbang. → Kegiatan (predikat): terbang',
+          ],
           tips: 'Tanya: "Sedang melakukan apa?"',
         },
         {
@@ -43,7 +49,10 @@ const MODULES = [
         {
           title: 'Objek itu Sasaran',
           body: 'Objek adalah SASARAN, yaitu benda yang dikenai kegiatan. Bayangkan objek seperti "yang jadi sasaran".',
-          contoh: ['Kakak membeli buku. → Sasaran (objek): buku', 'Ayah mencuci mobil. → Sasaran (objek): mobil'],
+          contoh: [
+            'Kakak membeli buku. → Sasaran (objek): buku',
+            'Ayah mencuci mobil. → Sasaran (objek): mobil',
+          ],
           tips: 'Tanya: "Apa yang dikenai kegiatan?"',
         },
         {
@@ -62,7 +71,10 @@ const MODULES = [
         {
           title: 'Keterangan itu Info Tambahan',
           body: 'Keterangan memberi info TEMPAT, WAKTU, atau CARA — seperti "kapan dan di mana kejadiannya".',
-          contoh: ['Ayah mencuci mobil di halaman.', 'Keterangan tempat: di halaman'],
+          contoh: [
+            'Ayah mencuci mobil di halaman.',
+            'Keterangan tempat: di halaman',
+          ],
         },
         {
           title: 'SPOK lengkap',
@@ -263,7 +275,10 @@ const MODULES = [
         {
           title: 'Kelompok & Berbagi',
           body: 'Susun benda ke beberapa kelompok sama banyak, lalu hitung isi tiap kelompok.',
-          contoh: ['8 kelereng ke 4 anak → tiap anak 2', '12 bunga ke 3 pot → tiap pot 4'],
+          contoh: [
+            '8 kelereng ke 4 anak → tiap anak 2',
+            '12 bunga ke 3 pot → tiap pot 4',
+          ],
         },
         {
           title: 'Tabel 2, 5, 10',
@@ -303,7 +318,178 @@ const MODULES = [
         {
           title: 'Soal Cerita Bertingkat',
           body: 'Bagi dulu, lalu gunakan hasilnya untuk langkah berikut.',
-          contoh: ['120 roti dibagi 8 kotak, tiap kotak 3 baris → 120÷8=15, 15÷3=5'],
+          contoh: [
+            '120 roti dibagi 8 kotak, tiap kotak 3 baris → 120÷8=15, 15÷3=5',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    modul: 'bangun-datar',
+    levels: {
+      mudah: [
+        {
+          title: 'Persegi punya 4 sisi sama',
+          body: 'Persegi adalah bangun datar dengan 4 sisi yang panjangnya sama dan 4 sudut siku-siku. Bentuknya seperti ubin atau kertas origami.',
+          contoh: [
+            'Sisi atas = bawah = kiri = kanan.',
+            'Contoh: ubin lantai, bingkai foto, kertas origami.',
+          ],
+          tips: 'Ukur keempat sisinya. Kalau sama semua, itu persegi!',
+        },
+        {
+          title: 'Keliling = 4 × sisi',
+          body: 'Keliling adalah panjang seluruh tepi bangun. Karena persegi punya 4 sisi sama panjang, kelilingnya 4 kali panjang sisi.',
+          contoh: ['Sisi 5 cm → 4 × 5 = 20 cm', 'Sisi 3 cm → 4 × 3 = 12 cm'],
+          tips: 'Bayangkan berjalan mengelilingi persegi satu putaran penuh.',
+        },
+        {
+          title: 'Sudut siku-siku',
+          body: 'Setiap pojok persegi membentuk sudut siku-siku, seperti huruf L. Jumlah sudutnya ada 4.',
+          contoh: ['Pojok buku membentuk huruf L.', 'Besar setiap sudut 90°.'],
+          tips: 'Coba cari benda di rumah yang punya 4 pojok seperti ini.',
+        },
+      ],
+      sedang: [
+        {
+          title: 'Luas = sisi × sisi',
+          body: 'Luas adalah banyaknya ruang di dalam bangun. Untuk persegi, luasnya panjang sisi dikali panjang sisi.',
+          contoh: ['Sisi 4 cm → 4 × 4 = 16 cm²', 'Sisi 6 cm → 6 × 6 = 36 cm²'],
+          tips: 'Luas ditulis dengan satuan persegi, misalnya cm² atau m².',
+        },
+        {
+          title: 'Akar kuadrat',
+          body: 'Akar kuadrat adalah kebalikan dari mengkuadratkan. Kalau 3 × 3 = 9, maka akar kuadrat 9 adalah 3.',
+          contoh: ['√9 = 3 karena 3 × 3 = 9', '√16 = 4 karena 4 × 4 = 16'],
+          tips: 'Cari angka yang kalau dikali dirinya sendiri hasilnya bilangan itu.',
+        },
+        {
+          title: 'Dari luas ke sisi',
+          body: 'Kalau luas persegi sudah diketahui, panjang sisinya dicari dengan akar kuadrat.',
+          contoh: ['Luas 25 cm² → sisi 5 cm', 'Luas 36 cm² → sisi 6 cm'],
+          tips: 'Periksa jawabanmu dengan mengalikan sisi × sisi.',
+        },
+      ],
+      sulit: [
+        {
+          title: 'Keliling persegi panjang',
+          body: 'Rumah dan lantai biasanya berbentuk persegi panjang. Kelilingnya adalah jumlah semua sisinya.',
+          contoh: [
+            'Panjang 8 m, lebar 5 m → 8 + 5 + 8 + 5 = 26 m',
+            'Cara cepat: 2 × (8 + 5) = 26 m',
+          ],
+          tips: 'Keliling dipakai untuk menghitung panjang pagar.',
+        },
+        {
+          title: 'Luas lantai & halaman',
+          body: 'Luas persegi panjang = panjang × lebar. Luas persegi = sisi × sisi. Luas dipakai untuk menghitung kebutuhan keramik atau rumput.',
+          contoh: [
+            'Lantai 8 m × 5 m → 8 × 5 = 40 m²',
+            'Halaman persegi sisi 6 m → 6 × 6 = 36 m²',
+          ],
+          tips: 'Luas untuk keramik/rumput, keliling untuk pagar.',
+        },
+        {
+          title: 'Soal cerita bangun datar',
+          body: 'Baca ceritanya, tentukan yang ditanya luas atau keliling, lalu pilih rumus yang tepat.',
+          contoh: [
+            'Pagar rumah 8 m × 5 m → 2 × (8 + 5) = 26 m',
+            'Keramik lantai 8 m × 5 m → 8 × 5 = 40 keramik',
+          ],
+          tips: 'Kata "pagar" biasanya keliling, kata "keramik/rumput" biasanya luas.',
+        },
+      ],
+    },
+  },
+  {
+    modul: 'baghdad-3d',
+    levels: {
+      mudah: [
+        {
+          title: 'Baghdad di Tepi Sungai Tigris',
+          body: 'Baghdad adalah ibu kota Irak. Sungai Tigris membelah kota menjadi dua sisi, yaitu Al-Karkh dan Al-Rusafa, lalu dihubungkan oleh jembatan.',
+          contoh: [
+            'Baghdad adalah ibu kota Irak.',
+            'Sungai Tigris mengalir melewati Baghdad.',
+          ],
+          tips: 'Bayangkan kota yang dibelah sungai, lalu dihubungkan jembatan.',
+        },
+        {
+          title: 'Kota Bulat Madinat al-Salam',
+          body: 'Khalifah Al-Mansur membangun pusat Kota Baghdad berbentuk lingkaran pada tahun 762 M. Di tengahnya berdiri istana dan masjid.',
+          contoh: [
+            'Nama lainnya Madinat al-Salam, artinya Kota Perdamaian.',
+            'Bentuknya lingkaran dengan gerbang di beberapa sisi.',
+          ],
+          tips: 'Kota Bulat adalah inti awal Baghdad pada masa Abbasiyah.',
+        },
+        {
+          title: 'Istana, Masjid, dan Pasar',
+          body: 'Di pusat Kota Bulat berdiri Istana Gerbang Emas dan Masjid Agung. Di sekelilingnya ada pasar, rumah penduduk, dan taman pohon kurma.',
+          contoh: [
+            'Istana Gerbang Emas memiliki kubah hijau dan hiasan emas.',
+            'Pasar Baghdad ramai oleh pedagang dan karavan.',
+          ],
+          tips: 'Gunakan tombol Palace, Mosque, dan Markets untuk berpindah tempat.',
+        },
+      ],
+      sedang: [
+        {
+          title: 'Warisan Ilmu Abbasiyah',
+          body: 'Pada masa Abbasiyah, Baghdad menjadi pusat ilmu dan perdagangan. Baitul Hikmah menjadi tempat penerjemahan dan penelitian.',
+          contoh: [
+            'Banyak buku diterjemahkan ke bahasa Arab.',
+            'Ilmuwan mempelajari matematika, astronomi, dan kedokteran.',
+          ],
+          tips: 'Baghdad dijuluki kota ilmu pada masa kejayaannya.',
+        },
+        {
+          title: 'Empat Gerbang Kota',
+          body: 'Kota Bulat memiliki empat gerbang utama yang mengarah ke kota-kota penting: Bab al-Kufa, Bab al-Basra, Bab Khurasan, dan Bab al-Sham.',
+          contoh: [
+            'Bab al-Kufa mengarah ke Kufa.',
+            'Bab Khurasan menjadi jalur karavan menuju timur.',
+          ],
+          tips: 'Cari gerbang dengan kubah hijau di sekeliling tembok kota.',
+        },
+        {
+          title: 'Pasar dan Karavan',
+          body: 'Pasar Baghdad menjual kain, rempah, buku, dan keramik. Para pedagang dari Khurasan dan Syam beristirahat di khan atau caravanserai.',
+          contoh: [
+            'Pasar beratap kain membantu pedagang tetap teduh.',
+            'Khan memiliki halaman untuk hewan dan barang dagangan.',
+          ],
+          tips: 'Amati atap pasar yang berwarna-warni dari udara.',
+        },
+      ],
+      sulit: [
+        {
+          title: 'Dari Kota Bulat ke Metropolis',
+          body: 'Baghdad berkembang dari pusat kota melingkar menjadi kota modern dengan jalan, jembatan, dan gedung tinggi. Sungai Tigris tetap menjadi bagian penting kota.',
+          contoh: [
+            'Kota Bulat menjadi inti sejarah Baghdad.',
+            'Distrik modern tumbuh di kedua sisi sungai.',
+          ],
+          tips: 'Perhatikan lapisan sejarah: kota lama dan kota modern.',
+        },
+        {
+          title: 'Garis Waktu Baghdad',
+          body: "Baghdad dibangun tahun 762 M, mencapai puncak pada masa Harun al-Rashid dan Al-Ma'mun, lalu ibukota pindah ke Samarra pada 836 M, dan jatuh ke tangan Mongol pada 1258 M.",
+          contoh: [
+            '762 M: Kota Bulat dibangun.',
+            '1258 M: akhir masa kejayaan Abbasiyah di Baghdad.',
+          ],
+          tips: 'Geser timeline di bagian bawah untuk melihat tahun-tahun penting.',
+        },
+        {
+          title: 'Membaca Model 3D',
+          body: 'Model 3D ini dibuat dari citra atau foto, bukan survei resmi. Warna, skala, dan bentuk adalah perkiraan untuk belajar, bukan peta untuk pengukuran.',
+          contoh: [
+            'Model membantu membayangkan tata kota Baghdad.',
+            'Jangan gunakan model ini sebagai peta resmi.',
+          ],
+          tips: 'Model edukasi menekankan bentuk dan cerita, bukan ketepatan ukuran.',
         },
       ],
     },

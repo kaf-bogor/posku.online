@@ -31,9 +31,8 @@ export default function LessonPlayer({
   onPractice?: () => void;
 }) {
   const [idx, setIdx] = useState(0);
-  const cardBg = useColorModeValue('white', 'gray.700');
-  const borderColor = useColorModeValue('gray.200', 'gray.600');
-  const chipBg = useColorModeValue('gray.100', 'whiteAlpha.200');
+  const cardBg = useColorModeValue('white', 'gray.800');
+  const chipBg = useColorModeValue('gray.50', 'whiteAlpha.200');
   const tipBg = useColorModeValue('yellow.50', 'whiteAlpha.100');
 
   useEffect(() => {
@@ -79,11 +78,9 @@ export default function LessonPlayer({
 
       <Box
         bg={cardBg}
-        border="1px solid"
-        borderColor={borderColor}
-        borderRadius="2xl"
-        p={{ base: 4, sm: 6 }}
-        boxShadow="sm"
+        borderRadius="card"
+        p={{ base: 4, sm: 5 }}
+        boxShadow="card"
       >
         <Heading size="md" mb={2}>
           {step.title}

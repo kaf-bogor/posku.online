@@ -23,6 +23,7 @@ import type { LevelId, MateriStep } from '~/lib/types/belajar';
 
 import LessonPlayer from './LessonPlayer';
 import QuizPlayer from './QuizPlayer';
+import WorldViewer from './WorldViewer';
 
 export default function BelajarModule({
   modul,
@@ -32,7 +33,7 @@ export default function BelajarModule({
   materi: Record<LevelId, MateriStep[]>;
 }) {
   const [level, setLevel] = useState<LevelId>('mudah');
-  const [tab, setTab] = useState(0);
+  const [tab, setTab] = useState(modul.world?.primary ? 2 : 0);
   const [best, setBest] = useState<number | null>(null);
 
   const subColor = useColorModeValue('gray.600', 'gray.400');
@@ -49,7 +50,7 @@ export default function BelajarModule({
         <Heading size="xl" fontWeight="extrabold">
           {modul.emoji} {modul.label}
         </Heading>
-        <Text color={subColor} fontSize="sm">
+        <Text color={subColor} fontSize="sm" lineHeight="1.6">
           {modul.desc}
         </Text>
       </VStack>
@@ -64,19 +65,16 @@ export default function BelajarModule({
             colorScheme="purple"
             onClick={() => {
               setLevel(l.id);
-              setTab(0);
+              setTab((current) =>
+                modul.world?.primary && current === 2 ? 2 : 0
+              );
             }}
           >
             {l.label}
           </Button>
         ))}
         {best != null && (
-          <Badge
-            colorScheme="green"
-            variant="subtle"
-            borderRadius="full"
-            px={3}
-          >
+          <Badge colorScheme="green" variant="subtle" px={3}>
             Skor terbaik: {best}
           </Badge>
         )}
@@ -91,6 +89,7 @@ export default function BelajarModule({
         <TabList>
           <Tab fontSize="sm">📖 Materi</Tab>
           <Tab fontSize="sm">🎯 Latihan</Tab>
+          {modul.world && <Tab fontSize="sm">{modul.world.label}</Tab>}
         </TabList>
         <TabPanels>
           <TabPanel px={0}>
@@ -110,6 +109,14 @@ export default function BelajarModule({
               level={level}
             />
           </TabPanel>
+          {modul.world && (
+            <TabPanel px={0}>
+              <WorldViewer
+                world={modul.world}
+                level={modul.world.passLevel ? level : undefined}
+              />
+            </TabPanel>
+          )}
         </TabPanels>
       </Tabs>
     </VStack>

@@ -3,7 +3,9 @@ export type ModulId =
   | 'penjumlahan'
   | 'pengurangan'
   | 'perkalian'
-  | 'pembagian';
+  | 'pembagian'
+  | 'bangun-datar'
+  | 'baghdad-3d';
 
 export type LevelId = 'mudah' | 'sedang' | 'sulit';
 

@@ -1,11 +1,26 @@
 import type { LevelId, ModulId } from '~/lib/types/belajar';
 
+export interface ModulWorld {
+  /** Label tab, mis. "🪄 Dunia 3D". */
+  label: string;
+  title: string;
+  description: string;
+  /** Halaman HTML statis di folder public. */
+  src: string;
+  /** Teruskan level belajar (mudah/sedang/sulit) lewat hash URL. */
+  passLevel?: boolean;
+  /** Jadikan tab dunia sebagai tab awal modul. */
+  primary?: boolean;
+}
+
 export interface ModulMeta {
   id: ModulId;
   label: string;
   emoji: string;
   desc: string;
   isMath: boolean;
+  /** Pengalaman 3D interaktif tambahan untuk modul ini. */
+  world?: ModulWorld;
 }
 
 export const MODULES: ModulMeta[] = [
@@ -43,6 +58,36 @@ export const MODULES: ModulMeta[] = [
     emoji: '➗',
     desc: 'Membagi rata dan pembagian bersisa.',
     isMath: true,
+  },
+  {
+    id: 'bangun-datar',
+    label: 'Bangun Datar',
+    emoji: '🟪',
+    desc: 'Keliling, luas, akar kuadrat, dan petualangan 3D.',
+    isMath: true,
+    world: {
+      label: '🪄 Dunia 3D',
+      title: '🪄 Dunia Matematika Ajaib',
+      description:
+        'Lihat bentuknya, putar dengan jari, lalu klik bagian-bagiannya.',
+      src: '/belajar-3d/dunia-matematika.html',
+      passLevel: true,
+    },
+  },
+  {
+    id: 'baghdad-3d',
+    label: 'Baghdad 3D',
+    emoji: '🕌',
+    desc: 'Jelajahi Kota Bulat Abbasiyah: istana, masjid, pasar, dan Sungai Tigris.',
+    isMath: false,
+    world: {
+      label: '🕌 Baghdad 3D',
+      title: '🕌 Baghdad Abbasiyah 3D',
+      description:
+        'Kelilingi Kota Bulat, Istana Emas, Masjid Agung, dan Pasar Baghdad.',
+      src: '/belajar-3d/baghdad-3d.html',
+      primary: true,
+    },
   },
 ];
 
