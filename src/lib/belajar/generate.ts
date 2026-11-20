@@ -2,9 +2,9 @@ import { env } from 'cloudflare:workers';
 
 import type { LevelId, ModulId, Soal, SoalSet } from '~/lib/types/belajar';
 
-const MODEL = '@cf/qwen/qwen3-30b-a3b-fp8';
+const MODEL = '@cf/google/gemma-4-26b-a4b-it';
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 jam
-const CACHE_VERSION = 'v6';
+const CACHE_VERSION = 'v9';
 
 // ---------- util ----------
 function randInt(min: number, max: number): number {
@@ -20,25 +20,75 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-async function runAi(prompt: string, maxTokens = 4096): Promise<string> {
-  const resp = (await env.AI.run(MODEL, {
-    messages: [
-      {
-        role: 'system',
-        content:
-          'Kamu guru SD di Indonesia. Jawab HANYA dengan JSON valid, tanpa penjelasan tambahan.',
+// JSON Schema output terstruktur. Model wajib mengembalikan objek
+// { "items": [...] } sesuai skema (response_format json_schema).
+type JsonSchema = Record<string, unknown>;
+
+function itemsSchema(name: string, item: JsonSchema) {
+  return {
+    type: 'json_schema',
+    json_schema: {
+      name,
+      strict: true,
+      schema: {
+        type: 'object',
+        properties: { items: { type: 'array', items: item } },
+        required: ['items'],
+        additionalProperties: false,
       },
-      { role: 'user', content: prompt },
-    ],
-    max_tokens: maxTokens,
-  })) as {
+    },
+  };
+}
+
+const STORIES_FORMAT = itemsSchema('cerita_matematika', { type: 'string' });
+
+const SPOK_FORMAT = itemsSchema('soal_spok', {
+  type: 'object',
+  properties: {
+    pertanyaan: { type: 'string' },
+    pilihan: {
+      type: 'array',
+      items: { type: 'string' },
+      minItems: 4,
+      maxItems: 4,
+    },
+    jawaban: { type: 'integer', minimum: 0, maximum: 3 },
+    petunjuk: { type: 'string' },
+    pembahasan: { type: 'string' },
+  },
+  required: ['pertanyaan', 'pilihan', 'jawaban', 'petunjuk', 'pembahasan'],
+  additionalProperties: false,
+});
+
+async function runAi(
+  prompt: string,
+  maxTokens: number,
+  responseFormat: ReturnType<typeof itemsSchema>
+): Promise<string> {
+  const resp = (await env.AI.run(
+    MODEL as Parameters<typeof env.AI.run>[0],
+    {
+      messages: [
+        {
+          role: 'system',
+          content:
+            'Kamu guru SD di Indonesia. Jawab HANYA dengan JSON valid, tanpa penjelasan tambahan.',
+        },
+        { role: 'user', content: prompt },
+      ],
+      max_completion_tokens: maxTokens,
+      response_format: responseFormat,
+      // Soal tidak butuh penalaran panjang; matikan thinking agar cepat & hemat.
+      chat_template_kwargs: { enable_thinking: false },
+    } as never
+  )) as {
     response?: unknown;
     text?: unknown;
     choices?: { message?: { content?: unknown } }[];
   };
 
-  // qwen3 mengembalikan hasil di `response` (string/array) dan/atau
-  // `choices[0].message.content` (string). Normalisasi ke string JSON.
+  // Gemma 4 (format OpenAI) mengembalikan teks di `choices[0].message.content`;
+  // `response`/`text` tetap dicek untuk jaga-jaga. Normalisasi ke string.
   const candidates = [
     resp.response,
     resp.choices?.[0]?.message?.content,
@@ -69,6 +119,24 @@ function extractJsonArray(text: string): unknown[] | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Ambil array `items` dari output terstruktur. Bila gagal, jatuh ke
+ * extractJsonArray (parser lama) — fallback ini dipertahankan satu rilis.
+ */
+function parseItems(text: string): unknown[] | null {
+  try {
+    const obj = JSON.parse(text) as unknown;
+    if (Array.isArray(obj)) return obj;
+    if (obj && typeof obj === 'object') {
+      const { items } = obj as { items?: unknown };
+      if (Array.isArray(items)) return items;
+    }
+  } catch {
+    // bukan JSON murni; coba parser lama
+  }
+  return extractJsonArray(text);
 }
 
 // ---------- cache ----------
@@ -261,11 +329,11 @@ async function mathStories(
       `Kamu bercerita kepada ${konteks} dengan gaya "explain like I am 5".`,
       `Buat ${items.length} kalimat cerita singkat (maksimal 15 kata) dalam Bahasa Indonesia yang mudah dibayangkan anak, sesuai operasi berikut.`,
       'Gunakan angka persis seperti yang diberikan. Pakai benda/aktivitas sehari-hari.',
-      'Balas JSON array of string, contoh: ["...", "..."].',
+      'Balas objek JSON: {"items": ["...", "..."]} (satu kalimat per operasi, urutan sama).',
       `Operasi: ${ops}`,
     ].join('\n');
-    const text = await runAi(prompt, 1024);
-    const arr = extractJsonArray(text);
+    const text = await runAi(prompt, 1024, STORIES_FORMAT);
+    const arr = parseItems(text);
     if (!arr || arr.length < items.length) return fallback;
     return items.map((_, idx) => {
       const s = arr[idx];
@@ -518,14 +586,14 @@ Aturan soal:
 - "petunjuk": satu kalimat singkat pengingat, contoh "Subjek = pelaku (yang melakukan)".
 - "pembahasan": jelaskan memakai analogi anak.
 
-Balas JSON array dengan bentuk:
-[{"pertanyaan":"...","pilihan":["...","...","...","..."],"jawaban":0,"petunjuk":"...","pembahasan":"..."}]
+Balas objek JSON dengan bentuk:
+{"items":[{"pertanyaan":"...","pilihan":["...","...","...","..."],"jawaban":0,"petunjuk":"...","pembahasan":"..."}]}
 "jawaban" adalah index (0-3) pilihan yang benar.
 
 Contoh:
-[{"pertanyaan":"Kalimat: \\"Budi menulis buku.\\" Manakah yang menjadi pelaku (subjek)?","pilihan":["Budi","menulis","buku","meja"],"jawaban":0,"petunjuk":"Subjek = pelaku, yaitu yang melakukan kegiatan.","pembahasan":"Subjek itu pelakunya. Budi yang melakukan kegiatan menulis."}]`;
-    const text = await runAi(prompt, 4096);
-    const arr = extractJsonArray(text);
+{"items":[{"pertanyaan":"Kalimat: \\"Budi menulis buku.\\" Manakah yang menjadi pelaku (subjek)?","pilihan":["Budi","menulis","buku","meja"],"jawaban":0,"petunjuk":"Subjek = pelaku, yaitu yang melakukan kegiatan.","pembahasan":"Subjek itu pelakunya. Budi yang melakukan kegiatan menulis."}]}`;
+    const text = await runAi(prompt, 4096, SPOK_FORMAT);
+    const arr = parseItems(text);
     const soal = arr ? sanitizeSpok(arr, level) : [];
     if (soal.length >= Math.min(3, jumlah)) {
       const extra = fallbackSpok(level, jumlah);

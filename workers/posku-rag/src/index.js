@@ -6,7 +6,9 @@
 // Sinkronisasi: cron harian (lihat wrangler.jsonc triggers) + bisa dipanggil manual.
 
 const EMBED_MODEL = '@cf/qwen/qwen3-embedding-0.6b';
-const CHAT_MODEL = '@cf/qwen/qwen3-30b-a3b-fp8';
+const CHAT_MODEL = '@cf/aisingapore/gemma-sea-lion-v4-27b-it';
+const RERANK_MODEL = '@cf/baai/bge-reranker-base';
+const RERANK_CANDIDATES = 12;
 
 function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), {
@@ -20,10 +22,17 @@ function json(data, status = 200, extra = {}) {
 }
 function cors() {
   return {
-    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Origin': 'https://poskubogor.com',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, x-index-token',
   };
+}
+
+// /api/chat & /api/search hanya utk server Next (header x-chat-token).
+// Fail-closed: bila CHAT_TOKEN belum diset, endpoint ditolak.
+function chatAuthorized(request, env) {
+  const token = request.headers.get('x-chat-token') || '';
+  return Boolean(env.CHAT_TOKEN) && token === env.CHAT_TOKEN;
 }
 
 export default {
@@ -49,6 +58,12 @@ export default {
         }
         const result = await indexAll(env);
         return json(result, 200, cors());
+      }
+      if (
+        (url.pathname === '/api/chat' || url.pathname === '/api/search') &&
+        !chatAuthorized(request, env)
+      ) {
+        return json({ error: 'Unauthorized' }, 401);
       }
       if (url.pathname === '/api/chat' && request.method === 'POST') {
         return await handleChat(request, env);
@@ -209,15 +224,46 @@ async function buildDocuments(env) {
 
 // ================== EMBED + UPSERT ==================
 async function embedTexts(env, texts) {
-  const BATCH = 32;
+  // Batch dibatasi jumlah item & total karakter. Bila Workers AI menolak
+  // ("3030: input too big"), batch dibelah dua; item tunggal dipotong.
+  const MAX_ITEMS = 16;
+  const MAX_CHARS = 20000;
   const vectors = [];
-  for (let i = 0; i < texts.length; i += BATCH) {
-    const chunk = texts.slice(i, i + BATCH);
-    const resp = await env.AI.run(EMBED_MODEL, { text: chunk });
-    const data = Array.isArray(resp.data) ? resp.data : resp.result?.data;
-    if (!Array.isArray(data)) throw new Error('Embedding response tidak dikenal');
-    for (let j = 0; j < chunk.length; j++) vectors.push(data[j]);
+
+  async function run(batch) {
+    try {
+      const resp = await env.AI.run(EMBED_MODEL, { text: batch });
+      const data = Array.isArray(resp.data) ? resp.data : resp.result?.data;
+      if (!Array.isArray(data) || data.length !== batch.length) {
+        throw new Error('Embedding response tidak dikenal');
+      }
+      return data;
+    } catch (err) {
+      const msg = String(err && err.message);
+      if (!msg.includes('3030')) throw err;
+      if (batch.length > 1) {
+        const mid = Math.ceil(batch.length / 2);
+        return [...(await run(batch.slice(0, mid))), ...(await run(batch.slice(mid)))];
+      }
+      const t = batch[0];
+      if (t.length <= 200) throw err;
+      console.warn('embedding: teks terlalu panjang, dipotong', t.length);
+      return run([t.slice(0, Math.floor(t.length * 0.6))]);
+    }
   }
+
+  let batch = [];
+  let chars = 0;
+  for (const t of texts) {
+    if (batch.length && (batch.length >= MAX_ITEMS || chars + t.length > MAX_CHARS)) {
+      vectors.push(...(await run(batch)));
+      batch = [];
+      chars = 0;
+    }
+    batch.push(t);
+    chars += t.length;
+  }
+  if (batch.length) vectors.push(...(await run(batch)));
   return vectors;
 }
 
@@ -277,6 +323,41 @@ function redactEmails(text) {
 
 // ================== CHAT (LLM via env.AI) ==================
 // Body: { messages: [{ role: 'system'|'user'|'assistant', content: string }] }
+// ================== MODEL HELPERS ==================
+// Ambil teks jawaban dari berbagai bentuk output Workers AI (sea-lion memakai
+// format OpenAI: choices[0].message.content). Buang blok <think> bila ada.
+function aiText(r) {
+  const t =
+    (r && typeof r.response === 'string' && r.response) ||
+    (r && r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) ||
+    (r && typeof r.text === 'string' && r.text) ||
+    '';
+  return String(t).replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+}
+
+// Urutkan ulang kandidat hasil vektor dengan cross-encoder, ambil `keep` teratas.
+// Gagal -> kembali ke urutan skor vektor.
+async function rerank(env, query, results, keep) {
+  const docs = results.filter((r) => r.metadata && r.metadata.text);
+  if (docs.length <= 1) return docs.slice(0, keep);
+  try {
+    const out = await env.AI.run(RERANK_MODEL, {
+      query,
+      // teks dipotong hanya untuk penilaian; konteks LLM tetap teks penuh
+      contexts: docs.map((r) => ({ text: String(r.metadata.text).slice(0, 2000) })),
+      top_k: keep,
+    });
+    const ranked = ((out && out.response) || [])
+      .filter((x) => Number.isInteger(x.id) && docs[x.id])
+      .sort((a, b) => b.score - a.score)
+      .map((x) => ({ ...docs[x.id], rerankScore: x.score }));
+    return ranked.length ? ranked.slice(0, keep) : docs.slice(0, keep);
+  } catch (err) {
+    console.warn('rerank gagal, pakai urutan vektor:', err && err.message);
+    return docs.slice(0, keep);
+  }
+}
+
 // Worker menjalankan retrieval + generation, mengembalikan { text }.
 async function handleChat(request, env) {
   const body = await request.json().catch(() => null);
@@ -290,14 +371,21 @@ async function handleChat(request, env) {
 
   let context = '';
   if (question.trim()) {
-    const res = await search(env, question, 5);
-    context = res.results
+    const res = await search(env, question, RERANK_CANDIDATES);
+    const top = await rerank(env, question, res.results, 5);
+    context = top
       .map((m, i) => `[${i + 1}] ${m.metadata?.text || ''}`)
       .join('\n\n')
       .slice(0, 6000);
   }
 
   const systemPrompt = `Kamu adalah asisten data Kuttab Al-Fatih Bogor (POSKU) yang menjawab dengan rapi dan profesional.
+
+FAKTA INTI (selalu benar, utamakan di atas hasil pencarian):
+- POSKU = Persatuan Orang tua Santri Kuttab Al Fatih (POSKU Al Fatih). JANGAN pernah mengartikan singkatan POSKU dengan cara lain.
+- POSKU adalah lembaga informal yang mengkoordinir Orang Tua Santri (OTS) Kuttab Al Fatih (KAF) Bogor dalam berbagai aktivitas yang mendukung kegiatan belajar mengajar (KBM) santri.
+- Fungsi POSKU: komunikasi (jembatan OTS–manajemen Kuttab), pendayagunaan potensi OTS, serta sharing & inspirasi antar OTS.
+- Situs resmi: poskubogor.com (detail di halaman /tentang).
 
 Kamu menjawab pertanyaan tentang:
 1) Data santri (tahun ajaran 2025/2026 dan 2026/2027): nama santri, kelas, guru, ayah/bunda, saudara.
@@ -376,19 +464,16 @@ Contoh format yang benar:
   // saring pesan ke role user/assistant saja (system kita set sendiri)
   const history = body.messages
     .filter((m) => m.role === 'user' || m.role === 'assistant')
-    .map((m) => ({ role: m.role, content: String(m.content ?? '') }))
-    .slice(-10);
+    .slice(-10)
+    .map((m) => ({ role: m.role, content: String(m.content ?? '').slice(0, 1000) }));
 
   const messages = [{ role: 'system', content: systemPrompt }, ...history];
 
   const aiResp = await env.AI.run(CHAT_MODEL, {
     messages,
-    max_tokens: 8192,
+    max_tokens: 4096,
   });
-  let text =
-    (aiResp && typeof aiResp.response === 'string' && aiResp.response) ||
-    (aiResp && typeof aiResp.text === 'string' && aiResp.text) ||
-    '';
+  let text = aiText(aiResp);
 
   // Normalisasi deterministik di sisi worker agar link wa.me selalu valid.
   text = normalizeWhatsAppMarkdown(text);
