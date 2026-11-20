@@ -54,13 +54,33 @@ export function isUpcoming(start, today, graceDays = 0) {
   return jakartaToday(start) >= floor;
 }
 
+const MONTHS = [
+  'januari',
+  'februari',
+  'maret',
+  'april',
+  'mei',
+  'juni',
+  'juli',
+  'agustus',
+  'september',
+  'oktober',
+  'november',
+  'desember',
+];
+const MONTH_RE = new RegExp(`\\b(${MONTHS.join('|')})\\b(?:\\s+(\\d{4}))?`);
+
+// Kata/frasa waktu: relatif ("bulan depan"), nama bulan, atau "tanggal 5".
+const TIME_RE =
+  /(akan datang|mendatang|terdekat|besok|lusa|hari ini|minggu ini|pekan ini|minggu depan|pekan depan|bulan ini|bulan depan|tahun ini|tanggal \d)/;
+
 // Pertanyaan yang menanyakan jadwal/acara/libur (bukan kurikulum/materi).
 export function isCalendarIntent(question) {
   const q = String(question ?? '').toLowerCase();
   const strongCalendar = /(acara|agenda|jadwal|kalender|libur)/.test(q);
   const activityFuture =
     /(kegiatan|acara|kajian|program)/.test(q) &&
-    /(akan datang|mendatang|terdekat|besok|minggu ini|bulan ini|bulan depan|tahun ini)/.test(q);
+    (TIME_RE.test(q) || MONTH_RE.test(q));
   const programRutin = /program rutin/.test(q);
   const asksWhen = /\bkapan\b/.test(q) && /(kegiatan|kajian|acara|libur|program)/.test(q);
   const asksCurriculum = /(kurikulum|materi|modul|adab|hafalan|metode|pelajaran)/.test(q);
@@ -81,6 +101,9 @@ export function calendarWindow(question, today) {
   if (/(minggu ini|pekan ini)/.test(q)) {
     return { from: today, to: day(6) };
   }
+  if (/(minggu depan|pekan depan)/.test(q)) {
+    return { from: day(7), to: day(13) };
+  }
 
   const [y, m] = today.split('-').map(Number);
   const pad = (n) => String(n).padStart(2, '0');
@@ -93,6 +116,14 @@ export function calendarWindow(question, today) {
   }
   if (/bulan ini/.test(q)) {
     return { from: `${y}-${pad(m)}-01`, to: `${y}-${pad(m)}-${pad(daysIn(y, m))}` };
+  }
+  // Nama bulan: tahun eksplisit bila ada; bila tidak, kemunculan berikutnya
+  // (bulan yang sudah lewat tahun ini -> tahun depan).
+  const named = q.match(MONTH_RE);
+  if (named) {
+    const nm = MONTHS.indexOf(named[1]) + 1;
+    const ny = named[2] ? Number(named[2]) : nm < m ? y + 1 : y;
+    return { from: `${ny}-${pad(nm)}-01`, to: `${ny}-${pad(nm)}-${pad(daysIn(ny, nm))}` };
   }
   return null;
 }

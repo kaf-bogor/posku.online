@@ -55,6 +55,10 @@ describe('isCalendarIntent', () => {
     'kapan libur semester?',
     'program rutin POSKU apa?',
     'kegiatan yg akan datang',
+    'Kegiatan POSKU bulan Desember apa saja?',
+    'kajian Januari 2027',
+    'kegiatan minggu depan apa?',
+    'Ada kegiatan tanggal 5?',
   ])('true for %s', (q) => {
     expect(isCalendarIntent(q)).toBe(true);
   });
@@ -63,12 +67,31 @@ describe('isCalendarIntent', () => {
     'Apa isi Modul Kuttab & Madrasah?',
     'Materi apa saja yang diajarkan di Kuttab?',
     'Apa itu kurikulum nubuwwah?',
+    'Materi bulan Desember apa?',
+    'Kegiatan belajar di Kuttab seperti apa?',
   ])('false for %s', (q) => {
     expect(isCalendarIntent(q)).toBe(false);
   });
 });
 
 describe('calendarWindow / withinWindow', () => {
+  it.each([
+    ['Kegiatan POSKU bulan Desember apa saja?', '2026-11-20', '2026-12-01', '2026-12-31'],
+    ['acara November', '2026-11-20', '2026-11-01', '2026-11-30'],
+    ['kajian Januari', '2026-11-20', '2027-01-01', '2027-01-31'],
+    ['agenda Desember 2027', '2026-11-20', '2027-12-01', '2027-12-31'],
+    ['jadwal Februari', '2026-11-20', '2027-02-01', '2027-02-28'],
+  ])('scopes month name: %s', (q, today, from, to) => {
+    expect(calendarWindow(q, today)).toEqual({ from, to });
+  });
+
+  it('scopes next week', () => {
+    expect(calendarWindow('kegiatan minggu depan', '2026-11-20')).toEqual({
+      from: '2026-11-27',
+      to: '2026-12-03',
+    });
+  });
+
   it('scopes to this month', () => {
     expect(calendarWindow('kajian bulan ini', '2026-11-20')).toEqual({
       from: '2026-11-01',
