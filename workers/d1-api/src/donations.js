@@ -15,6 +15,7 @@
 
 import { requireAdmin } from './auth';
 import { json } from './json';
+import { notifyPush, plainText } from './push';
 
 function genId() {
   const abc =
@@ -170,7 +171,7 @@ async function getOne(env, idOrSlug) {
   return campaign ? json(campaign) : json({ error: 'Not found' }, 404);
 }
 
-async function create(env, body, user) {
+async function create(env, ctx, body, user) {
   const title = String(body.title ?? '').trim();
   if (!title) return json({ error: 'title wajib diisi' }, 400);
 
@@ -225,6 +226,20 @@ async function create(env, body, user) {
   ]);
 
   const campaign = await getCampaign(env, id);
+
+  if (body.is_active || body.published) {
+    notifyPush(env, ctx, {
+      type: 'donation',
+      title,
+      body:
+        plainText(body.summary, 140) || 'Program amal baru telah dibuka.',
+      url: `/amal/${body.slug || id}`,
+      entityId: id,
+      createdBy: user?.name || user?.email,
+      published: true,
+    });
+  }
+
   return json(campaign, 201);
 }
 
@@ -423,7 +438,7 @@ async function reorder(env, body) {
 }
 
 // ---------- router ----------
-export async function handleDonations(request, env, url) {
+export async function handleDonations(request, env, url, ctx) {
   const path = url.pathname;
   const idMatch = path.match(/^\/api\/donations\/([^/]+)\/donors$/);
   const singleMatch = path.match(/^\/api\/donations\/([^/]+)$/);
@@ -435,7 +450,7 @@ export async function handleDonations(request, env, url) {
         const guard = await requireAdmin(request, env);
         if (guard.error) return guard.error;
         const body = await request.json();
-        return await create(env, body, guard.user);
+        return await create(env, ctx, body, guard.user);
       }
       return json({ error: 'Method not allowed' }, 405);
     }

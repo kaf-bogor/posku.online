@@ -29,6 +29,7 @@
   "dependencies": {
     "@ai-sdk/google": "^3.0.79",
     "@ai-sdk/react": "^3.0.193",
+    "@block65/webcrypto-web-push": "^2.0.0",
     "@canvasjs/react-charts": "^1.0.2",
     "@chakra-ui/icons": "^2.1.1",
     "@chakra-ui/next-js": "^2.2.0",

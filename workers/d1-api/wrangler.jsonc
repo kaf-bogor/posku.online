@@ -3,6 +3,9 @@
   "name": "posku-d1",
   "main": "src/index.js",
   "compatibility_date": "2025-08-01",
+  "vars": {
+    "PUSH_WEBHOOK_URL": "https://poskubogor.com"
+  },
   "d1_databases": [
     {
       "binding": "DB",

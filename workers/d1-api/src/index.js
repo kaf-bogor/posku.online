@@ -41,13 +41,13 @@ export default {
         return await handleKelas(request, env, url);
       }
       if (path.startsWith('/api/news') || path.startsWith('/api/events') || path.startsWith('/api/podcasts')) {
-        return await handleContent(request, env, url);
+        return await handleContent(request, env, url, ctx);
       }
       if (path.startsWith('/api/quizzes')) {
         return await handleQuizzes(request, env, url);
       }
       if (path.startsWith('/api/donations')) {
-        return await handleDonations(request, env, url);
+        return await handleDonations(request, env, url, ctx);
       }
       if (path === '/api/health') {
         return json({ ok: true, time: new Date().toISOString() });

@@ -9,6 +9,7 @@
 
 import { requireAdmin } from './auth';
 import { json } from './json';
+import { notifyPush, plainText } from './push';
 
 const parseArr = (s) => {
   try {
@@ -170,7 +171,7 @@ function activity(env) {
   };
 }
 
-async function createItem(env, kind, body, user) {
+async function createItem(env, ctx, kind, body, user) {
   const title = String(body.title ?? '').trim();
   if (!title) return json({ error: `${kind} title wajib diisi` }, 400);
 
@@ -218,6 +219,21 @@ async function createItem(env, kind, body, user) {
     `Menambahkan ${kind === 'news' ? 'berita' : 'acara'} ${title}`,
     user
   ).run();
+
+  const published =
+    kind === 'news' ? Boolean(body.isPublished) : Boolean(body.isActive);
+  if (published) {
+    const path = kind === 'news' ? 'news' : 'events';
+    notifyPush(env, ctx, {
+      type: kind === 'news' ? 'news' : 'event',
+      title,
+      body: plainText(body.summary, 140),
+      url: `/${path}/${body.slug || id}`,
+      entityId: id,
+      createdBy: user?.name || user?.email,
+      published: true,
+    });
+  }
 
   const row = await (kind === 'news' ? resolveNews : resolveEvent)(env, id);
   return json(kind === 'news' ? newsRow(row) : eventRow(row), 201);
@@ -312,7 +328,7 @@ async function listNewsletters(env) {
   return json({ data: results.map(newsletterRow), count: results.length });
 }
 
-async function createNewsletter(env, body) {
+async function createNewsletter(env, ctx, body) {
   const title = String(body.title ?? '').trim();
   if (!title) return json({ error: 'title wajib diisi' }, 400);
   const id = genId();
@@ -322,6 +338,16 @@ async function createNewsletter(env, body) {
   )
     .bind(id, title, body.order ?? 0, body.image_url ?? null, body.document_url ?? null)
     .run();
+
+  notifyPush(env, ctx, {
+    type: 'newsletter',
+    title,
+    body: 'Buletin terbaru telah diterbitkan.',
+    url: '/newsletter',
+    entityId: id,
+    published: true,
+  });
+
   return json(newsletterRow({ id, sort_order: body.order ?? 0, title, image_url: body.image_url ?? null, document_url: body.document_url ?? null }), 201);
 }
 
@@ -347,7 +373,7 @@ async function removeNewsletter(env, id) {
 }
 
 // ---------- router ----------
-export async function handleContent(request, env, url) {
+export async function handleContent(request, env, url, ctx) {
   const path = url.pathname;
   try {
     const newsletterList = path === '/api/newsletters' || path === '/api/newsletters/';
@@ -357,7 +383,7 @@ export async function handleContent(request, env, url) {
     if (newsletterList && request.method === 'POST') {
       const guard = await requireAdmin(request, env);
       if (guard.error) return guard.error;
-      return await createNewsletter(env, await request.json());
+      return await createNewsletter(env, ctx, await request.json());
     }
     if (newsletterMatch && (request.method === 'PUT' || request.method === 'PATCH')) {
       const guard = await requireAdmin(request, env);
@@ -379,12 +405,12 @@ export async function handleContent(request, env, url) {
     if (newsList && request.method === 'POST') {
       const guard = await requireAdmin(request, env);
       if (guard.error) return guard.error;
-      return await createItem(env, 'news', await request.json(), guard.user);
+      return await createItem(env, ctx, 'news', await request.json(), guard.user);
     }
     if (eventList && request.method === 'POST') {
       const guard = await requireAdmin(request, env);
       if (guard.error) return guard.error;
-      return await createItem(env, 'events', await request.json(), guard.user);
+      return await createItem(env, ctx, 'events', await request.json(), guard.user);
     }
     if (newsMatch && (request.method === 'PUT' || request.method === 'PATCH')) {
       const guard = await requireAdmin(request, env);
