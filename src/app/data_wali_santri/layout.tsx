@@ -8,14 +8,11 @@ import {
   Heading,
   Text,
   VStack,
-  HStack,
-  Avatar,
   Spinner,
   Card,
   CardBody,
   useColorModeValue,
   useToast,
-  Flex,
   Stack,
 } from '@chakra-ui/react';
 import type { ReactNode } from 'react';
@@ -36,7 +33,6 @@ export default function DataWaliSantriLayout({
 
   const cardBg = useColorModeValue('white', 'gray.700');
   const borderColor = useColorModeValue('gray.200', 'gray.600');
-  const profileBg = useColorModeValue('gray.50', 'gray.750');
   const mutedTextColor = useColorModeValue('gray.600', 'gray.400');
   const accentColor = useColorModeValue('blue.500', 'blue.300');
   const iconBg = useColorModeValue('blue.50', 'blue.900');
@@ -187,49 +183,5 @@ export default function DataWaliSantriLayout({
     );
   }
 
-  // Render the children with a top profile status bar if authenticated
-  return (
-    <Box maxW="6xl" mx="auto" px={{ base: 4, sm: 6 }} py={4}>
-      <Flex
-        justify="space-between"
-        align="center"
-        bg={profileBg}
-        p={3}
-        px={4}
-        borderRadius="xl"
-        border="1px solid"
-        borderColor={borderColor}
-        mb={6}
-        shadow="sm"
-      >
-        <HStack spacing={3}>
-          <Avatar
-            size="sm"
-            name={user.displayName || ''}
-            src={user.photoURL || undefined}
-          />
-          <VStack align="start" spacing={0}>
-            <Text fontSize="xs" fontWeight="bold" noOfLines={1}>
-              {user.displayName || user.email}
-            </Text>
-            <Text fontSize="10px" color="gray.500" noOfLines={1}>
-              {user.email}
-            </Text>
-          </VStack>
-        </HStack>
-        <Button
-          size="xs"
-          colorScheme="red"
-          variant="ghost"
-          leftIcon={<FiLogOut />}
-          onClick={logout}
-          borderRadius="lg"
-        >
-          Keluar
-        </Button>
-      </Flex>
-
-      {children}
-    </Box>
-  );
+  return <Box py={4}>{children}</Box>;
 }

@@ -27,7 +27,9 @@ import {
 import { useContext, useEffect, useMemo, useState } from 'react';
 
 import DataChatBox from '~/app/components/DataChatBox';
+import KelasOrgChart from '~/app/data_santri/components/KelasOrgChart';
 import { AppContext } from '~/lib/context/app';
+import { useHistoryOverlay } from '~/lib/context/backNavigation';
 import { useTahunAjaran } from '~/lib/hooks/useTahunAjaran';
 
 interface Teacher {
@@ -227,6 +229,14 @@ export default function DataSantriTA20262027Page() {
     student: Student;
     className: string;
   } | null>(null);
+  const [isOrgOpen, setIsOrgOpen] = useState(false);
+
+  const closeDetailModal = useHistoryOverlay(Boolean(selected), (open) => {
+    if (!open) setSelected(null);
+  });
+  const closeOrgModal = useHistoryOverlay(isOrgOpen, (open) => {
+    setIsOrgOpen(open);
+  });
 
   function handleSearch(e: React.ChangeEvent<HTMLInputElement>) {
     setSearch(e.target.value);
@@ -250,10 +260,6 @@ export default function DataSantriTA20262027Page() {
     const classData = classes.find((c) => c.name === cls);
     const student = classData?.students.find((s) => s.name === studentName);
     if (student) setSelected({ student, className: cls });
-  }
-
-  function handleCloseDetailModal() {
-    setSelected(null);
   }
 
   const filtered = useMemo(() => {
@@ -323,13 +329,7 @@ export default function DataSantriTA20262027Page() {
 
   return (
     <>
-      <Box
-        maxW="4xl"
-        mx="auto"
-        px={{ base: 2, sm: 4, lg: 6 }}
-        py={{ base: 4, sm: 6, lg: 8 }}
-        mb={10}
-      >
+      <Box py={{ base: 4, sm: 6, lg: 8 }} mb={10}>
         <Box
           bg={bgColor}
           p={{ base: 4, sm: 6, lg: 8 }}
@@ -352,13 +352,23 @@ export default function DataSantriTA20262027Page() {
                 Kuttab Al-Fatih Bogor
               </Heading>
               <Text fontSize="lg" color="gray.500">
-                TA. 2026-2027, Total Santri:{' '}
+                TA. 2026-2027, {classes.length} Kelas, Total Santri:{' '}
                 <Text as="span" fontWeight="bold">
                   {totalSantri}
                 </Text>
               </Text>
             </VStack>
             <HStack spacing={2} flexShrink={0}>
+              <Button
+                size="md"
+                colorScheme="purple"
+                borderRadius="lg"
+                px={4}
+                fontSize="sm"
+                onClick={() => setIsOrgOpen(true)}
+              >
+                Bagan Kelas
+              </Button>
               <Box
                 as="button"
                 type="button"
@@ -599,7 +609,7 @@ export default function DataSantriTA20262027Page() {
       {/* Student detail modal */}
       <Modal
         isOpen={!!selected}
-        onClose={handleCloseDetailModal}
+        onClose={closeDetailModal}
         isCentered
         size="md"
       >
@@ -678,6 +688,27 @@ export default function DataSantriTA20262027Page() {
                   </>
                 )}
             </VStack>
+          </ModalBody>
+        </ModalContent>
+      </Modal>
+
+      <Modal
+        isOpen={isOrgOpen}
+        onClose={closeOrgModal}
+        size="6xl"
+        isCentered
+        scrollBehavior="inside"
+      >
+        <ModalOverlay />
+        <ModalContent bg={modalBg} maxW={{ base: '95vw', lg: '6xl' }}>
+          <ModalHeader pb={2}>
+            <Text fontSize="lg" fontWeight="bold" color={headingColor}>
+              Bagan Kelas &amp; Pengajar — TA 2026/2027
+            </Text>
+          </ModalHeader>
+          <ModalCloseButton />
+          <ModalBody pb={6}>
+            <KelasOrgChart classes={classes} tahunAjaran="2026/2027" />
           </ModalBody>
         </ModalContent>
       </Modal>
