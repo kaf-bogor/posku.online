@@ -1,5 +1,12 @@
 import { convertToModelMessages, type UIMessage } from 'ai';
 
+import {
+  MAX_MESSAGE_CHARS,
+  MAX_MESSAGES,
+  chatWorkerHeaders,
+  requireSiteGate,
+} from '~/lib/auth/chatGate';
+
 export const maxDuration = 60;
 
 const RAG_DOCS_URL =
@@ -19,7 +26,19 @@ function uiToSimple(messages: UIMessage[]): SimpleMessage[] {
 }
 
 export async function POST(req: Request) {
-  const { messages } = (await req.json()) as { messages: UIMessage[] };
+  // Hanya pengunjung yang sudah lolos gerbang Turnstile.
+  if (!(await requireSiteGate())) {
+    return new Response('Unauthorized', { status: 403 });
+  }
+
+  let messages: UIMessage[];
+  try {
+    const body = (await req.json()) as { messages?: unknown };
+    if (!Array.isArray(body.messages)) throw new Error('bad body');
+    messages = (body.messages as UIMessage[]).slice(-MAX_MESSAGES);
+  } catch {
+    return new Response('Bad Request', { status: 400 });
+  }
 
   const modelMessages = await convertToModelMessages(messages);
 
@@ -32,14 +51,17 @@ export async function POST(req: Request) {
         .map((p) => (p.type === 'text' ? p.text : ''))
         .join(' ');
     }
-    return { role: m.role === 'user' ? 'user' : 'assistant', content };
+    return {
+      role: m.role === 'user' ? 'user' : 'assistant',
+      content: content.slice(0, MAX_MESSAGE_CHARS),
+    };
   });
 
   let text = '';
   try {
     const res = await fetch(`${RAG_DOCS_URL}/api/chat`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: chatWorkerHeaders(),
       body: JSON.stringify({ messages: simple }),
     });
     if (!res.ok) throw new Error(`Worker error: ${res.status}`);

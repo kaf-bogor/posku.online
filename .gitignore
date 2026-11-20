@@ -63,3 +63,6 @@ d1/rag_docs_data.sql
 
 # File generated oleh vinext build
 /next-env.d.ts
+
+# wrangler local secrets
+.dev.vars
