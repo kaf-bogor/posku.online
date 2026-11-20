@@ -68,6 +68,41 @@ export function isCalendarIntent(question) {
   return strongCalendar || activityFuture || programRutin || asksWhen;
 }
 
+// Rentang tanggal yang diminta user ("bulan ini", "minggu ini", "besok").
+// null = tidak menyebut rentang -> semua entri mendatang.
+export function calendarWindow(question, today) {
+  const q = String(question ?? '').toLowerCase();
+  const day = (offset) =>
+    jakartaToday(new Date(Date.parse(`${today}T00:00:00+07:00`) + offset * DAY_MS));
+
+  if (/\bbesok\b/.test(q)) {
+    return { from: day(1), to: day(1) };
+  }
+  if (/(minggu ini|pekan ini)/.test(q)) {
+    return { from: today, to: day(6) };
+  }
+
+  const [y, m] = today.split('-').map(Number);
+  const pad = (n) => String(n).padStart(2, '0');
+  const daysIn = (year, month) => new Date(Date.UTC(year, month, 0)).getUTCDate();
+
+  if (/bulan depan/.test(q)) {
+    const ny = m === 12 ? y + 1 : y;
+    const nm = m === 12 ? 1 : m + 1;
+    return { from: `${ny}-${pad(nm)}-01`, to: `${ny}-${pad(nm)}-${pad(daysIn(ny, nm))}` };
+  }
+  if (/bulan ini/.test(q)) {
+    return { from: `${y}-${pad(m)}-01`, to: `${y}-${pad(m)}-${pad(daysIn(y, m))}` };
+  }
+  return null;
+}
+
+// Batasi entri kalender ke rentang yang diminta (bila ada).
+export function withinWindow(entries, win) {
+  if (!win) return entries;
+  return entries.filter((e) => e.start && e.start >= win.from && e.start <= win.to);
+}
+
 // Susun konteks kalender: entri bertanggal (urut naik, maks `max`) + program rutin.
 export function formatCalendarContext(entries, today, max = 15) {
   const list = Array.isArray(entries) ? entries.filter((e) => e && e.title) : [];

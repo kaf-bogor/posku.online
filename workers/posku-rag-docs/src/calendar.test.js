@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  calendarWindow,
   formatCalendarContext,
   isCalendarIntent,
   isUpcoming,
   jakartaToday,
   parseStart,
   stripHtml,
+  withinWindow,
 } from './calendar.js';
 
 describe('stripHtml', () => {
@@ -63,6 +65,43 @@ describe('isCalendarIntent', () => {
     'Apa itu kurikulum nubuwwah?',
   ])('false for %s', (q) => {
     expect(isCalendarIntent(q)).toBe(false);
+  });
+});
+
+describe('calendarWindow / withinWindow', () => {
+  it('scopes to this month', () => {
+    expect(calendarWindow('kajian bulan ini', '2026-11-20')).toEqual({
+      from: '2026-11-01',
+      to: '2026-11-30',
+    });
+  });
+
+  it('rolls over the year for next month', () => {
+    expect(calendarWindow('agenda bulan depan', '2026-12-15')).toEqual({
+      from: '2027-01-01',
+      to: '2027-01-31',
+    });
+  });
+
+  it('scopes this week and tomorrow', () => {
+    expect(calendarWindow('jadwal minggu ini', '2026-11-20')).toEqual({
+      from: '2026-11-20',
+      to: '2026-11-26',
+    });
+    expect(calendarWindow('acara besok', '2026-11-20')).toEqual({
+      from: '2026-11-21',
+      to: '2026-11-21',
+    });
+  });
+
+  it('returns null when no window is mentioned', () => {
+    expect(calendarWindow('kegiatan yg akan datang', '2026-11-20')).toBeNull();
+  });
+
+  it('filters entries to the window', () => {
+    const win = calendarWindow('bulan ini', '2026-11-20');
+    const out = withinWindow([{ start: '2026-11-21' }, { start: '2026-12-05' }], win);
+    expect(out.map((e) => e.start)).toEqual(['2026-11-21']);
   });
 });
 

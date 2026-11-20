@@ -28,6 +28,8 @@ import {
   jakartaToday,
   parseStart,
   stripHtml,
+  calendarWindow,
+  withinWindow,
 } from './calendar.js';
 
 function json(data, status = 200, extra = {}) {
@@ -611,9 +613,14 @@ async function handleChat(request, env) {
   if (question.trim() && isCalendarIntent(question)) {
     try {
       const entries = await getCalendarEntries(env);
-      const calendarContext = formatCalendarContext(entries, today, 15);
+      const win = calendarWindow(question, today);
+      const scoped = withinWindow(entries, win);
+      const calendarContext = formatCalendarContext(scoped, today, 15);
       if (calendarContext) {
         context = calendarContext;
+        calendarOnly = true;
+      } else if (win) {
+        context = `Tidak ada kegiatan/libur terjadwal pada rentang ${win.from} sampai ${win.to} (WIB).`;
         calendarOnly = true;
       }
     } catch {
@@ -648,6 +655,7 @@ ATURAN WAKTU (WAJIB):
 ${calendarOnly
   ? `- Daftar di atas SUDAH difilter: hanya kegiatan/libur dengan tanggal >= ${today} (WIB), urut dari yang terdekat.
 - Tampilkan paling banyak 10 entri terdekat saja, ringkas, satu baris per entri: tanggal + label (Kegiatan/Libur) + nama.
+- Jika pertanyaan menyebut rentang waktu ("bulan ini", "bulan depan", "minggu ini", "besok"), jawab HANYA entri di dalam rentang itu; jangan tambahkan bulan lain.
 - Jawab "akan datang" HANYA dari daftar tersebut. JANGAN menyebut acara bertanggal sebelum ${today}, walau ada di riwayat percakapan.
 - Jika user minta "kegiatan", utamakan label Kegiatan; kelompokkan "Hari libur" secara terpisah bila ada.`
   : `- Hari ini ${today} (WIB). Jika menyebut "akan datang"/"terdekat", hanya gunakan entri bertanggal >= ${today}.
