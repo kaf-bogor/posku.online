@@ -171,12 +171,19 @@ export default function PwaNudge() {
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('focus', onVisible);
 
-    const timer = setTimeout(() => {
-      maybeShow();
-    }, 1200);
+    // Jangan menutupi layar pertama: tampil setelah pengunjung menggulir
+    // minimal satu layar (sudah terlibat), bukan langsung saat halaman dimuat.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onEngaged = () => {
+      if (window.scrollY < window.innerHeight) return;
+      window.removeEventListener('scroll', onEngaged);
+      timer = setTimeout(maybeShow, 1200);
+    };
+    window.addEventListener('scroll', onEngaged, { passive: true });
 
     return () => {
-      clearTimeout(timer);
+      if (timer) clearTimeout(timer);
+      window.removeEventListener('scroll', onEngaged);
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
       window.removeEventListener('appinstalled', onInstalled);
       document.removeEventListener('visibilitychange', onVisible);
