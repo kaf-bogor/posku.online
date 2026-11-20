@@ -35,6 +35,10 @@ import OnlineNow from '~/lib/components/OnlineNow';
 import SectionHeader from '~/lib/components/SectionHeader';
 import { AppContext } from '~/lib/context/app';
 import { storageUrl } from '~/lib/context/baseUrl';
+import {
+  POSKU_SUGGESTION_POOL,
+  mixSuggestions,
+} from '~/lib/data/chatSuggestions';
 import rawKalender from '~/lib/data/kalender_posku.json';
 import useAuth from '~/lib/hooks/useAuth';
 import { listEvents, listNews } from '~/lib/services/contentService';
@@ -376,6 +380,27 @@ const Home = () => {
     return { data, upcoming };
   }, [today]);
 
+  // Saran TanyaPOSKU: urutan tetap saat render server, lalu diacak di klien
+  // + 1–2 pertanyaan dinamis dari agenda/acara terdekat.
+  const [chatSuggestions, setChatSuggestions] = useState<string[]>(() =>
+    mixSuggestions(POSKU_SUGGESTION_POOL, [], false)
+  );
+  useEffect(() => {
+    if (!today) return;
+    const dynamic: string[] = [];
+    const nextAgenda = kalender.upcoming[0];
+    if (nextAgenda)
+      dynamic.push(`Kapan ${nextAgenda.name} dan apa kegiatannya?`);
+    const nextEvent = eventItems
+      .filter((e) => new Date(e.startDate).getTime() >= today.getTime())
+      .sort(
+        (a, b) =>
+          new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
+      )[0];
+    if (nextEvent) dynamic.push(`Apa detail acara ${nextEvent.title}?`);
+    setChatSuggestions(mixSuggestions(POSKU_SUGGESTION_POOL, dynamic));
+  }, [today, kalender.upcoming, eventItems]);
+
   return (
     <VStack spacing={6} align="stretch" w="100%">
       <HeroSection />
@@ -478,17 +503,7 @@ const Home = () => {
           'Merangkum dari modul & kalender...',
           'Menyusun jawaban...',
         ]}
-        suggestions={[
-          'Apa itu POSKU dan apa tujuannya?',
-          'Apa isi Modul Kuttab & Madrasah?',
-          'Apa perbedaan Kuttab dan Madrasah?',
-          'Materi apa saja yang diajarkan di Kuttab?',
-          'Kegiatan POSKU apa yang akan datang?',
-          'Apa saja program rutin POSKU?',
-          'Berita terbaru POSKU apa?',
-          'Episode podcast POSKU apa saja?',
-          'Modul atau kuis belajar apa yang tersedia?',
-        ]}
+        suggestions={chatSuggestions}
       />
     </VStack>
   );
