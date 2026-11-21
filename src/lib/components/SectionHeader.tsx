@@ -23,7 +23,7 @@ const SectionHeader = ({
   viewAllLink,
   viewAllText = 'Lihat semua',
 }: SectionHeaderProps) => {
-  const iconBg = useColorModeValue('gray.100', 'gray.700');
+  const iconBg = useColorModeValue('brand.50', 'whiteAlpha.100');
   const iconColor = useColorModeValue('brand.600', 'brand.200');
   const titleColor = useColorModeValue('gray.800', 'gray.50');
   const linkColor = useColorModeValue('brand.600', 'brand.200');

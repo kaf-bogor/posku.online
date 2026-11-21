@@ -13,8 +13,8 @@ import { storageUrl } from '~/lib/context/baseUrl';
 
 const HeroSection = () => {
   const bgGradient = useColorModeValue(
-    'linear(to-br, brand.50, blue.50, green.50)',
-    'linear(to-br, brand.900, blue.900, gray.800)'
+    'linear(to-br, brand.50, white)',
+    'linear(to-br, bark.800, gray.800)'
   );
   const titleColor = useColorModeValue('gray.800', 'white');
   const textColor = useColorModeValue('gray.700', 'gray.300');
@@ -34,7 +34,7 @@ const HeroSection = () => {
       <Box
         position="absolute"
         top="-72px"
-        right="-46px"
+        right="-150px"
         w="210px"
         h="250px"
         border="1px solid"
@@ -51,7 +51,7 @@ const HeroSection = () => {
         w="120px"
         h="120px"
         borderRadius="full"
-        bg="blue.100"
+        bg="brand.100"
         opacity={0.35}
         pointerEvents="none"
       />

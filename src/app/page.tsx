@@ -47,6 +47,9 @@ import DataChatBox from './components/DataChatBox';
 import KalenderAgenda from './components/KalenderAgenda';
 import MainMenus from './components/MainMenus';
 
+// Garis/latar tipis di mode gelap (dipakai di beberapa daftar).
+const DARK_HAIRLINE = 'whiteAlpha.100';
+
 const LoadingSection = () => (
   <Center py={8}>
     <Spinner size="md" color="brand.500" thickness="3px" />
@@ -87,11 +90,15 @@ const NewsSection = ({
       (a, b) =>
         new Date(b.publishDate).getTime() - new Date(a.publishDate).getTime()
     )
-    .slice(0, 10);
+    .slice(0, 5);
   const cardBg = useColorModeValue('white', 'gray.800');
+  const rowHover = useColorModeValue('gray.50', 'whiteAlpha.50');
+  const rowRule = useColorModeValue('gray.100', DARK_HAIRLINE);
   const dateColor = useColorModeValue('gray.600', 'gray.300');
   const titleColor = useColorModeValue('gray.800', 'gray.50');
   const mutedColor = useColorModeValue('gray.400', 'gray.500');
+  const newsIconBg = useColorModeValue('brand.50', DARK_HAIRLINE);
+  const newsIconColor = useColorModeValue('brand.600', 'brand.300');
 
   return (
     <Box>
@@ -103,18 +110,24 @@ const NewsSection = ({
       />
       {loading && <LoadingSection />}
       {!loading && publishedNews.length > 0 && (
-        <VStack spacing={2.5} align="stretch">
+        <VStack
+          spacing={0}
+          align="stretch"
+          bg={cardBg}
+          borderRadius="card"
+          boxShadow="soft"
+          overflow="hidden"
+          sx={{ '& > a + a': { borderTop: '1px solid', borderColor: rowRule } }}
+        >
           {publishedNews.map((news) => (
             <Box
               as={Link}
               href={contentDetailHref('/news', news.slug)}
               key={news.id}
-              bg={cardBg}
-              borderRadius="card"
-              boxShadow="soft"
-              p={3.5}
-              transition="box-shadow 160ms ease, transform 160ms ease"
-              _hover={{ boxShadow: 'card', transform: 'translateY(-1px)' }}
+              px={4}
+              py={3}
+              transition="background-color 160ms ease"
+              _hover={{ bg: rowHover }}
             >
               <HStack align="flex-start" spacing={3}>
                 <Flex
@@ -122,8 +135,8 @@ const NewsSection = ({
                   align="center"
                   justify="center"
                   borderRadius="lg"
-                  bg="blue.50"
-                  color="blue.500"
+                  bg={newsIconBg}
+                  color={newsIconColor}
                   flexShrink={0}
                 >
                   <Icon as={FaNewspaper} boxSize={4} />
@@ -183,10 +196,14 @@ const EventsSection = ({
       (a, b) =>
         new Date(b.startDate).getTime() - new Date(a.startDate).getTime()
     )
-    .slice(0, 10);
+    .slice(0, 5);
   const cardBg = useColorModeValue('white', 'gray.800');
+  const rowHover = useColorModeValue('gray.50', 'whiteAlpha.50');
+  const rowRule = useColorModeValue('gray.100', DARK_HAIRLINE);
   const dateColor = useColorModeValue('teal.600', 'teal.300');
-  const pastEventTextColor = useColorModeValue('gray.400', 'gray.500');
+  const pastEventTextColor = useColorModeValue('gray.500', 'gray.400');
+  const eventIconBg = useColorModeValue('teal.50', DARK_HAIRLINE);
+  const eventIconColor = useColorModeValue('teal.600', 'teal.300');
   const activeEventTextColor = useColorModeValue('gray.800', 'gray.50');
   const mutedColor = useColorModeValue('gray.400', 'gray.500');
 
@@ -200,7 +217,15 @@ const EventsSection = ({
       />
       {loading && <LoadingSection />}
       {!loading && activeEvents.length > 0 && (
-        <VStack spacing={2.5} align="stretch">
+        <VStack
+          spacing={0}
+          align="stretch"
+          bg={cardBg}
+          borderRadius="card"
+          boxShadow="soft"
+          overflow="hidden"
+          sx={{ '& > a + a': { borderTop: '1px solid', borderColor: rowRule } }}
+        >
           {activeEvents.map((event) => {
             const isEventPast = new Date(event.endDate) < new Date();
             const eventTextColor = isEventPast
@@ -212,13 +237,11 @@ const EventsSection = ({
                 as={Link}
                 href={contentDetailHref('/events', event.slug)}
                 key={event.id}
-                bg={cardBg}
-                borderRadius="card"
-                boxShadow="soft"
-                p={3.5}
+                px={4}
+                py={3}
                 color={eventTextColor}
-                transition="box-shadow 160ms ease, transform 160ms ease"
-                _hover={{ boxShadow: 'card', transform: 'translateY(-1px)' }}
+                transition="background-color 160ms ease"
+                _hover={{ bg: rowHover }}
               >
                 <HStack align="flex-start" spacing={3}>
                   <Flex
@@ -226,8 +249,8 @@ const EventsSection = ({
                     align="center"
                     justify="center"
                     borderRadius="lg"
-                    bg="teal.50"
-                    color="teal.600"
+                    bg={eventIconBg}
+                    color={eventIconColor}
                     flexShrink={0}
                   >
                     <Icon as={FaCalendarAlt} boxSize={3.5} />

@@ -16,15 +16,15 @@ const MainMenus = ({
 }) => {
   const cardBg = useColorModeValue('white', 'gray.800');
   const labelColor = useColorModeValue('gray.800', 'gray.100');
-  const iconBg = useColorModeValue('gray.100', 'gray.700');
-  const iconColor = useColorModeValue('gray.700', 'gray.200');
+  const iconBg = useColorModeValue('brand.50', 'whiteAlpha.100');
+  const iconColor = useColorModeValue('brand.600', 'brand.200');
   const hoverBg = useColorModeValue('brand.50', 'gray.700');
 
   return (
     <Grid
       as="nav"
       aria-label="Menu utama"
-      templateColumns="repeat(4, minmax(0, 1fr))"
+      templateColumns="repeat(3, minmax(0, 1fr))"
       gap={{ base: 2, sm: 3 }}
       w="100%"
     >
@@ -37,7 +37,7 @@ const MainMenus = ({
           align="center"
           justify="center"
           gap={1}
-          minH={{ base: '78px', sm: '104px' }}
+          minH={{ base: '92px', sm: '104px' }}
           px={1}
           py={1.5}
           bg={cardBg}
