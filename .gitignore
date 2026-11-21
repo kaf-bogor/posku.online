@@ -66,8 +66,3 @@ d1/rag_docs_data.sql
 
 # wrangler local secrets
 .dev.vars
-
-# taste-skill: profil Chrome, log & screenshot lokal
-.taste-skill/chrome-*
-.taste-skill/*.log
-shots/

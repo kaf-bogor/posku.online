@@ -90,13 +90,6 @@ const DEFAULT_SUGGESTIONS = [
 const SUGGESTION_PAGE_SIZE = 3;
 const SUGGESTION_ROTATE_MS = 8000;
 
-/** Event global untuk membuka chat dari luar komponen. */
-export const OPEN_CHAT_EVENT = 'posku:open-chat';
-
-export function openChat() {
-  window.dispatchEvent(new Event(OPEN_CHAT_EVENT));
-}
-
 /* ----------------------------- login gate ----------------------------- */
 
 function useChatLogin(requireLogin: boolean) {
@@ -193,13 +186,6 @@ export default function DataChatBox({
 
   const [input, setInput] = useState('');
   const [isOpen, setIsOpen] = useState(false);
-
-  // Tombol lain di halaman (mis. "Tanya POSKU" di beranda) membuka chat ini.
-  useEffect(() => {
-    const open = () => setIsOpen(true);
-    window.addEventListener(OPEN_CHAT_EVENT, open);
-    return () => window.removeEventListener(OPEN_CHAT_EVENT, open);
-  }, []);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [stepIdx, setStepIdx] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
