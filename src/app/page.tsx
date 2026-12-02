@@ -10,6 +10,11 @@ import {
   useColorModeValue,
   Flex,
   Icon,
+  Tabs,
+  TabList,
+  Tab,
+  TabPanels,
+  TabPanel,
 } from '@chakra-ui/react';
 import { format } from 'date-fns';
 import { id as localeID } from 'date-fns/locale';
@@ -27,7 +32,6 @@ import {
 } from 'react-icons/fa';
 import { FiHelpCircle } from 'react-icons/fi';
 
-import HeroSection from '~/lib/components/HeroSection';
 import OnlineNow from '~/lib/components/OnlineNow';
 import SectionHeader from '~/lib/components/SectionHeader';
 import { storageUrl } from '~/lib/context/baseUrl';
@@ -44,7 +48,7 @@ import type { KalenderData } from '~/lib/utils/kalender';
 import { upcomingEvents } from '~/lib/utils/kalender';
 
 import DataChatBox from './components/DataChatBox';
-import KalenderAgenda from './components/KalenderAgenda';
+import KalenderHomeTabs from './components/KalenderHomeTabs';
 import MainMenus from './components/MainMenus';
 
 // Garis/latar tipis di mode gelap (dipakai di beberapa daftar).
@@ -80,9 +84,11 @@ const EmptySection = ({ message }: { message: string }) => {
 const NewsSection = ({
   newsItems,
   loading,
+  embedded = false,
 }: {
   newsItems: NewsItem[];
   loading: boolean;
+  embedded?: boolean;
 }) => {
   const publishedNews = newsItems
     .filter((news) => news.isPublished)
@@ -102,12 +108,14 @@ const NewsSection = ({
 
   return (
     <Box>
-      <SectionHeader
-        title="Berita Terbaru"
-        icon={FaNewspaper}
-        viewAllLink="/news"
-        viewAllText="Lihat Semua Berita"
-      />
+      {!embedded && (
+        <SectionHeader
+          title="Berita Terbaru"
+          icon={FaNewspaper}
+          viewAllLink="/news"
+          viewAllText="Lihat Semua Berita"
+        />
+      )}
       {loading && <LoadingSection />}
       {!loading && publishedNews.length > 0 && (
         <VStack
@@ -186,9 +194,11 @@ const NewsSection = ({
 const EventsSection = ({
   eventItems,
   loading,
+  embedded = false,
 }: {
   eventItems: EventItem[];
   loading: boolean;
+  embedded?: boolean;
 }) => {
   const activeEvents = eventItems
     .filter((event) => event.isActive)
@@ -209,12 +219,14 @@ const EventsSection = ({
 
   return (
     <Box>
-      <SectionHeader
-        title="Acara & Kegiatan"
-        icon={FaCalendarAlt}
-        viewAllLink="/events"
-        viewAllText="Lihat Semua Acara"
-      />
+      {!embedded && (
+        <SectionHeader
+          title="Laporan Kegiatan"
+          icon={FaCalendarAlt}
+          viewAllLink="/events"
+          viewAllText="Lihat Semua Acara"
+        />
+      )}
       {loading && <LoadingSection />}
       {!loading && activeEvents.length > 0 && (
         <VStack
@@ -298,6 +310,115 @@ const EventsSection = ({
   );
 };
 
+const ViewAllLink = ({ href, label }: { href: string; label: string }) => {
+  const linkColor = useColorModeValue('brand.600', 'brand.200');
+  const hoverBg = useColorModeValue('brand.50', 'gray.700');
+
+  return (
+    <HStack
+      as={Link}
+      href={href}
+      spacing={1}
+      minH="44px"
+      px={2}
+      flexShrink={0}
+      borderRadius="lg"
+      color={linkColor}
+      fontSize="xs"
+      fontWeight={600}
+      transition="background-color 160ms ease"
+      _hover={{ bg: hoverBg }}
+    >
+      <Text as="span" display={{ base: 'none', sm: 'inline' }}>
+        {label}
+      </Text>
+      <Text as="span" display={{ base: 'inline', sm: 'none' }}>
+        Lihat semua
+      </Text>
+      <Icon as={FaChevronRight} boxSize={2.5} />
+    </HStack>
+  );
+};
+
+const ActivityNewsTabs = ({
+  eventItems,
+  newsItems,
+  eventsLoading,
+  newsLoading,
+}: {
+  eventItems: EventItem[];
+  newsItems: NewsItem[];
+  eventsLoading: boolean;
+  newsLoading: boolean;
+}) => {
+  const [tabIndex, setTabIndex] = useState(0);
+  const isEvents = tabIndex === 0;
+
+  return (
+    <Tabs
+      index={tabIndex}
+      onChange={setTabIndex}
+      variant="soft-rounded"
+      size="sm"
+      colorScheme="brand"
+    >
+      <Flex
+        align="center"
+        justify="space-between"
+        gap={2}
+        mb={{ base: 3, md: 4 }}
+      >
+        <TabList
+          border="none"
+          gap={1}
+          minW={0}
+          overflowX="auto"
+          flexWrap="nowrap"
+        >
+          <Tab fontSize="sm" fontWeight={600} whiteSpace="nowrap">
+            <HStack spacing={1.5}>
+              <Icon
+                as={FaCalendarAlt}
+                boxSize={3.5}
+                display={{ base: 'none', sm: 'inline' }}
+              />
+              <Text as="span">Laporan Kegiatan</Text>
+            </HStack>
+          </Tab>
+          <Tab fontSize="sm" fontWeight={600} whiteSpace="nowrap">
+            <HStack spacing={1.5}>
+              <Icon
+                as={FaNewspaper}
+                boxSize={3.5}
+                display={{ base: 'none', sm: 'inline' }}
+              />
+              <Text as="span">Berita Terbaru</Text>
+            </HStack>
+          </Tab>
+        </TabList>
+
+        <ViewAllLink
+          href={isEvents ? '/events' : '/news'}
+          label={isEvents ? 'Lihat Semua Acara' : 'Lihat Semua Berita'}
+        />
+      </Flex>
+
+      <TabPanels>
+        <TabPanel px={0} pt={0} pb={0}>
+          <EventsSection
+            eventItems={eventItems}
+            loading={eventsLoading}
+            embedded
+          />
+        </TabPanel>
+        <TabPanel px={0} pt={0} pb={0}>
+          <NewsSection newsItems={newsItems} loading={newsLoading} embedded />
+        </TabPanel>
+      </TabPanels>
+    </Tabs>
+  );
+};
+
 const Home = () => {
   const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
   const [newsLoading, setNewsLoading] = useState(true);
@@ -349,8 +470,6 @@ const Home = () => {
 
   return (
     <VStack spacing={{ base: 7, md: 8 }} align="stretch" w="100%">
-      <HeroSection />
-
       <Box>
         <SectionHeader title="Menu Utama" />
         <MainMenus
@@ -406,14 +525,18 @@ const Home = () => {
 
       <OnlineNow />
 
-      <NewsSection newsItems={newsItems} loading={newsLoading} />
-      <EventsSection eventItems={eventItems} loading={eventsLoading} />
-
-      {/* Kalender POSKU — diletakkan di bagian paling bawah */}
-      <KalenderAgenda
+      {/* Kalender POSKU & Kalender Akademik */}
+      <KalenderHomeTabs
         upcoming={kalender.upcoming}
         ongoing={kalender.data.ongoing_programs}
         today={today}
+      />
+
+      <ActivityNewsTabs
+        eventItems={eventItems}
+        newsItems={newsItems}
+        eventsLoading={eventsLoading}
+        newsLoading={newsLoading}
       />
 
       <Box h={{ base: '20px', md: '40px' }} />

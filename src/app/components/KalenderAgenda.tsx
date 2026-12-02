@@ -10,9 +10,7 @@ import {
   useColorModeValue,
 } from '@chakra-ui/react';
 import { useContext } from 'react';
-import { FaCalendarAlt } from 'react-icons/fa';
 
-import SectionHeader from '~/lib/components/SectionHeader';
 import { AppContext } from '~/lib/context/app';
 import type { KalenderEvent, KalenderOngoing } from '~/lib/utils/kalender';
 import {
@@ -22,6 +20,9 @@ import {
 } from '~/lib/utils/kalender';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Garis/latar tipis di mode gelap.
+const DARK_HAIRLINE = 'whiteAlpha.100';
 
 function startOfDay(d: Date): number {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -64,7 +65,7 @@ const ROW_STYLE = {
     titleSize: 'md',
     pill: { fontWeight: 'semibold', px: 2.5, py: 1 },
     pillText: ['brand.700', 'brand.200'],
-    pillBg: ['brand.50', 'whiteAlpha.100'],
+    pillBg: ['brand.50', DARK_HAIRLINE],
   },
   regular: {
     numeral: ['gray.700', 'gray.200'],
@@ -161,118 +162,101 @@ function AgendaRow({
   );
 }
 
-export default function KalenderAgenda({
+/** Daftar agenda mendatang dalam gaya lini masa ringkas. */
+export function AgendaTimeline({
   upcoming,
-  ongoing,
   today,
 }: {
   upcoming: KalenderEvent[];
-  ongoing: KalenderOngoing[];
   today: Date | null;
 }) {
   const { bgColor } = useContext(AppContext);
-  const muted = useColorModeValue('gray.500', 'gray.400');
-  const rule = useColorModeValue('gray.100', 'whiteAlpha.100');
+  const rule = useColorModeValue('gray.100', DARK_HAIRLINE);
   const timeline = useColorModeValue('gray.200', 'whiteAlpha.200');
+
+  if (upcoming.length === 0) return null;
+
+  return (
+    <Box bg={bgColor} rounded="card" boxShadow="soft" px={4} py={1}>
+      <Box
+        as="ol"
+        listStyleType="none"
+        position="relative"
+        sx={{
+          '& > li + li': { borderTop: '1px solid', borderColor: rule },
+        }}
+      >
+        {/* garis waktu tipis di belakang kolom tanggal */}
+        <Box
+          position="absolute"
+          left="26px"
+          top="18px"
+          bottom="18px"
+          w="1px"
+          bg={timeline}
+          zIndex={0}
+          display={upcoming.length > 1 ? 'block' : 'none'}
+          aria-hidden
+        />
+        {upcoming.map((ev, i) => (
+          <Box key={`${ev.name}-${ev.start}`} position="relative" zIndex={1}>
+            <AgendaRow ev={ev} today={today} isNext={i === 0} />
+          </Box>
+        ))}
+      </Box>
+    </Box>
+  );
+}
+
+/** Program rutin/fleksibel yang berjalan, ditampilkan sebagai grid dua kolom. */
+export function OngoingPrograms({ ongoing }: { ongoing: KalenderOngoing[] }) {
+  const { bgColor } = useContext(AppContext);
+  const muted = useColorModeValue('gray.500', 'gray.400');
+  const rule = useColorModeValue('gray.100', DARK_HAIRLINE);
 
   const programs = [
     ...ongoing.filter((o) => FLEXIBLE_RE.test(o.cadence)),
     ...ongoing.filter((o) => !FLEXIBLE_RE.test(o.cadence)),
   ];
 
+  if (programs.length === 0) return null;
+
   return (
-    <Box>
-      <SectionHeader
-        title="Kalender POSKU"
-        icon={FaCalendarAlt}
-        viewAllLink="/kalender_posku"
-        viewAllText="Lihat Semua Kegiatan"
-      />
-
-      {upcoming.length === 0 && programs.length === 0 ? (
-        <Text color={muted} fontSize="sm">
-          Belum ada kegiatan terjadwal. Cek lagi setelah rapat pengurus
-          berikutnya.
+    <Box mt={5}>
+      <HStack justify="space-between" align="baseline" mb={2} px={1}>
+        <Text fontSize="sm" fontWeight="semibold">
+          Program berjalan
         </Text>
-      ) : null}
-
-      {upcoming.length > 0 ? (
-        <Box bg={bgColor} rounded="card" boxShadow="soft" px={4} py={1}>
+        <Text fontSize="xs" color={muted}>
+          Jadwal fleksibel
+        </Text>
+      </HStack>
+      <SimpleGrid
+        columns={{ base: 1, md: 2 }}
+        spacingX={6}
+        bg={bgColor}
+        rounded="card"
+        boxShadow="soft"
+        px={4}
+        py={1}
+      >
+        {programs.map((o) => (
           <Box
-            as="ol"
-            listStyleType="none"
-            position="relative"
-            sx={{
-              '& > li + li': { borderTop: '1px solid', borderColor: rule },
-            }}
+            key={o.name}
+            py={3}
+            borderBottom="1px solid"
+            borderColor={rule}
+            _last={{ borderBottom: 'none' }}
           >
-            {/* garis waktu tipis di belakang kolom tanggal */}
-            <Box
-              position="absolute"
-              left="26px"
-              top="18px"
-              bottom="18px"
-              w="1px"
-              bg={timeline}
-              zIndex={0}
-              display={upcoming.length > 1 ? 'block' : 'none'}
-              aria-hidden
-            />
-            {upcoming.map((ev, i) => (
-              <Box
-                key={`${ev.name}-${ev.start}`}
-                position="relative"
-                zIndex={1}
-              >
-                <AgendaRow ev={ev} today={today} isNext={i === 0} />
-              </Box>
-            ))}
+            <Text fontSize="sm" fontWeight="medium" noOfLines={1}>
+              {o.name}
+            </Text>
+            <Text fontSize="xs" color={muted} noOfLines={2} mt={0.5}>
+              {o.cadence}
+            </Text>
           </Box>
-        </Box>
-      ) : null}
-
-      {programs.length > 0 ? (
-        <Box mt={5}>
-          <HStack justify="space-between" align="baseline" mb={2} px={1}>
-            <Text fontSize="sm" fontWeight="semibold">
-              Program berjalan
-            </Text>
-            <Text fontSize="xs" color={muted}>
-              Jadwal fleksibel
-            </Text>
-          </HStack>
-          <SimpleGrid
-            columns={{ base: 1, md: 2 }}
-            spacingX={6}
-            bg={bgColor}
-            rounded="card"
-            boxShadow="soft"
-            px={4}
-            py={1}
-          >
-            {programs.map((o) => (
-              <Box
-                key={o.name}
-                py={3}
-                borderBottom="1px solid"
-                borderColor={rule}
-                _last={{ borderBottom: 'none' }}
-              >
-                <Text fontSize="sm" fontWeight="medium" noOfLines={1}>
-                  {o.name}
-                </Text>
-                <Text fontSize="xs" color={muted} noOfLines={2} mt={0.5}>
-                  {o.cadence}
-                </Text>
-              </Box>
-            ))}
-          </SimpleGrid>
-        </Box>
-      ) : null}
-
-      <Text fontSize="xs" color={muted} mt={3} px={1}>
-        Sumber: kalender program POSKU tahun ajaran 2026/2027
-      </Text>
+        ))}
+      </SimpleGrid>
     </Box>
   );
 }

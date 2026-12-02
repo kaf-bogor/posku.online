@@ -20,7 +20,7 @@
       "target": "Seluruh Pengurus POSKU"
     },
     {
-      "name": "Lomba 17 Agustusan",
+      "name": "Lomba 17 Agustus",
       "category": "event",
       "start": "2026-08-17",
       "pic": "Pak Bimo",
@@ -75,7 +75,7 @@
       "end": "2026-11-01",
       "pic": "Pak Muchlis",
       "support": "Sekretariat, Bendahara, Media, Korlas",
-      "committee": "Walisantri Qonuni 3",
+      "committee": "Walisantri Qonuni 3 (2 Kelas, 6 Korlas)",
       "desc": "Program pembinaan intensif bagi santri Q4 untuk menguatkan hafalan Al-Qur'an, menyelesaikan target, dan mendekatkan santri pada kebiasaan ibadah dan murojaah.",
       "target": "Santri Ikhwan dan Akhwat Qonuni 4"
     },
@@ -149,10 +149,10 @@
       "target": "Walisantri Kuttab Al Fatih Bogor"
     },
     {
-      "name": "RAFAH",
+      "name": "Raffah",
       "category": "event",
-      "start": "2026-11-15",
-      "pic": "—",
+      "start": "2026-11-29",
+      "pic": "Tia Restyani",
       "support": "Sekretariat, Bendahara, Media, Korlas",
       "committee": "Tim Muslimah Center",
       "desc": "Kegiatan Ukhuwah Ummahat dengan konsep tema Palestina: tarbiyah berkelompok, pemaparan tugas online, ditutup kajian bersama dr. Al Fatih.",
@@ -215,15 +215,17 @@
       "support": "Kesekretariatan",
       "committee": "Pengurus POSKU",
       "desc": "Persiapan setiap program dan evaluasi program — dilaksanakan tiap kuartal.",
-      "target": "Seluruh Pengurus POSKU"
+      "target": "Seluruh Pengurus POSKU",
+      "end": "2026-12-06"
     },
     {
       "name": "Mabit Ayah / Ngopi",
       "category": "event",
       "start": "2026-12-12",
+      "end": "2026-12-13",
       "pic": "Pak Ridwan",
       "support": "—",
-      "committee": "Kuttab Awal 3",
+      "committee": "Kuttab Awal 3 (4 Kelas, 8 Korlas)",
       "desc": "Sharing dan kebersamaan para ayah walisantri.",
       "target": "Walisantri Ayah Kuttab Bogor"
     },
@@ -251,9 +253,10 @@
       "name": "MAQOM",
       "category": "event",
       "start": "2027-01-23",
+      "end": "2027-01-24",
       "pic": "Pak Ridwan",
       "support": "Tarbiyah, Sentra Sosial dan Kreatif, Sentra Bugar, Korlas",
-      "committee": "Walisantri Qonuni 2",
+      "committee": "Walisantri Qonuni 2 (3 Kelas, 8 Korlas)",
       "desc": "Kegiatan untuk walisantri ayah Kuttab Bogor (deskripsi lengkap menyusul).",
       "target": "Walisantri Ayah Kuttab Bogor"
     },
@@ -332,7 +335,7 @@
       "end": "2027-03-09",
       "pic": "Pak Roni",
       "support": "Tarbiyah",
-      "committee": "Walisantri Qonuni 4",
+      "committee": "Walisantri Qonuni 4 (2 Kelas, 6 Korlas)",
       "desc": "Program pembinaan ruhiyah di masjid pada 10 hari terakhir Ramadhan — menghidupkan malam dengan ibadah, mendekatkan diri kepada Allah, dan menguatkan ukhuwah.",
       "target": "—"
     },
@@ -453,7 +456,7 @@
       "start": "2027-05-20",
       "pic": "Pak Giri",
       "support": "—",
-      "committee": "Qonuni 1",
+      "committee": "Qonuni 1 (2 Kelas, 6 Korlas)",
       "desc": "Pemotongan hewan kurban dan Dauroh Kurban.",
       "target": "Seluruh Warga Kuttab Alfatih Bogor"
     },
@@ -489,8 +492,8 @@
     {
       "name": "Rakor & Raker POSKU",
       "category": "rutin",
-      "start": "2027-06-17",
-      "end": "2027-06-18",
+      "start": "2027-07-17",
+      "end": "2027-07-18",
       "pic": "Pak Bimo (Ketua POSKU)",
       "support": "Kesekretariatan",
       "committee": "Pengurus POSKU",
@@ -503,9 +506,19 @@
       "start": "2027-06-12",
       "pic": "Pak Sopian",
       "support": "—",
-      "committee": "Walisantri Qonuni 3",
+      "committee": "Walisantri Qonuni 3 (2 Kelas, 6 Korlas)",
       "desc": "Selebrasi dan apresiasi bagi santri Qonuni 4 yang telah menuntaskan pembelajaran — momentum syukur atas perjalanan pendidikan dan penghargaan atas kesungguhan para santri.",
       "target": "Seluruh Santri Qonuni 3 & 4, Walisantri Qonuni 4, Seluruh Asatidz Kuttab Bogor"
+    },
+    {
+      "name": "KBO (Kajian Bulanan Ortu)",
+      "category": "rutin",
+      "start": "2027-07-17",
+      "pic": "Pak Febri",
+      "support": "Sekretariat, Bendahara, Media, Korlas",
+      "committee": "Walisantri",
+      "desc": "Pembinaan keilmuan dan penguatan sinergi orangtua–Kuttab dalam membersamai pendidikan santri.",
+      "target": "Walisantri Kuttab Al Fatih Bogor"
     }
   ],
   "holidays": [
