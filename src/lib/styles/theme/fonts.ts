@@ -1,21 +1,10 @@
 import type { DeepPartial, Theme } from '@chakra-ui/react';
-import {
-  Figtree as FontBody,
-  Newsreader as FontHeading,
-} from 'next/font/google';
 
-export const fontBody = FontBody({
-  subsets: ['latin'],
-  variable: '--font-body',
-});
-
-export const fontHeading = FontHeading({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-heading',
-});
+// Satu font standar (system font stack) untuk seluruh situs.
+const STANDARD_FONT_STACK =
+  'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 
 export const fonts: DeepPartial<Theme['fonts']> = {
-  heading: `${fontHeading.style.fontFamily}, Georgia, serif`,
-  body: `${fontBody.style.fontFamily}, ui-sans-serif, system-ui, sans-serif`,
+  heading: STANDARD_FONT_STACK,
+  body: STANDARD_FONT_STACK,
 };

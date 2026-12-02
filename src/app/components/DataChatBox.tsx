@@ -426,7 +426,6 @@ export default function DataChatBox({
       display="flex"
       flexDirection="column"
       overflow="hidden"
-      fontFamily="'Inter', var(--chakra-fonts-body), system-ui, sans-serif"
       sx={{
         backdropFilter: 'blur(28px) saturate(180%)',
         WebkitBackdropFilter: 'blur(28px) saturate(180%)',
