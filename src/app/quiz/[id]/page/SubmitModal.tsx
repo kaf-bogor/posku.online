@@ -13,6 +13,7 @@ import {
   Box,
   Alert,
   AlertIcon,
+  useColorModeValue,
 } from '@chakra-ui/react';
 
 import { formatTime } from '../utils';
@@ -36,10 +37,12 @@ export default function SubmitModal({
   onSubmit,
   isSubmitting,
 }: SubmitModalProps) {
+  const modalBg = useColorModeValue('white', 'gray.700');
+
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
       <ModalOverlay />
-      <ModalContent>
+      <ModalContent bg={modalBg}>
         <ModalHeader>Kirim Kuis</ModalHeader>
         <ModalBody>
           <Stack spacing={4}>

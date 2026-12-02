@@ -12,6 +12,8 @@ import {
   Td,
   HStack,
   Badge,
+  TableContainer,
+  useColorModeValue,
 } from '@chakra-ui/react';
 import { FiClock } from 'react-icons/fi';
 
@@ -26,6 +28,8 @@ const LeaderboardTab = ({
   leaderboard,
   leaderboardLoading,
 }: LeaderboardTabProps) => {
+  const mutedText = useColorModeValue('gray.500', 'gray.400');
+
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -52,10 +56,10 @@ const LeaderboardTab = ({
     return (
       <TabPanel px={0}>
         <Box textAlign="center" py={8}>
-          <Text color="gray.500">
+          <Text color={mutedText}>
             Belum ada peserta yang menyelesaikan kuis ini
           </Text>
-          <Text color="gray.400" fontSize="sm" mt={2}>
+          <Text color={mutedText} fontSize="sm" mt={2}>
             Jadilah yang pertama!
           </Text>
         </Box>
@@ -65,44 +69,46 @@ const LeaderboardTab = ({
 
   return (
     <TabPanel px={0}>
-      <Table variant="simple">
-        <Thead>
-          <Tr>
-            <Th>Peringkat</Th>
-            <Th>Nama</Th>
-            <Th>Skor</Th>
-            <Th>Waktu</Th>
-          </Tr>
-        </Thead>
-        <Tbody>
-          {leaderboard.map((entry, index) => (
-            <Tr key={entry.id}>
-              <Td>
-                <HStack>
-                  {index === 0 && <Text>🥇</Text>}
-                  {index === 1 && <Text>🥈</Text>}
-                  {index === 2 && <Text>🥉</Text>}
-                  <Text fontWeight="bold">#{index + 1}</Text>
-                </HStack>
-              </Td>
-              <Td>
-                <Text fontWeight="medium">{entry.userName}</Text>
-              </Td>
-              <Td>
-                <Badge colorScheme={getScoreColor(entry.score)} fontSize="sm">
-                  {entry.score}%
-                </Badge>
-              </Td>
-              <Td>
-                <HStack>
-                  <FiClock size={14} />
-                  <Text>{formatTime(entry.timeSpent)}</Text>
-                </HStack>
-              </Td>
+      <TableContainer>
+        <Table variant="simple" size="sm">
+          <Thead>
+            <Tr>
+              <Th>Peringkat</Th>
+              <Th>Nama</Th>
+              <Th>Skor</Th>
+              <Th>Waktu</Th>
             </Tr>
-          ))}
-        </Tbody>
-      </Table>
+          </Thead>
+          <Tbody>
+            {leaderboard.map((entry, index) => (
+              <Tr key={entry.id}>
+                <Td>
+                  <HStack>
+                    {index === 0 && <Text>🥇</Text>}
+                    {index === 1 && <Text>🥈</Text>}
+                    {index === 2 && <Text>🥉</Text>}
+                    <Text fontWeight="bold">#{index + 1}</Text>
+                  </HStack>
+                </Td>
+                <Td>
+                  <Text fontWeight="medium">{entry.userName}</Text>
+                </Td>
+                <Td>
+                  <Badge colorScheme={getScoreColor(entry.score)} fontSize="sm">
+                    {entry.score}%
+                  </Badge>
+                </Td>
+                <Td>
+                  <HStack>
+                    <FiClock size={14} />
+                    <Text>{formatTime(entry.timeSpent)}</Text>
+                  </HStack>
+                </Td>
+              </Tr>
+            ))}
+          </Tbody>
+        </Table>
+      </TableContainer>
     </TabPanel>
   );
 };

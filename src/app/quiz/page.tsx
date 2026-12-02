@@ -32,6 +32,8 @@ const QuizListPage = () => {
 
   const cardBg = useColorModeValue('white', 'gray.700');
   const borderColor = useColorModeValue('gray.200', 'gray.600');
+  const mutedText = useColorModeValue('gray.600', 'gray.300');
+  const subtleText = useColorModeValue('gray.500', 'gray.400');
 
   if (quizLoading) {
     return (
@@ -69,7 +71,7 @@ const QuizListPage = () => {
           <Heading size="lg" mb={2}>
             Kuis Tersedia
           </Heading>
-          <Text color="gray.600">
+          <Text color={mutedText}>
             Pilih kuis untuk menguji pengetahuan Anda. Setiap kuis hanya dapat
             dicoba sekali.
           </Text>
@@ -77,15 +79,15 @@ const QuizListPage = () => {
 
         {quizzes.length === 0 ? (
           <Box textAlign="center" py={12}>
-            <Text fontSize="lg" color="gray.500">
+            <Text fontSize="lg" color={subtleText}>
               Belum ada kuis yang tersedia saat ini.
             </Text>
-            <Text color="gray.400" mt={2}>
+            <Text color={subtleText} mt={2}>
               Silakan kembali nanti untuk kuis baru!
             </Text>
           </Box>
         ) : (
-          <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={6}>
+          <SimpleGrid columns={{ base: 1, md: 2 }} spacing={6}>
             {quizzes.map((quiz) => {
               const attempted = hasAttempted(quiz.id);
 
@@ -102,37 +104,42 @@ const QuizListPage = () => {
                   }}
                   transition="all 0.2s"
                 >
-                  <CardBody>
-                    <Stack spacing={4}>
-                      <Box>
-                        <Flex justify="space-between" align="start" mb={2}>
-                          <Heading size="md" noOfLines={2}>
-                            {quiz.title}
-                          </Heading>
-                          <Badge
-                            colorScheme={
-                              // eslint-disable-next-line no-nested-ternary
-                              quiz.level === 'Beginner'
-                                ? 'green'
-                                : quiz.level === 'Intermediate'
-                                  ? 'yellow'
-                                  : 'red'
-                            }
-                          >
-                            {quiz.level}
-                          </Badge>
-                        </Flex>
+                  <CardBody display="flex" flexDirection="column">
+                    <Stack spacing={3} flex={1}>
+                      <Badge
+                        alignSelf="flex-start"
+                        colorScheme={
+                          // eslint-disable-next-line no-nested-ternary
+                          quiz.level === 'Beginner'
+                            ? 'green'
+                            : quiz.level === 'Intermediate'
+                              ? 'yellow'
+                              : 'red'
+                        }
+                      >
+                        {quiz.level}
+                      </Badge>
 
-                        <Text color="gray.600" fontSize="sm" noOfLines={3}>
-                          {quiz.description}
-                        </Text>
-                      </Box>
+                      <Heading size="md" noOfLines={2} lineHeight="short">
+                        {quiz.title}
+                      </Heading>
+
+                      <Text
+                        color={mutedText}
+                        fontSize="sm"
+                        noOfLines={3}
+                        lineHeight="tall"
+                      >
+                        {quiz.description}
+                      </Text>
 
                       <Flex
                         align="center"
                         gap={4}
                         fontSize="sm"
-                        color="gray.500"
+                        color={subtleText}
+                        wrap="wrap"
+                        pt={1}
                       >
                         <Flex align="center" gap={1}>
                           <Icon as={FiClock} />
@@ -141,25 +148,34 @@ const QuizListPage = () => {
 
                         <Text>{quiz.questions.length} pertanyaan</Text>
                       </Flex>
-
-                      <Button
-                        colorScheme="brand"
-                        leftIcon={<FiPlay />}
-                        onClick={() => handleStartQuiz(quiz.id)}
-                        size="sm"
-                      >
-                        {user ? 'Detail' : 'Login untuk Lihat Detail'}
-                      </Button>
-
-                      {user && attempted && (
-                        <Box>
-                          <Badge colorScheme="green" size="sm">
-                            <Icon as={FiCheck} mr={1} />
-                            Selesai
-                          </Badge>
-                        </Box>
-                      )}
                     </Stack>
+
+                    <Button
+                      colorScheme="brand"
+                      leftIcon={<FiPlay />}
+                      onClick={() => handleStartQuiz(quiz.id)}
+                      size="sm"
+                      w="full"
+                      mt={4}
+                      whiteSpace="normal"
+                      height="auto"
+                      py={2}
+                    >
+                      {user ? 'Lihat Detail' : 'Masuk untuk melihat'}
+                    </Button>
+
+                    {user && attempted && (
+                      <Badge
+                        colorScheme="green"
+                        alignSelf="center"
+                        mt={3}
+                        px={2}
+                        py={0.5}
+                      >
+                        <Icon as={FiCheck} mr={1} />
+                        Selesai
+                      </Badge>
+                    )}
                   </CardBody>
                 </Card>
               );

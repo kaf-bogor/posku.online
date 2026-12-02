@@ -8,6 +8,8 @@ import {
   Badge,
   Progress,
   Text,
+  Flex,
+  useColorModeValue,
 } from '@chakra-ui/react';
 import { FiClock } from 'react-icons/fi';
 
@@ -27,23 +29,35 @@ export default function Header({
   answeredQuestions: number;
   progress: number;
 }) {
+  const mutedText = useColorModeValue('gray.600', 'gray.300');
+  const timerColor = useColorModeValue('brand.600', 'brand.300');
+  const urgentColor = useColorModeValue('red.500', 'red.300');
+
   return (
     <Box>
-      <HStack justify="space-between" mb={4}>
-        <Box>
-          <Heading size="md">{quiz.title}</Heading>
-          <Text color="gray.600" fontSize="sm">
+      <Flex
+        justify="space-between"
+        align={{ base: 'flex-start', sm: 'center' }}
+        gap={3}
+        mb={4}
+        wrap="wrap"
+      >
+        <Box flex="1" minW="0">
+          <Heading size="md" lineHeight="short">
+            {quiz.title}
+          </Heading>
+          <Text color={mutedText} fontSize="sm" mt={0.5}>
             Pertanyaan {currentSession.currentQuestionIndex + 1} dari{' '}
             {quiz.questions.length}
           </Text>
         </Box>
 
-        <VStack align="end" spacing={2}>
-          <HStack>
+        <VStack align={{ base: 'flex-start', sm: 'flex-end' }} spacing={2}>
+          <HStack spacing={1.5}>
             <FiClock />
             <Text
               fontWeight="bold"
-              color={timeLeft < 60 ? 'red.500' : 'brand.600'}
+              color={timeLeft < 60 ? urgentColor : timerColor}
             >
               {formatTime(timeLeft)}
             </Text>
@@ -52,9 +66,9 @@ export default function Header({
             {answeredQuestions}/{quiz.questions.length} terjawab
           </Badge>
         </VStack>
-      </HStack>
+      </Flex>
 
-      <Progress value={progress} colorScheme="brand" />
+      <Progress value={progress} colorScheme="brand" borderRadius="full" />
     </Box>
   );
 }

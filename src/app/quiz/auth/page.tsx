@@ -29,6 +29,8 @@ const QuizAuthPage = () => {
 
   const cardBg = useColorModeValue('white', 'gray.700');
   const borderColor = useColorModeValue('gray.200', 'gray.600');
+  const mutedText = useColorModeValue('gray.600', 'gray.300');
+  const subtleText = useColorModeValue('gray.500', 'gray.400');
 
   // Redirect if already authenticated
   useEffect(() => {
@@ -76,7 +78,9 @@ const QuizAuthPage = () => {
           <Heading size="lg" mb={2}>
             Autentikasi Kuis
           </Heading>
-          <Text color="gray.600">Masuk dengan Google untuk mengakses kuis</Text>
+          <Text color={mutedText}>
+            Masuk dengan Google untuk mengakses kuis
+          </Text>
         </Box>
 
         <Card
@@ -99,14 +103,14 @@ const QuizAuthPage = () => {
                 Masuk dengan Google
               </Button>
 
-              <Text textAlign="center" fontSize="sm" color="gray.500">
+              <Text textAlign="center" fontSize="sm" color={subtleText}>
                 Akun akan dibuat otomatis jika belum ada
               </Text>
             </Stack>
           </CardBody>
         </Card>
 
-        <Text textAlign="center" fontSize="sm" color="gray.500">
+        <Text textAlign="center" fontSize="sm" color={subtleText}>
           Dengan masuk, Anda setuju untuk mengikuti kuis dengan bertanggung
           jawab dan jujur.
         </Text>

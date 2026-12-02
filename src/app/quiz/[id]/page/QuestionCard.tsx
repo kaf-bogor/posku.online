@@ -30,6 +30,7 @@ export default function QuestionCard({
 }: QuestionCardProps) {
   const cardBg = useColorModeValue('white', 'gray.700');
   const borderColor = useColorModeValue('gray.200', 'gray.600');
+  const optionHoverBg = useColorModeValue('gray.50', 'gray.600');
 
   return (
     <Card bg={cardBg} border="1px" borderColor={borderColor} shadow="sm">
@@ -67,15 +68,27 @@ export default function QuestionCard({
           <RadioGroup value={currentAnswer} onChange={onAnswerChange}>
             <VStack align="stretch" spacing={3}>
               {question.options.map((option, index) => (
-                <Radio
+                <Box
                   key={`question-${question.id}-${option}`}
-                  value={String.fromCharCode(65 + index)}
-                  size="lg"
+                  border="1px"
+                  borderColor={borderColor}
+                  borderRadius="lg"
+                  px={3}
+                  py={2.5}
+                  transition="background-color 120ms ease"
+                  _hover={{ bg: optionHoverBg }}
                 >
-                  <Text ml={2}>
-                    {String.fromCharCode(65 + index)}. {option}
-                  </Text>
-                </Radio>
+                  <Radio
+                    value={String.fromCharCode(65 + index)}
+                    size="lg"
+                    sx={{ alignItems: 'flex-start' }}
+                    w="full"
+                  >
+                    <Text ml={2} lineHeight="tall">
+                      {String.fromCharCode(65 + index)}. {option}
+                    </Text>
+                  </Radio>
+                </Box>
               ))}
             </VStack>
           </RadioGroup>

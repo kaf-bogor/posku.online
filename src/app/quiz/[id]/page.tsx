@@ -90,6 +90,8 @@ const QuizTakingPage = () => {
 
   const cardBg = useColorModeValue('white', 'gray.700');
   const borderColor = useColorModeValue('gray.200', 'gray.600');
+  const mutedText = useColorModeValue('gray.600', 'gray.300');
+  const brandText = useColorModeValue('brand.600', 'brand.300');
 
   const quizId = params.id as string;
   const currentQuestion =
@@ -336,6 +338,9 @@ const QuizTakingPage = () => {
     ? ((currentSession.currentQuestionIndex + 1) / quiz.questions.length) * 100
     : 0;
   const answeredQuestions = Object.keys(currentAnswers).length;
+  // Peringatan hanya di 20% terakhir waktu (maks. 5 menit), bukan selalu
+  // muncul untuk kuis pendek.
+  const warningThreshold = Math.min(300, Math.floor(quiz.timeLimit * 60 * 0.2));
 
   if (showOverview) {
     return (
@@ -347,7 +352,7 @@ const QuizTakingPage = () => {
               {quiz.title}
             </Heading>
             {quiz.description && (
-              <Text color="gray.600" fontSize="lg">
+              <Text color={mutedText} fontSize="lg">
                 {quiz.description}
               </Text>
             )}
@@ -363,7 +368,7 @@ const QuizTakingPage = () => {
                     <Heading size="lg" color="green.500" mb={2}>
                       🎉 Kerja yang baik!
                     </Heading>
-                    <Text fontSize="lg" color="gray.600" mb={4}>
+                    <Text fontSize="lg" color={mutedText} mb={4}>
                       Usaha yang bagus
                     </Text>
                   </Box>
@@ -384,12 +389,16 @@ const QuizTakingPage = () => {
                       >
                         {userAttempt.score}%
                       </Text>
-                      <Text color="gray.600">Skor Anda</Text>
+                      <Text color={mutedText}>Skor Anda</Text>
                     </Box>
 
-                    <HStack spacing={8}>
+                    <HStack
+                      spacing={{ base: 4, md: 8 }}
+                      wrap="wrap"
+                      justify="center"
+                    >
                       <VStack>
-                        <Text fontWeight="bold" color="brand.600">
+                        <Text fontWeight="bold" color={brandText}>
                           Pertanyaan Terjawab
                         </Text>
                         <Text fontSize="lg">
@@ -433,9 +442,13 @@ const QuizTakingPage = () => {
                   </Heading>
 
                   <VStack spacing={4}>
-                    <HStack spacing={8} justify="center">
+                    <HStack
+                      spacing={{ base: 4, md: 8 }}
+                      wrap="wrap"
+                      justify="center"
+                    >
                       <VStack>
-                        <Text fontWeight="bold" color="brand.600">
+                        <Text fontWeight="bold" color={brandText}>
                           Jumlah Pertanyaan
                         </Text>
                         <Text fontSize="2xl">{quiz.questions.length}</Text>
@@ -577,13 +590,13 @@ const QuizTakingPage = () => {
         </HStack>
 
         {/* Time warning */}
-        {timeLeft > 0 && timeLeft < 300 && (
+        {timeLeft > 0 && timeLeft <= warningThreshold && (
           <Alert status="warning" borderRadius="md">
             <AlertIcon />
             <Box>
               <Text fontWeight="bold">Peringatan Waktu</Text>
               <Text>
-                Kurang dari 5 menit tersisa. Silakan periksa jawaban Anda.
+                Waktu hampir habis. Silakan periksa kembali jawaban Anda.
               </Text>
             </Box>
           </Alert>

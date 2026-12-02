@@ -27,6 +27,7 @@ import {
   Center,
   Spinner,
   Flex,
+  SimpleGrid,
 } from '@chakra-ui/react';
 import { format } from 'date-fns';
 import { useParams, useRouter } from 'next/navigation';
@@ -56,6 +57,12 @@ const QuizResultPage = () => {
   const borderColor = useColorModeValue('gray.200', 'gray.600');
   const correctBg = useColorModeValue('green.50', 'green.900');
   const incorrectBg = useColorModeValue('red.50', 'red.900');
+  const correctHoverBg = useColorModeValue('green.100', 'green.800');
+  const incorrectHoverBg = useColorModeValue('red.100', 'red.800');
+  const correctBorder = useColorModeValue('green.200', 'green.700');
+  const incorrectBorder = useColorModeValue('red.200', 'red.700');
+  const mutedText = useColorModeValue('gray.600', 'gray.300');
+  const brandText = useColorModeValue('brand.600', 'brand.300');
 
   const quizId = params.id as string;
 
@@ -157,7 +164,7 @@ const QuizResultPage = () => {
           <Heading size="lg" mb={2}>
             Hasil Kuis
           </Heading>
-          <Text color="gray.600">{quiz.title}</Text>
+          <Text color={mutedText}>{quiz.title}</Text>
         </Box>
 
         {/* Score Summary */}
@@ -172,7 +179,7 @@ const QuizResultPage = () => {
                 >
                   {attempt.score}%
                 </Text>
-                <Text fontSize="lg" color="gray.600">
+                <Text fontSize="lg" color={mutedText}>
                   {getScoreMessage(attempt.score)}
                 </Text>
               </Box>
@@ -185,17 +192,12 @@ const QuizResultPage = () => {
                 borderRadius="md"
               />
 
-              <HStack
-                spacing={8}
-                divider={
-                  <Box borderLeft="1px" borderColor={borderColor} h="40px" />
-                }
-              >
+              <SimpleGrid columns={{ base: 2, md: 4 }} spacing={6} w="full">
                 <VStack>
                   <Text fontSize="2xl" fontWeight="bold" color="green.500">
                     {correctAnswers}
                   </Text>
-                  <Text fontSize="sm" color="gray.600">
+                  <Text fontSize="sm" color={mutedText}>
                     Benar
                   </Text>
                 </VStack>
@@ -204,16 +206,16 @@ const QuizResultPage = () => {
                   <Text fontSize="2xl" fontWeight="bold" color="red.500">
                     {quiz.questions.length - correctAnswers}
                   </Text>
-                  <Text fontSize="sm" color="gray.600">
+                  <Text fontSize="sm" color={mutedText}>
                     Salah
                   </Text>
                 </VStack>
 
                 <VStack>
-                  <Text fontSize="2xl" fontWeight="bold" color="brand.600">
+                  <Text fontSize="2xl" fontWeight="bold" color={brandText}>
                     {quiz.questions.length}
                   </Text>
-                  <Text fontSize="sm" color="gray.600">
+                  <Text fontSize="sm" color={mutedText}>
                     Total
                   </Text>
                 </VStack>
@@ -225,13 +227,13 @@ const QuizResultPage = () => {
                       {formatDuration(attempt.timeSpent)}
                     </Text>
                   </Flex>
-                  <Text fontSize="sm" color="gray.600">
+                  <Text fontSize="sm" color={mutedText}>
                     Waktu Digunakan
                   </Text>
                 </VStack>
-              </HStack>
+              </SimpleGrid>
 
-              <HStack spacing={4}>
+              <HStack spacing={4} wrap="wrap" justify="center">
                 <Badge colorScheme="brand" px={3} py={1} borderRadius="full">
                   Tingkat: {quiz.level}
                 </Badge>
@@ -261,20 +263,26 @@ const QuizResultPage = () => {
                     <AccordionButton
                       bg={isCorrect ? correctBg : incorrectBg}
                       border="1px"
-                      borderColor={isCorrect ? 'green.200' : 'red.200'}
+                      borderColor={isCorrect ? correctBorder : incorrectBorder}
                       borderRadius="md"
                       _hover={{
-                        bg: isCorrect ? 'green.100' : 'red.100',
+                        bg: isCorrect ? correctHoverBg : incorrectHoverBg,
                       }}
                       p={4}
                     >
-                      <Flex flex="1" textAlign="left" align="center">
+                      <Flex
+                        flex="1"
+                        textAlign="left"
+                        align="center"
+                        gap={2}
+                        wrap="wrap"
+                      >
                         <Icon
                           as={isCorrect ? FiCheckCircle : FiXCircle}
                           color={isCorrect ? 'green.500' : 'red.500'}
                           mr={3}
                         />
-                        <Box flex="1">
+                        <Box flex="1" minW="0">
                           <Text fontWeight="medium">
                             Pertanyaan {index + 1}: {question.title}
                           </Text>
@@ -284,7 +292,7 @@ const QuizResultPage = () => {
                             </Text>
                           )}
                         </Box>
-                        <Badge colorScheme={isCorrect ? 'green' : 'red'} mr={2}>
+                        <Badge colorScheme={isCorrect ? 'green' : 'red'}>
                           {isCorrect ? 'Benar' : 'Salah'}
                         </Badge>
                       </Flex>
@@ -324,17 +332,19 @@ const QuizResultPage = () => {
                                   borderColor={
                                     // eslint-disable-next-line no-nested-ternary
                                     isCorrectAnswer
-                                      ? 'green.200'
+                                      ? correctBorder
                                       : isUserAnswer
-                                        ? 'red.200'
+                                        ? incorrectBorder
                                         : borderColor
                                   }
                                 >
-                                  <Flex align="center">
-                                    <Text fontWeight="medium" mr={2}>
+                                  <Flex align="center" gap={2} wrap="wrap">
+                                    <Text fontWeight="medium">
                                       {optionLetter}.
                                     </Text>
-                                    <Text flex="1">{option}</Text>
+                                    <Text flex="1" minW="0">
+                                      {option}
+                                    </Text>
                                     {isCorrectAnswer && (
                                       <Badge colorScheme="green" size="sm">
                                         Jawaban Benar
@@ -368,7 +378,7 @@ const QuizResultPage = () => {
         </Card>
 
         {/* Actions */}
-        <HStack justify="center" spacing={4}>
+        <Flex justify="center" gap={3} wrap="wrap">
           <Button
             leftIcon={<FiHome />}
             onClick={() => router.push('/quiz')}
@@ -384,7 +394,7 @@ const QuizResultPage = () => {
           >
             Lihat Semua Hasil
           </Button>
-        </HStack>
+        </Flex>
       </Stack>
     </Container>
   );

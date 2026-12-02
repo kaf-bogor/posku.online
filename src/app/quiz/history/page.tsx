@@ -11,13 +11,8 @@ import {
   Button,
   Badge,
   HStack,
-  Table,
-  Thead,
-  Tbody,
-  Tr,
-  Th,
-  Td,
-  TableContainer,
+  Divider,
+  VStack,
   useColorModeValue,
   Alert,
   AlertIcon,
@@ -28,8 +23,8 @@ import {
   Stat,
   StatLabel,
   StatNumber,
-  StatGroup,
   Select,
+  SimpleGrid,
 } from '@chakra-ui/react';
 import { format } from 'date-fns';
 import { useRouter } from 'next/navigation';
@@ -48,6 +43,10 @@ const QuizHistoryPage = () => {
 
   const cardBg = useColorModeValue('white', 'gray.700');
   const borderColor = useColorModeValue('gray.200', 'gray.600');
+  const mutedText = useColorModeValue('gray.600', 'gray.300');
+  const subtleText = useColorModeValue('gray.500', 'gray.400');
+  const brandText = useColorModeValue('brand.600', 'brand.300');
+  const rowHover = useColorModeValue('gray.50', 'whiteAlpha.50');
 
   const filteredAttempts = useMemo(() => {
     if (levelFilter === 'all') return userAttempts;
@@ -141,17 +140,17 @@ const QuizHistoryPage = () => {
           <Heading size="lg" mb={2}>
             Riwayat Kuis
           </Heading>
-          <Text color="gray.600">
+          <Text color={mutedText}>
             Lacak kemajuan Anda dan tinjau kinerja kuis Anda sebelumnya
           </Text>
         </Box>
 
         {userAttempts.length === 0 ? (
           <Box textAlign="center" py={12}>
-            <Text fontSize="lg" color="gray.500" mb={4}>
+            <Text fontSize="lg" color={subtleText} mb={4}>
               Belum ada percobaan kuis
             </Text>
-            <Text color="gray.400" mb={6}>
+            <Text color={subtleText} mb={6}>
               Mulai mengikuti kuis untuk melihat kemajuan Anda di sini!
             </Text>
             <Button colorScheme="brand" onClick={() => router.push('/quiz')}>
@@ -171,13 +170,13 @@ const QuizHistoryPage = () => {
                 <Heading size="md" mb={4}>
                   Statistik Anda
                 </Heading>
-                <StatGroup>
+                <SimpleGrid columns={{ base: 2, md: 4 }} spacing={6}>
                   <Stat textAlign="center">
                     <StatLabel>
                       <Icon as={FiTarget} mr={1} />
                       Total Percobaan
                     </StatLabel>
-                    <StatNumber color="brand.600">
+                    <StatNumber color={brandText}>
                       {stats.totalAttempts}
                     </StatNumber>
                   </Stat>
@@ -213,20 +212,20 @@ const QuizHistoryPage = () => {
                       {formatDuration(stats.totalTimeSpent)}
                     </StatNumber>
                   </Stat>
-                </StatGroup>
+                </SimpleGrid>
               </CardBody>
             </Card>
 
             {/* Filter */}
-            <HStack justify="space-between" align="center">
-              <Heading size="md">
+            <Flex justify="space-between" align="center" gap={3} wrap="wrap">
+              <Heading size="md" flex="1" minW="200px">
                 Riwayat Kuis ({filteredAttempts.length} percobaan)
               </Heading>
 
               <Select
                 value={levelFilter}
                 onChange={(e) => setLevelFilter(e.target.value)}
-                maxW="200px"
+                maxW={{ base: 'full', sm: '200px' }}
               >
                 <option value="all">Semua Tingkat</option>
                 {levels.map((level) => (
@@ -235,48 +234,52 @@ const QuizHistoryPage = () => {
                   </option>
                 ))}
               </Select>
-            </HStack>
+            </Flex>
 
-            {/* History Table */}
+            {/* History List */}
             <Card bg={cardBg} border="1px" borderColor={borderColor}>
               <CardBody p={0}>
-                <TableContainer>
-                  <Table variant="simple">
-                    <Thead>
-                      <Tr>
-                        <Th>Kuis</Th>
-                        <Th>Tingkat</Th>
-                        <Th>Skor</Th>
-                        <Th>Pertanyaan</Th>
-                        <Th>Waktu Digunakan</Th>
-                        <Th>Tanggal</Th>
-                        <Th>Aksi</Th>
-                      </Tr>
-                    </Thead>
-                    <Tbody>
-                      {filteredAttempts.map((attempt) => (
-                        <Tr key={attempt.id}>
-                          <Td>
-                            <Text fontWeight="medium" noOfLines={2}>
+                <VStack align="stretch" spacing={0} divider={<Divider />}>
+                  {filteredAttempts.map((attempt) => {
+                    const answered = Object.keys(attempt.answers).length;
+
+                    return (
+                      <Box
+                        key={attempt.id}
+                        px={4}
+                        py={3.5}
+                        transition="background-color 160ms ease"
+                        _hover={{ bg: rowHover }}
+                      >
+                        <Flex justify="space-between" gap={3} wrap="wrap">
+                          <Box flex="1" minW="0">
+                            <Text fontWeight="semibold" noOfLines={2}>
                               {getQuizTitle(attempt.quizId)}
                             </Text>
-                          </Td>
-                          <Td>
-                            <Badge
-                              colorScheme={
-                                // eslint-disable-next-line no-nested-ternary
-                                getQuizLevel(attempt.quizId) === 'Beginner'
-                                  ? 'green'
-                                  : getQuizLevel(attempt.quizId) ===
-                                      'Intermediate'
-                                    ? 'yellow'
-                                    : 'red'
-                              }
-                            >
-                              {getQuizLevel(attempt.quizId)}
-                            </Badge>
-                          </Td>
-                          <Td>
+                            <HStack mt={1.5} spacing={2} wrap="wrap">
+                              <Badge
+                                colorScheme={
+                                  // eslint-disable-next-line no-nested-ternary
+                                  getQuizLevel(attempt.quizId) === 'Beginner'
+                                    ? 'green'
+                                    : getQuizLevel(attempt.quizId) ===
+                                        'Intermediate'
+                                      ? 'yellow'
+                                      : 'red'
+                                }
+                              >
+                                {getQuizLevel(attempt.quizId)}
+                              </Badge>
+                              <Text fontSize="xs" color={subtleText}>
+                                {format(
+                                  attempt.submittedAt,
+                                  'dd MMM yyyy · HH:mm'
+                                )}
+                              </Text>
+                            </HStack>
+                          </Box>
+
+                          <VStack align="flex-end" spacing={1} flexShrink={0}>
                             <Badge
                               colorScheme={getScoreColor(attempt.score)}
                               fontSize="sm"
@@ -285,50 +288,42 @@ const QuizHistoryPage = () => {
                             >
                               {attempt.score}%
                             </Badge>
-                          </Td>
-                          <Td>
-                            <Text>
-                              {Object.keys(attempt.answers).length} /{' '}
-                              {attempt.totalQuestions}
+                            <Text fontSize="xs" color={subtleText}>
+                              {answered}/{attempt.totalQuestions} terjawab
                             </Text>
-                          </Td>
-                          <Td>
-                            <Flex align="center">
-                              <Icon as={FiClock} mr={1} />
+                            <Flex
+                              align="center"
+                              gap={1}
+                              fontSize="xs"
+                              color={subtleText}
+                            >
+                              <Icon as={FiClock} />
                               <Text>{formatDuration(attempt.timeSpent)}</Text>
                             </Flex>
-                          </Td>
-                          <Td>
-                            <Text fontSize="sm">
-                              {format(attempt.submittedAt, 'MMM dd, yyyy')}
-                            </Text>
-                            <Text fontSize="xs" color="gray.500">
-                              {format(attempt.submittedAt, 'HH:mm')}
-                            </Text>
-                          </Td>
-                          <Td>
-                            <Button
-                              size="sm"
-                              leftIcon={<FiEye />}
-                              onClick={() =>
-                                router.push(`/quiz/${attempt.quizId}/result`)
-                              }
-                              variant="outline"
-                            >
-                              Lihat
-                            </Button>
-                          </Td>
-                        </Tr>
-                      ))}
-                    </Tbody>
-                  </Table>
-                </TableContainer>
+                          </VStack>
+                        </Flex>
+
+                        <Button
+                          size="xs"
+                          mt={2.5}
+                          leftIcon={<FiEye />}
+                          onClick={() =>
+                            router.push(`/quiz/${attempt.quizId}/result`)
+                          }
+                          variant="outline"
+                        >
+                          Lihat hasil
+                        </Button>
+                      </Box>
+                    );
+                  })}
+                </VStack>
               </CardBody>
             </Card>
 
             {filteredAttempts.length === 0 && levelFilter !== 'all' && (
               <Box textAlign="center" py={8}>
-                <Text fontSize="lg" color="gray.500">
+                <Text fontSize="lg" color={subtleText}>
                   Tidak ada percobaan ditemukan untuk tingkat {levelFilter}
                 </Text>
                 <Button
@@ -344,7 +339,7 @@ const QuizHistoryPage = () => {
         )}
 
         {/* Actions */}
-        <HStack justify="center" spacing={4}>
+        <Flex justify="center" gap={3} wrap="wrap">
           <Button
             leftIcon={<FiHome />}
             onClick={() => router.push('/quiz')}
@@ -352,7 +347,7 @@ const QuizHistoryPage = () => {
           >
             Jelajahi Kuis
           </Button>
-        </HStack>
+        </Flex>
       </Stack>
     </Container>
   );

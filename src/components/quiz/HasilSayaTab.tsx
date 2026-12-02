@@ -12,7 +12,7 @@ import {
   HStack,
   Badge,
   Divider,
-  Spacer,
+  Flex,
   useColorModeValue,
 } from '@chakra-ui/react';
 
@@ -38,6 +38,15 @@ const HasilSayaTab = ({
 }: HasilSayaTabProps) => {
   const cardBg = useColorModeValue('white', 'gray.700');
   const borderColor = useColorModeValue('gray.200', 'gray.600');
+  const mutedText = useColorModeValue('gray.500', 'gray.400');
+  const defaultOptionBorder = useColorModeValue('gray.200', 'gray.600');
+  const correctBg = useColorModeValue('green.50', 'green.900');
+  const correctBorder = useColorModeValue('green.200', 'green.700');
+  const correctText = useColorModeValue('green.700', 'green.200');
+  const incorrectBg = useColorModeValue('red.50', 'red.900');
+  const incorrectBorder = useColorModeValue('red.200', 'red.700');
+  const incorrectText = useColorModeValue('red.700', 'red.200');
+  const brandText = useColorModeValue('brand.600', 'brand.300');
 
   if (userAttemptsLoading) {
     return (
@@ -53,10 +62,10 @@ const HasilSayaTab = ({
     return (
       <TabPanel px={0}>
         <Box textAlign="center" py={8}>
-          <Text color="gray.500" mb={2}>
+          <Text color={mutedText} mb={2}>
             Anda belum menyelesaikan pertanyaan apapun
           </Text>
-          <Text color="gray.400" fontSize="sm">
+          <Text color={mutedText} fontSize="sm">
             Mulai mengikuti kuis untuk melihat jawaban Anda di sini
           </Text>
         </Box>
@@ -78,12 +87,12 @@ const HasilSayaTab = ({
             <CardBody>
               <Stack spacing={3}>
                 {/* Header */}
-                <HStack justify="space-between">
+                <HStack justify="space-between" align="flex-start" spacing={3}>
                   <VStack align="start" spacing={1}>
-                    <Text fontSize="sm" fontWeight="bold" color="brand.600">
+                    <Text fontSize="sm" fontWeight="bold" color={brandText}>
                       {qa.quizTitle}
                     </Text>
-                    <Text fontSize="xs" color="gray.500">
+                    <Text fontSize="xs" color={mutedText}>
                       {qa.submittedAt
                         ? new Date(qa.submittedAt).toLocaleDateString('id-ID', {
                             day: 'numeric',
@@ -118,17 +127,17 @@ const HasilSayaTab = ({
                       const isCorrectAnswer = qa.correctAnswer === optionLetter;
 
                       let bgColor = 'transparent';
-                      let optionBorderColor = 'gray.200';
+                      let optionBorderColor = defaultOptionBorder;
                       let textColor = 'inherit';
 
                       if (isCorrectAnswer) {
-                        bgColor = 'green.50';
-                        optionBorderColor = 'green.200';
-                        textColor = 'green.700';
+                        bgColor = correctBg;
+                        optionBorderColor = correctBorder;
+                        textColor = correctText;
                       } else if (isUserAnswer && !qa.isCorrect) {
-                        bgColor = 'red.50';
-                        optionBorderColor = 'red.200';
-                        textColor = 'red.700';
+                        bgColor = incorrectBg;
+                        optionBorderColor = incorrectBorder;
+                        textColor = incorrectText;
                       }
 
                       return (
@@ -142,17 +151,15 @@ const HasilSayaTab = ({
                           bg={bgColor}
                           position="relative"
                         >
-                          <HStack>
+                          <Flex gap={2} wrap="wrap" align="center">
                             <Text fontWeight="medium" color={textColor}>
                               {optionLetter}.
                             </Text>
-                            <Text color={textColor}>{option}</Text>
-                            <Spacer />
-                            {isUserAnswer && (
-                              <Badge
-                                size="sm"
-                                colorScheme={qa.isCorrect ? 'green' : 'red'}
-                              >
+                            <Text color={textColor} flex="1" minW="0">
+                              {option}
+                            </Text>
+                            {isUserAnswer && !isCorrectAnswer && (
+                              <Badge size="sm" colorScheme="red" flexShrink={0}>
                                 Jawaban Anda
                               </Badge>
                             )}
@@ -161,11 +168,12 @@ const HasilSayaTab = ({
                                 size="sm"
                                 colorScheme="green"
                                 variant="outline"
+                                flexShrink={0}
                               >
                                 Jawaban Benar
                               </Badge>
                             )}
-                          </HStack>
+                          </Flex>
                         </Box>
                       );
                     })}
