@@ -16,11 +16,8 @@ import {
   CardBody,
   useColorModeValue,
   Container,
-  Flex,
-  Icon,
   Divider,
 } from '@chakra-ui/react';
-import type { IconType } from 'react-icons';
 import {
   FaClipboardCheck,
   FaDonate,
@@ -37,64 +34,7 @@ import { FiHelpCircle } from 'react-icons/fi';
 import useAdminAuthorization from '~/lib/hooks/useAdminAuthorization';
 import useAuth from '~/lib/hooks/useAuth';
 
-// Quick Actions Card Component
-const QuickActionCard = ({
-  title,
-  description,
-  icon,
-  href,
-  color = 'blue',
-}: {
-  title: string;
-  description: string;
-  icon: IconType;
-  href: string;
-  color?: string;
-}) => {
-  const cardBg = useColorModeValue('white', 'gray.800');
-  const hoverBg = useColorModeValue(`${color}.50`, `${color}.900`);
-
-  return (
-    <Card
-      as="a"
-      href={href}
-      bg={cardBg}
-      shadow="md"
-      borderRadius="xl"
-      transition="all 0.3s ease"
-      _hover={{
-        shadow: 'lg',
-        bg: hoverBg,
-        transform: 'translateY(-2px)',
-      }}
-      cursor="pointer"
-      position="relative"
-    >
-      <CardBody p={6}>
-        <VStack spacing={4} align="start">
-          <HStack justify="space-between" w="100%">
-            <Box
-              p={3}
-              borderRadius="xl"
-              bg={useColorModeValue(`${color}.50`, `${color}.900`)}
-              color={useColorModeValue(`${color}.500`, `${color}.300`)}
-            >
-              <Icon as={icon} boxSize={6} />
-            </Box>
-            <VStack spacing={2} align="start">
-              <Heading size="md" fontWeight="bold">
-                {title}
-              </Heading>
-              <Text fontSize="sm" color="gray.500" lineHeight="relaxed">
-                {description}
-              </Text>
-            </VStack>
-          </HStack>
-        </VStack>
-      </CardBody>
-    </Card>
-  );
-};
+import QuickActionCard from './QuickActionCard';
 
 // Component for loading state
 const LoadingView = () => {
@@ -231,11 +171,13 @@ const UnauthorizedView = () => {
 // useAdminAuthorization moved to ~/lib/hooks/useAdminAuthorization
 
 export default function AdminPage() {
-  const { user, loading, login, logout } = useAuth('admin');
+  const { user, loading, login } = useAuth('admin');
   const { notAllowed, error, adminsLoading } = useAdminAuthorization(user);
 
   const bgColor = useColorModeValue('gray.50', 'gray.900');
   const cardBg = useColorModeValue('white', 'gray.800');
+  const headerBorder = useColorModeValue('gray.200', 'whiteAlpha.100');
+  const mutedText = useColorModeValue('gray.600', 'gray.400');
 
   // Saat sesi masih dicek, tampilkan loading singkat
   if (loading) {
@@ -273,55 +215,65 @@ export default function AdminPage() {
   return (
     <Box bg={bgColor} minH="100vh" pb={8}>
       <Container maxW="container.xl">
-        <VStack spacing={8} align="stretch">
+        <VStack spacing={{ base: 5, md: 8 }} align="stretch">
           {/* Header */}
-          <Card bg={cardBg} shadow="md" borderRadius="xl">
-            <CardBody p={6}>
-              <Flex justify="space-between" align="center" wrap="wrap" gap={4}>
-                <VStack align="start" spacing={1}>
-                  <Heading size="xl" fontWeight="bold">
+          <Card
+            bg={cardBg}
+            variant="outline"
+            borderColor={headerBorder}
+            borderRadius="xl"
+            shadow="sm"
+          >
+            <CardBody p={{ base: 4, md: 6 }}>
+              <VStack align="stretch" spacing={4}>
+                <Box>
+                  <Heading
+                    as="h1"
+                    fontSize={{ base: '2xl', md: '3xl' }}
+                    fontWeight="bold"
+                    lineHeight="short"
+                  >
                     Admin Dashboard
                   </Heading>
-                  <Text color="gray.500" fontSize="md">
+                  <Text
+                    color={mutedText}
+                    fontSize={{ base: 'sm', md: 'md' }}
+                    mt={1}
+                  >
                     Panel manajemen POSKU Al-Fatih Bogor
                   </Text>
-                </VStack>
-                <HStack spacing={4}>
-                  <HStack spacing={3}>
-                    <Avatar
-                      size="md"
-                      src={user.photoURL || undefined}
-                      name={user.displayName || user.email || undefined}
-                    />
-                    <VStack align="start" spacing={0}>
-                      <Text fontWeight="semibold" fontSize="sm">
-                        {user.displayName || 'Admin'}
-                      </Text>
-                      <Text color="gray.500" fontSize="xs">
+                </Box>
+                <HStack spacing={3} minW={0}>
+                  <Avatar
+                    size="sm"
+                    src={user.photoURL || undefined}
+                    name={user.displayName || user.email || undefined}
+                  />
+                  <Box minW={0}>
+                    <Text fontWeight="semibold" fontSize="sm" noOfLines={1}>
+                      {user.displayName || user.email || 'Admin'}
+                    </Text>
+                    {user.displayName && user.displayName !== user.email && (
+                      <Text color={mutedText} fontSize="xs" noOfLines={1}>
                         {user.email}
                       </Text>
-                    </VStack>
-                  </HStack>
-                  <Button
-                    size="sm"
-                    colorScheme="red"
-                    variant="outline"
-                    onClick={logout}
-                    borderRadius="lg"
-                  >
-                    Logout
-                  </Button>
+                    )}
+                  </Box>
                 </HStack>
-              </Flex>
+              </VStack>
             </CardBody>
           </Card>
 
           {/* Quick Actions */}
-          <VStack spacing={6} align="stretch">
-            <Heading size="lg" fontWeight="bold">
+          <VStack spacing={{ base: 3, md: 4 }} align="stretch">
+            <Heading
+              as="h2"
+              fontSize={{ base: 'lg', md: 'xl' }}
+              fontWeight="bold"
+            >
               Manajemen Konten
             </Heading>
-            <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={6}>
+            <SimpleGrid minChildWidth="300px" spacing={{ base: 3, md: 4 }}>
               <QuickActionCard
                 title="Kelola Amal"
                 description="Tambah, edit, dan kelola kampanye amal serta tracking dana yang terkumpul"
