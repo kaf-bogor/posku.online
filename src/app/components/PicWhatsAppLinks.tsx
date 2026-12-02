@@ -2,6 +2,7 @@
 
 import { Link, Text, useColorModeValue } from '@chakra-ui/react';
 
+import { MaskedName, useNamePrivacy } from '~/lib/components/NamePrivacy';
 import { useWaliDirectory } from '~/lib/hooks/useWaliDirectory';
 import { resolvePicToWa } from '~/lib/utils/picWa';
 
@@ -19,7 +20,16 @@ export default function PicWhatsAppLinks({
   const linkColor = useColorModeValue('teal.600', 'teal.300');
   const textColor = useColorModeValue('gray.600', 'gray.300');
   const { data } = useWaliDirectory();
+  const { canView } = useNamePrivacy();
   const matches = resolvePicToWa(value, data);
+
+  if (!canView) {
+    return (
+      <Text as="span" color={textColor} fontSize={fontSize}>
+        <MaskedName value={value} />
+      </Text>
+    );
+  }
 
   if (matches.length === 0) {
     return (
