@@ -107,4 +107,19 @@ describe('generator soal', async () => {
       }
     });
   });
+
+  it('setiap soal punya penjelasan visual', () => {
+    MAPEL.forEach((m) =>
+      m.topik.forEach((t) =>
+        t.make(10).forEach((s) => {
+          expect(s.visual, `${m.id}/${t.id}: ${s.pertanyaan}`).toBeDefined();
+        })
+      )
+    );
+    LEVELS.forEach(({ id }) => {
+      [...makeNilaiTempatSoal(id), ...makeSukuKataSoal(id)].forEach((s) =>
+        expect(s.visual).toBeDefined()
+      );
+    });
+  });
 });

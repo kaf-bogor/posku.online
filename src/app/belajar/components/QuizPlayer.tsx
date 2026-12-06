@@ -18,6 +18,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { setBestScore, getLevelProgress } from '~/lib/belajar/progress';
 import type { LevelId, ModulId, Soal } from '~/lib/types/belajar';
 
+import SoalVisual from './visual/SoalVisual';
+
 type Phase = 'loading' | 'quiz' | 'done' | 'error';
 
 function resultTitle(pct: number): string {
@@ -257,6 +259,7 @@ export default function QuizPlayer({
             )}
           </Box>
         )}
+        {answered && <SoalVisual key={idx} visual={s.visual} video={s.video} />}
       </Box>
 
       <HStack justify="flex-end">

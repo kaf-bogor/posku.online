@@ -1,5 +1,24 @@
-import type { Soal } from '~/lib/types/belajar';
+import type { Soal, Visual } from '~/lib/types/belajar';
 
+import type { Pemeta } from './kisiVisual';
+import {
+  visAdab,
+  visBaku,
+  visBangun,
+  visBuah,
+  visDoa,
+  visEyd,
+  visHewan,
+  visHujan,
+  visKisah,
+  visKosakata,
+  visLahan,
+  visParagraf,
+  visPeta,
+  visSinonim,
+  visTumbuhan,
+  visWujud,
+} from './kisiVisual';
 import { buatSoal, pengecohAngka, pickOne, randInt, shuffle } from './labSoal';
 import { formatAngka } from './nilaiTempat';
 
@@ -21,11 +40,13 @@ export interface Mapel {
   topik: KisiTopik[];
 }
 
-function dariBank(items: Item[]) {
+function dariBank(items: Item[], pemeta?: Pemeta) {
   return (jumlah: number) =>
     shuffle(items)
       .slice(0, jumlah)
-      .map(([q, a, w, p]) => buatSoal(q, a, w, { pembahasan: p }));
+      .map(([q, a, w, p]) =>
+        buatSoal(q, a, w, { pembahasan: p, ...(pemeta?.(q, a, w) ?? {}) })
+      );
 }
 
 function dariGenerator(gen: () => Soal) {
@@ -603,32 +624,37 @@ function soalOperasi(): Soal {
   let b: number;
   let hasil: number;
   let teks: string;
+  let visual: Visual;
   if (op === 0) {
     a = randInt(120, 4999);
     b = randInt(120, 4999);
     hasil = a + b;
     teks = `${formatAngka(a)} + ${formatAngka(b)}`;
+    visual = { type: 'bersusun', a, b, op: '+' };
   } else if (op === 1) {
     a = randInt(1000, 9999);
     b = randInt(100, a - 1);
     hasil = a - b;
     teks = `${formatAngka(a)} − ${formatAngka(b)}`;
+    visual = { type: 'bersusun', a, b, op: '-' };
   } else if (op === 2) {
     a = randInt(12, 99);
     b = randInt(3, 12);
     hasil = a * b;
     teks = `${a} × ${b}`;
+    visual = { type: 'kali', a, b };
   } else {
     b = randInt(3, 12);
     hasil = randInt(12, 99);
     a = b * hasil;
     teks = `${formatAngka(a)} : ${b}`;
+    visual = { type: 'bagi', a, b };
   }
   return buatSoal(
     `Hasil dari ${teks} adalah …`,
     formatAngka(hasil),
     pengecohAngka(hasil, [-10, 10, -1, 1, 100, -100, 2]).map(formatAngka),
-    { pembahasan: `${teks} = ${formatAngka(hasil)}.` }
+    { pembahasan: `${teks} = ${formatAngka(hasil)}.`, visual }
   );
 }
 
@@ -636,14 +662,16 @@ function soalUang(): Soal {
   const tipe = randInt(0, 2);
   if (tipe === 0) {
     const harga = randInt(3, 18) * 500;
-    const bayar = [5000, 10_000, 20_000].find((b) => b >= harga) ?? 20_000;
+    const bayar = [5000, 10_000, 20_000].find((b) => b > harga) ?? 20_000;
     const kembali = bayar - harga;
-    if (kembali === 0) return soalUang();
     return buatSoal(
       `Ani membeli buku seharga ${rp(harga)}. Ia membayar dengan uang ${rp(bayar)}. Uang kembaliannya adalah …`,
       rp(kembali),
       pengecohAngka(kembali, [-500, 500, 1000, -1000]).map(rp),
-      { pembahasan: `${rp(bayar)} − ${rp(harga)} = ${rp(kembali)}.` }
+      {
+        pembahasan: `${rp(bayar)} − ${rp(harga)} = ${rp(kembali)}.`,
+        visual: { type: 'kembalian', harga, bayar },
+      }
     );
   }
   if (tipe === 1) {
@@ -654,7 +682,10 @@ function soalUang(): Soal {
       `Uang ${rp(besar)} sama dengan berapa keping/lembar uang ${rp(kecil)}?`,
       `${jml}`,
       pengecohAngka(jml, [-1, 1, 2, -2, jml]).map(String),
-      { pembahasan: `${rp(besar)} : ${rp(kecil)} = ${jml}.` }
+      {
+        pembahasan: `${rp(besar)} : ${rp(kecil)} = ${jml}.`,
+        visual: { type: 'tukar', besar, kecil },
+      }
     );
   }
   const a = randInt(1, 4);
@@ -667,11 +698,19 @@ function soalUang(): Soal {
     pengecohAngka(total, [-500, 500, 1000, -2000, 2000]).map(rp),
     {
       pembahasan: `${rp(a * 5000)} + ${rp(b * 2000)} + ${rp(c * 500)} = ${rp(total)}.`,
+      visual: {
+        type: 'uang',
+        items: [
+          { nilai: 5000, jumlah: a },
+          { nilai: 2000, jumlah: b },
+          { nilai: 500, jumlah: c },
+        ],
+      },
     }
   );
 }
 
-function fpb(a: number, b: number): number {
+export function fpb(a: number, b: number): number {
   return b === 0 ? a : fpb(b, a % b);
 }
 
@@ -701,7 +740,11 @@ function soalKpkFpb(): Soal {
       String(k),
       [String(f), String(a * b), String(k + a), String(k * 2)],
       {
+        petunjuk:
+          'Tulis kelipatan kedua bilangan, cari yang sama paling kecil.',
         pembahasan: `Kelipatan persekutuan terkecil dari ${a} dan ${b} adalah ${k}.`,
+        visual: { type: 'kelipatan', a, b },
+        video: 'kpk',
       }
     );
   }
@@ -710,7 +753,10 @@ function soalKpkFpb(): Soal {
     String(f),
     [String(k), String(f * 2), String(f + 1), String(Math.max(1, f - 1))],
     {
+      petunjuk: 'Tulis faktor kedua bilangan, cari yang sama paling besar.',
       pembahasan: `Faktor persekutuan terbesar dari ${a} dan ${b} adalah ${f}.`,
+      visual: { type: 'faktor', a, b },
+      video: 'fpb',
     }
   );
 }
@@ -733,53 +779,86 @@ function soalTangga(): Soal {
       .map(formatAngka),
     {
       pembahasan: `Turun ${turun} tangga dari ${tangga[i]} ke ${tangga[j]}, jadi dikali ${formatAngka(10 ** turun)}: ${n} × ${formatAngka(10 ** turun)} = ${formatAngka(hasil)}.`,
+      visual: { type: 'tangga', tangga, dari: i, ke: j, n },
+      video: 'tangga-satuan',
+    }
+  );
+}
+
+interface Ukur {
+  luas: boolean;
+  nama: string;
+  ukuran: string;
+  fmt: (v: number) => string;
+}
+
+function ukurOf(luas: boolean): Ukur {
+  const satuan = luas ? 'cm²' : 'cm';
+  return {
+    luas,
+    nama: luas ? 'Luas' : 'Keliling',
+    ukuran: luas ? 'Luasnya' : 'Kelilingnya',
+    fmt: (v) => `${v} ${satuan}`,
+  };
+}
+
+function soalPersegi(u: Ukur): Soal {
+  const s = randInt(3, 20);
+  const ans = u.luas ? s * s : 4 * s;
+  const rumus = u.luas ? `s × s = ${s} × ${s}` : `4 × s = 4 × ${s}`;
+  return buatSoal(
+    `Sebuah persegi memiliki sisi ${s} cm. ${u.ukuran} adalah …`,
+    u.fmt(ans),
+    [u.luas ? 4 * s : s * s, 2 * s, ans + s].map(u.fmt),
+    {
+      video: 'luas-keliling',
+      pembahasan: `${u.nama} persegi = ${rumus} = ${u.fmt(ans)}.`,
+      visual: {
+        type: 'persegi',
+        p: s,
+        l: s,
+        mode: u.luas ? 'luas' : 'keliling',
+      },
+    }
+  );
+}
+
+function soalPersegiPanjang(u: Ukur): Soal {
+  const p = randInt(6, 20);
+  const l = randInt(2, p - 1);
+  const ans = u.luas ? p * l : 2 * (p + l);
+  const rumus = u.luas
+    ? `p × l = ${p} × ${l}`
+    : `2 × (p + l) = 2 × (${p} + ${l})`;
+  return buatSoal(
+    `Persegi panjang memiliki panjang ${p} cm dan lebar ${l} cm. ${u.ukuran} adalah …`,
+    u.fmt(ans),
+    [u.luas ? 2 * (p + l) : p * l, p + l, ans + 2].map(u.fmt),
+    {
+      video: 'luas-keliling',
+      pembahasan: `${u.nama} = ${rumus} = ${u.fmt(ans)}.`,
+      visual: { type: 'persegi', p, l, mode: u.luas ? 'luas' : 'keliling' },
     }
   );
 }
 
 function soalLuasKeliling(): Soal {
-  const luas = randInt(0, 1) === 0;
-  const satuan = luas ? 'cm²' : 'cm';
-  const ukuran = luas ? 'Luasnya' : 'Kelilingnya';
-  const fmt = (v: number) => `${v} ${satuan}`;
-
-  if (randInt(0, 1) === 0) {
-    const s = randInt(3, 20);
-    const ans = luas ? s * s : 4 * s;
-    const rumus = luas ? `s × s = ${s} × ${s}` : `4 × s = 4 × ${s}`;
-    return buatSoal(
-      `Sebuah persegi memiliki sisi ${s} cm. ${ukuran} adalah …`,
-      fmt(ans),
-      [luas ? 4 * s : s * s, 2 * s, ans + s].map(fmt),
-      {
-        pembahasan: `${luas ? 'Luas' : 'Keliling'} persegi = ${rumus} = ${fmt(ans)}.`,
-      }
-    );
-  }
-  const p = randInt(6, 20);
-  const l = randInt(2, p - 1);
-  const ans = luas ? p * l : 2 * (p + l);
-  const rumus = luas
-    ? `p × l = ${p} × ${l}`
-    : `2 × (p + l) = 2 × (${p} + ${l})`;
-  return buatSoal(
-    `Persegi panjang memiliki panjang ${p} cm dan lebar ${l} cm. ${ukuran} adalah …`,
-    fmt(ans),
-    [luas ? 2 * (p + l) : p * l, p + l, ans + 2].map(fmt),
-    { pembahasan: `${luas ? 'Luas' : 'Keliling'} = ${rumus} = ${fmt(ans)}.` }
-  );
+  const u = ukurOf(randInt(0, 1) === 0);
+  return randInt(0, 1) === 0 ? soalPersegi(u) : soalPersegiPanjang(u);
 }
 
 function soalPangkat(): Soal {
   const n = randInt(2, 25);
+  const extra = {
+    visual: { type: 'kuadrat', n } as Visual,
+    video: 'pangkat-2' as const,
+  };
   if (randInt(0, 1) === 0) {
     return buatSoal(
       `Hasil dari ${n}² adalah …`,
       String(n * n),
       [String(n * 2), String(n * n + n), String((n + 1) * (n + 1))],
-      {
-        pembahasan: `${n}² = ${n} × ${n} = ${n * n}.`,
-      }
+      { ...extra, pembahasan: `${n}² = ${n} × ${n} = ${n * n}.` }
     );
   }
   return buatSoal(
@@ -787,6 +866,7 @@ function soalPangkat(): Soal {
     String(n),
     [String(n + 1), String(n - 1), String(n * 2)],
     {
+      ...extra,
       pembahasan: `${n} × ${n} = ${n * n}, jadi √${n * n} = ${n}.`,
     }
   );
@@ -1139,14 +1219,26 @@ export const MAPEL: Mapel[] = [
     emoji: '🌏',
     color: 'pink',
     topik: [
-      { id: 'kisah', label: 'Kisah dan ibrah', make: dariBank(KISAH) },
-      { id: 'adab', label: 'Adab keseharian dan ibadah', make: dariBank(ADAB) },
+      {
+        id: 'kisah',
+        label: 'Kisah dan ibrah',
+        make: dariBank(KISAH, visKisah),
+      },
+      {
+        id: 'adab',
+        label: 'Adab keseharian dan ibadah',
+        make: dariBank(ADAB, visAdab),
+      },
       {
         id: 'doa',
         label: 'Doa istikharah, sakit, jenazah',
-        make: dariBank(DOA),
+        make: dariBank(DOA, visDoa),
       },
-      { id: 'peta', label: 'Pengertian dan fungsi peta', make: dariBank(PETA) },
+      {
+        id: 'peta',
+        label: 'Pengertian dan fungsi peta',
+        make: dariBank(PETA, visPeta),
+      },
     ],
   },
   {
@@ -1158,17 +1250,29 @@ export const MAPEL: Mapel[] = [
       {
         id: 'tumbuhan',
         label: 'Bagian & fungsi tumbuhan',
-        make: dariBank(TUMBUHAN),
+        make: dariBank(TUMBUHAN, visTumbuhan),
       },
-      { id: 'hujan', label: 'Proses hujan', make: dariBank(HUJAN) },
-      { id: 'wujud', label: 'Perubahan wujud benda', make: dariBank(WUJUD) },
-      { id: 'buah', label: 'Manfaat buah-buahan', make: dariBank(BUAH) },
+      { id: 'hujan', label: 'Proses hujan', make: dariBank(HUJAN, visHujan) },
+      {
+        id: 'wujud',
+        label: 'Perubahan wujud benda',
+        make: dariBank(WUJUD, visWujud),
+      },
+      {
+        id: 'buah',
+        label: 'Manfaat buah-buahan',
+        make: dariBank(BUAH, visBuah),
+      },
       {
         id: 'lahan',
         label: 'Kebun, sawah, ladang, hutan',
-        make: dariBank(LAHAN),
+        make: dariBank(LAHAN, visLahan),
       },
-      { id: 'hewan', label: 'Jenis hewan & makanannya', make: dariBank(HEWAN) },
+      {
+        id: 'hewan',
+        label: 'Jenis hewan & makanannya',
+        make: dariBank(HEWAN, visHewan),
+      },
     ],
   },
   {
@@ -1199,7 +1303,11 @@ export const MAPEL: Mapel[] = [
         label: 'Bilangan pangkat 2',
         make: dariGenerator(soalPangkat),
       },
-      { id: 'bangun', label: 'Bentuk bangun datar', make: dariBank(BANGUN) },
+      {
+        id: 'bangun',
+        label: 'Bentuk bangun datar',
+        make: dariBank(BANGUN, visBangun),
+      },
     ],
   },
   {
@@ -1208,11 +1316,27 @@ export const MAPEL: Mapel[] = [
     emoji: '📖',
     color: 'orange',
     topik: [
-      { id: 'baku', label: 'Kalimat baku & tidak baku', make: dariBank(BAKU) },
-      { id: 'eyd', label: 'Kalimat sesuai EYD', make: dariBank(EYD) },
-      { id: 'paragraf', label: 'Paragraf', make: dariBank(PARAGRAF) },
-      { id: 'sinonim', label: 'Sinonim dan antonim', make: dariBank(SINONIM) },
-      { id: 'kosakata', label: 'Kosakata dan arti', make: dariBank(KOSAKATA) },
+      {
+        id: 'baku',
+        label: 'Kalimat baku & tidak baku',
+        make: dariBank(BAKU, visBaku),
+      },
+      { id: 'eyd', label: 'Kalimat sesuai EYD', make: dariBank(EYD, visEyd) },
+      {
+        id: 'paragraf',
+        label: 'Paragraf',
+        make: dariBank(PARAGRAF, visParagraf),
+      },
+      {
+        id: 'sinonim',
+        label: 'Sinonim dan antonim',
+        make: dariBank(SINONIM, visSinonim),
+      },
+      {
+        id: 'kosakata',
+        label: 'Kosakata dan arti',
+        make: dariBank(KOSAKATA, visKosakata),
+      },
     ],
   },
 ];

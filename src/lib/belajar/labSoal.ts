@@ -1,4 +1,4 @@
-import type { LevelId, Soal } from '~/lib/types/belajar';
+import type { LevelId, Soal, Visual, VideoKonsep } from '~/lib/types/belajar';
 
 import {
   TEMPAT,
@@ -31,7 +31,12 @@ export function buatSoal(
   pertanyaan: string,
   benar: string,
   salah: string[],
-  extra: { petunjuk?: string; pembahasan?: string } = {}
+  extra: {
+    petunjuk?: string;
+    pembahasan?: string;
+    visual?: Visual;
+    video?: VideoKonsep;
+  } = {}
 ): Soal {
   const wrong = Array.from(new Set(salah.filter((s) => s !== benar))).slice(
     0,
@@ -96,6 +101,10 @@ function soalNilaiTempat(level: LevelId): Soal {
   const digit = keDigit(n)[i];
   const tempat = TEMPAT[i];
   const aktif = TEMPAT.slice(TEMPAT.length - String(n).length);
+  const vis = {
+    visual: { type: 'nilaiTempat', n, sorot: i } as Visual,
+    video: 'nilai-tempat' as const,
+  };
 
   if (tipe === 0) {
     return buatSoal(
@@ -103,6 +112,7 @@ function soalNilaiTempat(level: LevelId): Soal {
       tempat.label,
       shuffle(aktif.filter((t) => t.id !== tempat.id)).map((t) => t.label),
       {
+        ...vis,
         petunjuk: 'Hitung posisinya dari kanan: satuan, puluhan, ratusan, …',
         pembahasan: `${digit} berada di tempat ${tempat.label.toLowerCase()}.`,
       }
@@ -117,6 +127,7 @@ function soalNilaiTempat(level: LevelId): Soal {
         formatAngka(digit * t.nilai)
       ),
       {
+        ...vis,
         petunjuk: `Nilai = angka × nilai tempatnya.`,
         pembahasan: `${digit} di tempat ${tempat.label.toLowerCase()} bernilai ${digit} × ${formatAngka(tempat.nilai)} = ${formatAngka(nilai)}.`,
       }
@@ -138,6 +149,7 @@ function soalNilaiTempat(level: LevelId): Soal {
       benar,
       [geser(0), geser(1), bagi, geser(2)],
       {
+        ...vis,
         pembahasan: `Pisahkan tiap angka sesuai nilai tempatnya: ${benar}.`,
       }
     );
@@ -156,6 +168,7 @@ function soalNilaiTempat(level: LevelId): Soal {
       terbilang(n),
       salah,
       {
+        ...vis,
         petunjuk: 'Baca per kelompok tiga angka: juta, ribu, lalu sisanya.',
       }
     );
@@ -175,6 +188,7 @@ function soalNilaiTempat(level: LevelId): Soal {
     formatAngka(n),
     salah,
     {
+      ...vis,
       petunjuk: 'Tempat yang tidak disebut diisi angka 0.',
     }
   );
@@ -301,6 +315,8 @@ function soalSukuKata(level: LevelId): Soal {
       String(total),
       pengecohAngka(total, [-2, -1, 1, 2, 3]).map(String),
       {
+        visual: { type: 'sukuKata', kata },
+        video: 'suku-kata',
         petunjuk: 'Tepuk tangan untuk setiap suku kata, kata demi kata.',
         pembahasan: `${kata.map((k) => k.suku.join('-')).join(' / ')} = ${total} suku kata.`,
       }
@@ -308,12 +324,17 @@ function soalSukuKata(level: LevelId): Soal {
   }
   const kata = pickOne(KATA_BANK[level]);
   const jml = hitungKata(kata);
+  const vis = {
+    visual: { type: 'sukuKata', kata: pecahKalimat(kata) } as Visual,
+    video: 'suku-kata' as const,
+  };
   if (tipe === 0) {
     return buatSoal(
       `Kata "${kata}" terdiri dari berapa suku kata?`,
       String(jml),
       pengecohAngka(jml, [-1, 1, 2, -2]).map(String),
       {
+        ...vis,
         petunjuk: 'Setiap suku kata punya satu bunyi vokal (a, i, u, e, o).',
         pembahasan: `${pecahTeks(kata)} → ${jml} suku kata.`,
       }
@@ -352,6 +373,7 @@ function soalSukuKata(level: LevelId): Soal {
     benar,
     Array.from(salah),
     {
+      ...vis,
       petunjuk: 'Ingat: ng, ny, kh, dan sy dibaca satu bunyi.',
       pembahasan: `${kata} → ${benar}.`,
     }
