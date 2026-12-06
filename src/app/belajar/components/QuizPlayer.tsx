@@ -48,6 +48,7 @@ export default function QuizPlayer({
 
   const cardBg = useColorModeValue('white', 'gray.800');
   const optionBg = useColorModeValue('gray.50', 'whiteAlpha.100');
+  const optionHover = useColorModeValue('brand.50', 'whiteAlpha.200');
   const correctBg = useColorModeValue('green.100', 'green.900');
   const wrongBg = useColorModeValue('red.50', 'red.900');
 
@@ -223,7 +224,8 @@ export default function QuizPlayer({
                 borderRadius="lg"
                 fontWeight="normal"
                 isDisabled={answered}
-                _hover={answered ? {} : { bg: 'brand.50' }}
+                _hover={answered ? {} : { bg: optionHover }}
+                _disabled={{ opacity: 1, cursor: 'default' }}
               >
                 <Text fontSize="sm" textAlign="left">
                   <b>{String.fromCharCode(65 + i)}.</b> {p}
