@@ -10,7 +10,8 @@ export interface LevelProgress {
 
 export type ProgressMap = Record<string, LevelProgress>;
 
-const k = (modul: ModulId, level: LevelId) => `${modul}:${level}`;
+/** level boleh berupa kunci lain (mis. topik kisi-kisi "ipa-hujan"). */
+const k = (modul: ModulId, level: LevelId | string) => `${modul}:${level}`;
 
 export function getProgress(): ProgressMap {
   if (typeof window === 'undefined') return {};
@@ -32,14 +33,14 @@ function save(map: ProgressMap) {
 
 export function getLevelProgress(
   modul: ModulId,
-  level: LevelId
+  level: LevelId | string
 ): LevelProgress {
   return getProgress()[k(modul, level)] ?? {};
 }
 
 export function setBestScore(
   modul: ModulId,
-  level: LevelId,
+  level: LevelId | string,
   score: number,
   total: number
 ): void {

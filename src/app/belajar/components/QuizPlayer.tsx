@@ -29,10 +29,17 @@ function resultTitle(pct: number): string {
 export default function QuizPlayer({
   modulId,
   level,
+  makeSoal,
+  progressKey,
 }: {
   modulId: ModulId;
   level: LevelId;
+  /** Buat soal di browser alih-alih memanggil /api/belajar/soal. */
+  makeSoal?: () => Soal[];
+  /** Kunci skor terbaik pengganti level (mis. topik kisi-kisi). */
+  progressKey?: string;
 }) {
+  const scoreKey = progressKey ?? level;
   const [soal, setSoal] = useState<Soal[]>([]);
   const [phase, setPhase] = useState<Phase>('loading');
   const [idx, setIdx] = useState(0);
@@ -49,6 +56,11 @@ export default function QuizPlayer({
     setIdx(0);
     setAnswers({});
     try {
+      if (makeSoal) {
+        setSoal(makeSoal());
+        setPhase('quiz');
+        return;
+      }
       const res = await fetch('/api/belajar/soal', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -62,12 +74,12 @@ export default function QuizPlayer({
     } catch {
       setPhase('error');
     }
-  }, [modulId, level]);
+  }, [modulId, level, makeSoal]);
 
   useEffect(() => {
-    setBest(getLevelProgress(modulId, level).bestScore ?? null);
+    setBest(getLevelProgress(modulId, scoreKey).bestScore ?? null);
     load();
-  }, [modulId, level, load]);
+  }, [modulId, scoreKey, load]);
 
   const answer = (pilihan: number) => {
     if (answers[idx] !== undefined) return;
@@ -83,7 +95,7 @@ export default function QuizPlayer({
       (acc, s, i) => acc + (answers[i] === s.jawaban ? 1 : 0),
       0
     );
-    setBestScore(modulId, level, score, soal.length);
+    setBestScore(modulId, scoreKey, score, soal.length);
     setBest((prev) => (prev == null || score > prev ? score : prev));
     setPhase('done');
   };
@@ -232,7 +244,12 @@ export default function QuizPlayer({
               {chosen === s.jawaban ? 'Benar! ✅' : 'Belum tepat ❌'}
             </Text>
             {s.pembahasan && (
-              <Text fontSize="xs" mt={1} color="gray.600">
+              <Text
+                fontSize="xs"
+                mt={1}
+                color="gray.600"
+                _dark={{ color: 'gray.200' }}
+              >
                 {s.pembahasan}
               </Text>
             )}

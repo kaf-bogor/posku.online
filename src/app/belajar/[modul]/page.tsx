@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
 import BelajarModule from '../components/BelajarModule';
+import LabModule from '../components/LabModule';
 import { getModul, isModulId } from '~/lib/belajar/modules';
 import type { LevelId, MateriStep } from '~/lib/types/belajar';
 
@@ -35,8 +36,8 @@ export default function BelajarModulPage() {
   }, [modulId]);
 
   useEffect(() => {
-    if (isModulId(modulId)) load();
-  }, [modulId, load]);
+    if (isModulId(modulId) && !meta?.lab) load();
+  }, [modulId, meta?.lab, load]);
 
   if (!meta || !isModulId(modulId)) {
     return (
@@ -45,6 +46,8 @@ export default function BelajarModulPage() {
       </Center>
     );
   }
+
+  if (meta.lab) return <LabModule modul={meta} />;
 
   if (error) {
     return (

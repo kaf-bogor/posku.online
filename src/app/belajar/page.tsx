@@ -51,8 +51,8 @@ export default function BelajarPage() {
           Belajar Yuk!
         </Heading>
         <Text color={subColor} fontSize="sm" lineHeight="1.6" maxW="52ch">
-          Pilih modul untuk belajar bahasa Indonesia, matematika, dan sejarah
-          Baghdad lewat materi interaktif serta latihan soal.
+          Pilih modul untuk belajar bahasa Indonesia, matematika, IPA, IPS, dan
+          sejarah Baghdad lewat materi interaktif serta latihan soal.
         </Text>
       </VStack>
 

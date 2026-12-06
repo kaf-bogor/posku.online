@@ -13,6 +13,9 @@ export interface ModulWorld {
   primary?: boolean;
 }
 
+/** Modul interaktif yang berjalan penuh di browser (tanpa materi D1). */
+export type LabId = 'nilai-tempat' | 'suku-kata' | 'kisi-kisi';
+
 export interface ModulMeta {
   id: ModulId;
   label: string;
@@ -21,9 +24,34 @@ export interface ModulMeta {
   isMath: boolean;
   /** Pengalaman 3D interaktif tambahan untuk modul ini. */
   world?: ModulWorld;
+  lab?: LabId;
 }
 
 export const MODULES: ModulMeta[] = [
+  {
+    id: 'kisi-kisi',
+    label: 'Kisi-Kisi Qonuni 2',
+    emoji: '🗂️',
+    desc: 'Latihan soal IPS, IPA, Matematika, dan Bahasa Indonesia sesuai kisi-kisi.',
+    isMath: false,
+    lab: 'kisi-kisi',
+  },
+  {
+    id: 'nilai-tempat',
+    label: 'Nilai Tempat',
+    emoji: '🧮',
+    desc: 'Satuan, puluhan, ratusan, sampai jutaan lewat sempoa interaktif.',
+    isMath: true,
+    lab: 'nilai-tempat',
+  },
+  {
+    id: 'suku-kata',
+    label: 'Suku Kata',
+    emoji: '👏',
+    desc: 'Memecah kata dan menghitung suku kata dalam kalimat.',
+    isMath: false,
+    lab: 'suku-kata',
+  },
   {
     id: 'spok',
     label: 'SPOK',

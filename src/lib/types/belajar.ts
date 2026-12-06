@@ -5,7 +5,10 @@ export type ModulId =
   | 'perkalian'
   | 'pembagian'
   | 'bangun-datar'
-  | 'baghdad-3d';
+  | 'baghdad-3d'
+  | 'nilai-tempat'
+  | 'suku-kata'
+  | 'kisi-kisi';
 
 export type LevelId = 'mudah' | 'sedang' | 'sulit';
 
