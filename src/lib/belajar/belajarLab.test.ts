@@ -77,7 +77,13 @@ describe('nilai tempat', () => {
 });
 
 describe('generator soal', async () => {
-  const { MAPEL } = await import('./kisiKisi');
+  const { KISI } = await import('./kisiSet');
+  const MAPEL = Object.entries(KISI).flatMap(([set, list]) =>
+    (list ?? []).map((m) => ({ ...m, id: `${set}/${m.id}` }))
+  );
+  const KUIS = MAPEL.flatMap((m) =>
+    m.topik.filter((t) => t.make).map((t) => ({ m, t, make: t.make! }))
+  );
   const { makeNilaiTempatSoal, makeSukuKataSoal } = await import('./labSoal');
   const { LEVELS } = await import('./modules');
   const valid = (s: { pilihan: string[]; jawaban: number }) => {
@@ -88,15 +94,29 @@ describe('generator soal', async () => {
   };
 
   it('kisi-kisi: tiap topik membuat soal valid', () => {
-    MAPEL.forEach((m) =>
-      m.topik.forEach((t) => {
-        for (let r = 0; r < 20; r += 1) {
-          const set = t.make(10);
-          expect(set.length, `${m.id}/${t.id}`).toBeGreaterThanOrEqual(5);
-          set.forEach(valid);
-        }
-      })
-    );
+    KUIS.forEach(({ m, t, make }) => {
+      for (let r = 0; r < 20; r += 1) {
+        const set = make(10);
+        expect(set.length, `${m.id}/${t.id}`).toBeGreaterThanOrEqual(5);
+        set.forEach((s) => {
+          valid(s);
+          expect(
+            s.pilihan[s.jawaban],
+            `${m.id}/${t.id}: ${s.pertanyaan}`
+          ).toBeTruthy();
+        });
+      }
+    });
+  });
+
+  it('kisi-kisi: topik lab menunjuk lab yang ada, id topik unik', () => {
+    MAPEL.forEach((m) => {
+      const ids = m.topik.map((t) => t.id);
+      expect(new Set(ids).size, m.id).toBe(ids.length);
+      m.topik.forEach((t) =>
+        expect(Boolean(t.make) !== Boolean(t.lab), `${m.id}/${t.id}`).toBe(true)
+      );
+    });
   });
 
   it('nilai tempat & suku kata: soal valid di semua level', () => {
@@ -109,17 +129,48 @@ describe('generator soal', async () => {
   });
 
   it('setiap soal punya penjelasan visual', () => {
-    MAPEL.forEach((m) =>
-      m.topik.forEach((t) =>
-        t.make(10).forEach((s) => {
-          expect(s.visual, `${m.id}/${t.id}: ${s.pertanyaan}`).toBeDefined();
-        })
-      )
+    KUIS.forEach(({ m, t, make }) =>
+      make(10).forEach((s) => {
+        expect(s.visual, `${m.id}/${t.id}: ${s.pertanyaan}`).toBeDefined();
+      })
     );
     LEVELS.forEach(({ id }) => {
       [...makeNilaiTempatSoal(id), ...makeSukuKataSoal(id)].forEach((s) =>
         expect(s.visual).toBeDefined()
       );
     });
+  });
+});
+
+describe('KPK & FPB dengan faktor prima', async () => {
+  const f = await import('./faktorPrima');
+  it('30 dan 45 seperti contoh poster', () => {
+    expect(f.tulisPangkat(f.faktorisasi(30))).toBe('2 × 3 × 5');
+    expect(f.tulisPangkat(f.faktorisasi(45))).toBe('3² × 5');
+    expect(f.hasilKali(f.fpbPrima(30, 45))).toBe(15);
+    expect(f.tulisPangkat(f.kpkPrima(30, 45))).toBe('2 × 3² × 5');
+    expect(f.hasilKali(f.kpkPrima(30, 45))).toBe(90);
+    expect(
+      f.tabelPembagi(30, 45).map((r) => [r.pembagi, r.bersama, r.a, r.b])
+    ).toEqual([
+      [3, true, 10, 15],
+      [5, true, 2, 3],
+      [2, false, 1, 3],
+      [3, false, 1, 1],
+    ]);
+  });
+  it('cocok dengan FPB/KPK cara biasa', () => {
+    const g = (a: number, b: number): number => (b ? g(b, a % b) : a);
+    for (let a = 2; a <= 60; a += 1) {
+      for (let b = 2; b <= 60; b += 1) {
+        expect(f.hasilKali(f.fpbPrima(a, b))).toBe(g(a, b));
+        expect(f.hasilKali(f.kpkPrima(a, b))).toBe((a * b) / g(a, b));
+        const rows = f.tabelPembagi(a, b);
+        expect(
+          rows.filter((r) => r.bersama).reduce((x, r) => x * r.pembagi, 1)
+        ).toBe(g(a, b));
+        expect(rows.reduce((x, r) => x * r.pembagi, 1)).toBe((a * b) / g(a, b));
+      }
+    }
   });
 });

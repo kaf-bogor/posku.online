@@ -1,6 +1,8 @@
 import type { Soal, Visual } from '~/lib/types/belajar';
 
-import type { Pemeta } from './kisiVisual';
+import { faktorisasi, fpbPrima, kpkPrima, tulisPangkat } from './faktorPrima';
+import { dariBank, dariGenerator } from './kisiBase';
+import type { Item, Mapel } from './kisiBase';
 import {
   visAdab,
   visBaku,
@@ -19,52 +21,8 @@ import {
   visTumbuhan,
   visWujud,
 } from './kisiVisual';
-import { buatSoal, pengecohAngka, pickOne, randInt, shuffle } from './labSoal';
+import { buatSoal, pengecohAngka, pickOne, randInt } from './labSoal';
 import { formatAngka } from './nilaiTempat';
-
-/** Satu soal statis: pertanyaan, jawaban benar, pengecoh, pembahasan. */
-type Item = [string, string, string[], string?];
-
-export interface KisiTopik {
-  id: string;
-  label: string;
-  /** Membuat satu set soal acak untuk topik ini. */
-  make: (jumlah: number) => Soal[];
-}
-
-export interface Mapel {
-  id: 'ips' | 'ipa' | 'mtk' | 'bindo';
-  label: string;
-  emoji: string;
-  color: string;
-  topik: KisiTopik[];
-}
-
-function dariBank(items: Item[], pemeta?: Pemeta) {
-  return (jumlah: number) =>
-    shuffle(items)
-      .slice(0, jumlah)
-      .map(([q, a, w, p]) =>
-        buatSoal(q, a, w, { pembahasan: p, ...(pemeta?.(q, a, w) ?? {}) })
-      );
-}
-
-function dariGenerator(gen: () => Soal) {
-  return (jumlah: number) => {
-    const out: Soal[] = [];
-    const seen = new Set<string>();
-    let guard = 0;
-    while (out.length < jumlah && guard < jumlah * 10) {
-      const s = gen();
-      if (!seen.has(s.pertanyaan)) {
-        seen.add(s.pertanyaan);
-        out.push(s);
-      }
-      guard += 1;
-    }
-    return out;
-  };
-}
 
 function rp(n: number): string {
   return `Rp${formatAngka(n)}`;
@@ -730,6 +688,9 @@ function soalKpkFpb(): Soal {
     [20, 30],
     [14, 21],
     [8, 10],
+    [30, 45],
+    [24, 36],
+    [12, 30],
   ];
   const [a, b] = pickOne(pasangan);
   const f = fpb(a, b);
@@ -741,9 +702,9 @@ function soalKpkFpb(): Soal {
       [String(f), String(a * b), String(k + a), String(k * 2)],
       {
         petunjuk:
-          'Tulis kelipatan kedua bilangan, cari yang sama paling kecil.',
-        pembahasan: `Kelipatan persekutuan terkecil dari ${a} dan ${b} adalah ${k}.`,
-        visual: { type: 'kelipatan', a, b },
+          'Buat pohon faktor, lalu kalikan semua faktor prima dengan pangkat terbesar.',
+        pembahasan: `${a} = ${tulisPangkat(faktorisasi(a))} dan ${b} = ${tulisPangkat(faktorisasi(b))}. KPK = ${tulisPangkat(kpkPrima(a, b))} = ${k}.`,
+        visual: { type: 'kpkFpb', a, b, cari: 'kpk' },
         video: 'kpk',
       }
     );
@@ -753,9 +714,10 @@ function soalKpkFpb(): Soal {
     String(f),
     [String(k), String(f * 2), String(f + 1), String(Math.max(1, f - 1))],
     {
-      petunjuk: 'Tulis faktor kedua bilangan, cari yang sama paling besar.',
-      pembahasan: `Faktor persekutuan terbesar dari ${a} dan ${b} adalah ${f}.`,
-      visual: { type: 'faktor', a, b },
+      petunjuk:
+        'Buat pohon faktor, lalu kalikan faktor prima yang sama dengan pangkat terkecil.',
+      pembahasan: `${a} = ${tulisPangkat(faktorisasi(a))} dan ${b} = ${tulisPangkat(faktorisasi(b))}. FPB = ${tulisPangkat(fpbPrima(a, b))} = ${f}.`,
+      visual: { type: 'kpkFpb', a, b, cari: 'fpb' },
       video: 'fpb',
     }
   );
@@ -1212,7 +1174,8 @@ const KOSAKATA: Item[] = [
   ],
 ];
 
-export const MAPEL: Mapel[] = [
+/** Kisi-kisi Qonuni 2. */
+export const MAPEL_QONUNI_2: Mapel[] = [
   {
     id: 'ips',
     label: 'IPS',
@@ -1276,7 +1239,7 @@ export const MAPEL: Mapel[] = [
     ],
   },
   {
-    id: 'mtk',
+    id: 'matematika',
     label: 'Matematika',
     emoji: '🧮',
     color: 'blue',
@@ -1311,7 +1274,7 @@ export const MAPEL: Mapel[] = [
     ],
   },
   {
-    id: 'bindo',
+    id: 'bahasa-indonesia',
     label: 'Bahasa Indonesia',
     emoji: '📖',
     color: 'orange',
@@ -1340,9 +1303,3 @@ export const MAPEL: Mapel[] = [
     ],
   },
 ];
-
-/** Soal campuran: ambil merata dari semua topik satu mapel. */
-export function soalCampuran(mapel: Mapel, jumlah = 10): Soal[] {
-  const per = Math.ceil(jumlah / mapel.topik.length);
-  return shuffle(mapel.topik.flatMap((t) => t.make(per))).slice(0, jumlah);
-}

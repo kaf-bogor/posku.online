@@ -16,60 +16,39 @@ import {
 } from '@chakra-ui/react';
 import { useCallback, useEffect, useState } from 'react';
 
+import type { TopikLab } from '~/lib/belajar/kisiBase';
 import { makeNilaiTempatSoal, makeSukuKataSoal } from '~/lib/belajar/labSoal';
 import type { ModulMeta } from '~/lib/belajar/modules';
 import { LEVELS } from '~/lib/belajar/modules';
 import { getLevelProgress } from '~/lib/belajar/progress';
-import type { LevelId } from '~/lib/types/belajar';
+import type { LevelId, ModulId } from '~/lib/types/belajar';
 
-import KisiKisiLab from './KisiKisiLab';
 import NilaiTempatLab from './NilaiTempatLab';
 import QuizPlayer from './QuizPlayer';
 import SukuKataLab from './SukuKataLab';
 
-/** Modul interaktif yang materi dan soalnya dibuat di browser. */
-export default function LabModule({ modul }: { modul: ModulMeta }) {
+const NILAI_TEMPAT: TopikLab = 'nilai-tempat';
+
+/** Level + tab Jelajah/Latihan untuk lab nilai tempat atau suku kata. */
+export function LabBody({ lab, modulId }: { lab: TopikLab; modulId: ModulId }) {
   const [level, setLevel] = useState<LevelId>('mudah');
   const [tab, setTab] = useState(0);
   const [best, setBest] = useState<number | null>(null);
-  const subColor = useColorModeValue('gray.600', 'gray.400');
 
   useEffect(() => {
-    setBest(getLevelProgress(modul.id, level).bestScore ?? null);
-  }, [modul.id, level, tab]);
+    setBest(getLevelProgress(modulId, level).bestScore ?? null);
+  }, [modulId, level, tab]);
 
   const makeSoal = useCallback(
     () =>
-      modul.lab === 'nilai-tempat'
+      lab === NILAI_TEMPAT
         ? makeNilaiTempatSoal(level)
         : makeSukuKataSoal(level),
-    [modul.lab, level]
+    [lab, level]
   );
-
-  const header = (
-    <VStack align="start" spacing={1}>
-      <Heading size="xl" fontWeight="extrabold">
-        {modul.emoji} {modul.label}
-      </Heading>
-      <Text color={subColor} fontSize="sm" lineHeight="1.6">
-        {modul.desc}
-      </Text>
-    </VStack>
-  );
-
-  if (modul.lab === 'kisi-kisi') {
-    return (
-      <VStack align="stretch" spacing={5}>
-        {header}
-        <KisiKisiLab modulId={modul.id} />
-      </VStack>
-    );
-  }
 
   return (
     <VStack align="stretch" spacing={5}>
-      {header}
-
       <HStack spacing={2} wrap="wrap">
         {LEVELS.map((l) => (
           <Button
@@ -103,7 +82,7 @@ export default function LabModule({ modul }: { modul: ModulMeta }) {
         </TabList>
         <TabPanels>
           <TabPanel px={0}>
-            {modul.lab === 'nilai-tempat' ? (
+            {lab === NILAI_TEMPAT ? (
               <NilaiTempatLab level={level} onPractice={() => setTab(1)} />
             ) : (
               <SukuKataLab level={level} onPractice={() => setTab(1)} />
@@ -111,14 +90,35 @@ export default function LabModule({ modul }: { modul: ModulMeta }) {
           </TabPanel>
           <TabPanel px={0}>
             <QuizPlayer
-              key={`${modul.id}-${level}`}
-              modulId={modul.id}
+              key={`${modulId}-${level}`}
+              modulId={modulId}
               level={level}
               makeSoal={makeSoal}
             />
           </TabPanel>
         </TabPanels>
       </Tabs>
+    </VStack>
+  );
+}
+
+/** Modul interaktif yang materi dan soalnya dibuat di browser. */
+export default function LabModule({ modul }: { modul: ModulMeta }) {
+  const subColor = useColorModeValue('gray.600', 'gray.400');
+  return (
+    <VStack align="stretch" spacing={5}>
+      <VStack align="start" spacing={1}>
+        <Heading size="xl" fontWeight="extrabold">
+          {modul.emoji} {modul.label}
+        </Heading>
+        <Text color={subColor} fontSize="sm" lineHeight="1.6">
+          {modul.desc}
+        </Text>
+      </VStack>
+      <LabBody
+        lab={modul.lab === 'suku-kata' ? 'suku-kata' : NILAI_TEMPAT}
+        modulId={modul.id}
+      />
     </VStack>
   );
 }

@@ -1,12 +1,13 @@
 'use client';
 
 import { Button, Center, Spinner, Text, VStack } from '@chakra-ui/react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
 import BelajarModule from '../components/BelajarModule';
+import { KisiSetView } from '../components/KisiKisi';
 import LabModule from '../components/LabModule';
-import { getModul, isModulId } from '~/lib/belajar/modules';
+import { ALIAS, getModul, isModulId } from '~/lib/belajar/modules';
 import type { LevelId, MateriStep } from '~/lib/types/belajar';
 
 type MateriMap = Record<LevelId, MateriStep[]>;
@@ -15,6 +16,8 @@ export default function BelajarModulPage() {
   const params = useParams<{ modul: string }>();
   const modulId = params?.modul ?? '';
   const meta = getModul(modulId);
+  const router = useRouter();
+  const alias = ALIAS[modulId];
 
   const [materi, setMateri] = useState<MateriMap | null>(null);
   const [error, setError] = useState(false);
@@ -39,6 +42,19 @@ export default function BelajarModulPage() {
     if (isModulId(modulId) && !meta?.lab) load();
   }, [modulId, meta?.lab, load]);
 
+  // URL lama (mis. /belajar/kisi-kisi) dipindah ke alamat baru.
+  useEffect(() => {
+    if (alias) router.replace(alias);
+  }, [alias, router]);
+
+  if (alias) {
+    return (
+      <Center py={20}>
+        <Spinner size="lg" color="brand.500" />
+      </Center>
+    );
+  }
+
   if (!meta || !isModulId(modulId)) {
     return (
       <Center py={20}>
@@ -47,6 +63,7 @@ export default function BelajarModulPage() {
     );
   }
 
+  if (meta.lab === 'kisi-kisi') return <KisiSetView setId={meta.id} />;
   if (meta.lab) return <LabModule modul={meta} />;
 
   if (error) {

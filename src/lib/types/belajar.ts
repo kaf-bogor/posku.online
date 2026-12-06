@@ -8,7 +8,8 @@ export type ModulId =
   | 'baghdad-3d'
   | 'nilai-tempat'
   | 'suku-kata'
-  | 'kisi-kisi';
+  | 'qonuni-2'
+  | 'kuttab-awal-2';
 
 export type LevelId = 'mudah' | 'sedang' | 'sulit';
 
@@ -32,6 +33,7 @@ export interface MateriRow {
 export type Visual =
   | { type: 'kelipatan'; a: number; b: number }
   | { type: 'faktor'; a: number; b: number }
+  | { type: 'kpkFpb'; a: number; b: number; cari: 'kpk' | 'fpb' }
   | { type: 'bersusun'; a: number; b: number; op: '+' | '-' }
   | { type: 'kali'; a: number; b: number }
   | { type: 'bagi'; a: number; b: number }
@@ -53,9 +55,39 @@ export type Visual =
       type: 'pasangan';
       kiri: string;
       kanan: string;
-      relasi: 'sinonim' | 'antonim' | 'baku' | 'arti';
+      relasi: 'sinonim' | 'antonim' | 'baku' | 'arti' | 'tulisan';
     }
-  | { type: 'kartu'; emoji: string; teks: string };
+  | { type: 'kartu'; emoji: string; teks: string }
+  /** Barisan bilangan maju/mundur dengan satu bilangan yang dicari. */
+  | { type: 'garisBilangan'; angka: number[]; sorot: number }
+  /** Pasangan bilangan: a + (total − a) = total, digambar dengan titik. */
+  | { type: 'pasanganBilangan'; total: number; a: number }
+  /** Menghitung benda untuk penjumlahan/pengurangan kecil. */
+  | { type: 'benda'; a: number; b: number; op: '+' | '-'; emoji: string }
+  /** Kalimat dipecah per bagian, tiap bagian boleh diberi peran. */
+  | { type: 'kalimat'; bagian: BagianKalimat[]; judul?: string }
+  /** Langit lima waktu salat; sorot satu waktu (atau fajar/syafaq). */
+  | { type: 'langit'; sorot: WaktuLangit }
+  /** Tahap biji tumbuh sampai berbunga; sorot tahap ke-n (0–4). */
+  | { type: 'tumbuhBiji'; sorot: number };
+
+export type PeranKata = 'S' | 'P' | 'O' | 'K' | 'sambung' | 'benda' | 'sifat';
+
+export interface BagianKalimat {
+  teks: string;
+  peran?: PeranKata;
+}
+
+export type WaktuLangit =
+  | 'subuh'
+  | 'fajar'
+  | 'zuhur'
+  | 'asar'
+  | 'magrib'
+  | 'syafaq'
+  | 'isya'
+  | 'siang'
+  | 'malam';
 
 export type BangunNama =
   | 'persegi'

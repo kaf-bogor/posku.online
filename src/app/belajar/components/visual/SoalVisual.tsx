@@ -20,6 +20,15 @@ import type { VideoKonsep, Visual } from '~/lib/types/belajar';
 
 import { KEYFRAMES_CSS } from './anim';
 import {
+  VisualBenda,
+  VisualGarisBilangan,
+  VisualKalimat,
+  VisualLangit,
+  VisualPasanganBilangan,
+  VisualTumbuhBiji,
+} from './VisualDasar';
+import VisualKpkFpb from './VisualKpkFpb';
+import {
   VisualDiagram,
   VisualKartu,
   VisualNilaiTempat,
@@ -53,12 +62,14 @@ const JUDUL_VIDEO: Record<VideoKonsep, string> = {
   'perubahan-wujud': 'Perubahan wujud benda',
 };
 
-function Isi({ v }: { v: Visual }) {
+function IsiMatematika({ v }: { v: Visual }) {
   switch (v.type) {
     case 'kelipatan':
       return <VisualKelipatan a={v.a} b={v.b} />;
     case 'faktor':
       return <VisualFaktor a={v.a} b={v.b} />;
+    case 'kpkFpb':
+      return <VisualKpkFpb a={v.a} b={v.b} cari={v.cari} />;
     case 'bersusun':
       return <VisualBersusun a={v.a} b={v.b} op={v.op} />;
     case 'kali':
@@ -79,6 +90,19 @@ function Isi({ v }: { v: Visual }) {
       return <VisualKuadrat n={v.n} />;
     case 'bangun':
       return <VisualBangun nama={v.nama} />;
+    case 'garisBilangan':
+      return <VisualGarisBilangan angka={v.angka} sorot={v.sorot} />;
+    case 'pasanganBilangan':
+      return <VisualPasanganBilangan total={v.total} a={v.a} />;
+    case 'benda':
+      return <VisualBenda a={v.a} b={v.b} op={v.op} emoji={v.emoji} />;
+    default:
+      return null;
+  }
+}
+
+function IsiLain({ v }: { v: Visual }) {
+  switch (v.type) {
     case 'nilaiTempat':
       return <VisualNilaiTempat n={v.n} sorot={v.sorot} />;
     case 'sukuKata':
@@ -89,9 +113,19 @@ function Isi({ v }: { v: Visual }) {
       return <VisualPasangan kiri={v.kiri} kanan={v.kanan} relasi={v.relasi} />;
     case 'kartu':
       return <VisualKartu emoji={v.emoji} teks={v.teks} />;
+    case 'kalimat':
+      return <VisualKalimat bagian={v.bagian} judul={v.judul} />;
+    case 'langit':
+      return <VisualLangit sorot={v.sorot} />;
+    case 'tumbuhBiji':
+      return <VisualTumbuhBiji sorot={v.sorot} />;
     default:
       return null;
   }
+}
+
+function Isi({ v }: { v: Visual }) {
+  return IsiMatematika({ v }) ?? IsiLain({ v });
 }
 
 /** Penjelasan bergambar (beranimasi) + tombol video konsep Manim. */

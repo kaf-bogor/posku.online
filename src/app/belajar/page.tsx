@@ -12,7 +12,7 @@ import {
 import NextLink from 'next/link';
 import { useEffect, useState } from 'react';
 
-import { MODULES } from '~/lib/belajar/modules';
+import { GRUP, MODULES } from '~/lib/belajar/modules';
 import { getProgress } from '~/lib/belajar/progress';
 
 export default function BelajarPage() {
@@ -56,59 +56,71 @@ export default function BelajarPage() {
         </Text>
       </VStack>
 
-      <SimpleGrid columns={{ base: 2, md: 3 }} spacing={3}>
-        {MODULES.map((m) => (
-          <Flex
-            key={m.id}
-            as={NextLink}
-            href={`/belajar/${m.id}`}
-            direction="column"
-            align="start"
-            gap={3}
-            bg={cardBg}
-            borderRadius="card"
-            p={{ base: 3.5, md: 4 }}
-            boxShadow="soft"
-            transition="transform 160ms ease, box-shadow 160ms ease"
-            _hover={{ transform: 'translateY(-2px)', boxShadow: 'card' }}
-            _active={{ transform: 'scale(0.99)' }}
-          >
-            <Flex
-              boxSize="44px"
-              align="center"
-              justify="center"
-              borderRadius="full"
-              bg={iconBg}
-              fontSize="22px"
-              flexShrink={0}
-            >
-              {m.emoji}
-            </Flex>
+      {GRUP.map((g) => (
+        <VStack key={g.id} align="stretch" spacing={3}>
+          <VStack align="start" spacing={0.5}>
+            <Heading as="h2" size="md" color={titleColor}>
+              {g.label}
+            </Heading>
+            <Text fontSize="xs" color={subColor}>
+              {g.desc}
+            </Text>
+          </VStack>
+          <SimpleGrid columns={{ base: 2, md: 3 }} spacing={3}>
+            {MODULES.filter((m) => m.grup === g.id).map((m) => (
+              <Flex
+                key={m.id}
+                as={NextLink}
+                href={`/belajar/${m.id}`}
+                direction="column"
+                align="start"
+                gap={3}
+                bg={cardBg}
+                borderRadius="card"
+                p={{ base: 3.5, md: 4 }}
+                boxShadow="soft"
+                transition="transform 160ms ease, box-shadow 160ms ease"
+                _hover={{ transform: 'translateY(-2px)', boxShadow: 'card' }}
+                _active={{ transform: 'scale(0.99)' }}
+              >
+                <Flex
+                  boxSize="44px"
+                  align="center"
+                  justify="center"
+                  borderRadius="full"
+                  bg={iconBg}
+                  fontSize="22px"
+                  flexShrink={0}
+                >
+                  {m.emoji}
+                </Flex>
 
-            <VStack align="start" spacing={1} flex={1}>
-              <Heading size="sm" color={titleColor} lineHeight="short">
-                {m.label}
-              </Heading>
-              <Text fontSize="xs" color={subColor} noOfLines={2}>
-                {m.desc}
-              </Text>
-            </VStack>
+                <VStack align="start" spacing={1} flex={1}>
+                  <Heading size="sm" color={titleColor} lineHeight="short">
+                    {m.label}
+                  </Heading>
+                  <Text fontSize="xs" color={subColor} noOfLines={2}>
+                    {m.desc}
+                  </Text>
+                </VStack>
 
-            <VStack align="start" spacing={1.5} mt="auto">
-              {best[m.id] != null && (
-                <Badge colorScheme="green" variant="subtle">
-                  Skor {best[m.id]}
-                </Badge>
-              )}
-              {m.world && (
-                <Badge colorScheme="brand" variant="subtle">
-                  {m.world.label}
-                </Badge>
-              )}
-            </VStack>
-          </Flex>
-        ))}
-      </SimpleGrid>
+                <VStack align="start" spacing={1.5} mt="auto">
+                  {best[m.id] != null && (
+                    <Badge colorScheme="green" variant="subtle">
+                      Skor {best[m.id]}
+                    </Badge>
+                  )}
+                  {m.world && (
+                    <Badge colorScheme="brand" variant="subtle">
+                      {m.world.label}
+                    </Badge>
+                  )}
+                </VStack>
+              </Flex>
+            ))}
+          </SimpleGrid>
+        </VStack>
+      ))}
     </VStack>
   );
 }

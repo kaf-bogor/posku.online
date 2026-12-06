@@ -798,21 +798,27 @@ export function VisualPasangan({
 }: {
   kiri: string;
   kanan: string;
-  relasi: 'sinonim' | 'antonim' | 'baku' | 'arti';
+  relasi: 'sinonim' | 'antonim' | 'baku' | 'arti' | 'tulisan';
 }) {
+  const salah = relasi === 'baku' || relasi === 'tulisan';
   const kiriBg = useColorModeValue(
-    relasi === 'baku' ? 'red.50' : 'blue.50',
-    relasi === 'baku' ? 'red.900' : 'blue.900'
+    salah ? 'red.50' : 'blue.50',
+    salah ? 'red.900' : 'blue.900'
   );
   const kananBg = useColorModeValue('green.50', 'green.900');
-  const simbol = { sinonim: '=', antonim: '↔', baku: '→', arti: 'artinya' }[
-    relasi
-  ];
+  const simbol = {
+    sinonim: '=',
+    antonim: '↔',
+    baku: '→',
+    arti: 'artinya',
+    tulisan: '→',
+  }[relasi];
   const judul = {
     sinonim: 'Sinonim = persamaan kata',
     antonim: 'Antonim = lawan kata',
     baku: 'Tidak baku → baku',
     arti: 'Arti kata',
+    tulisan: 'Salah tulis → benar',
   }[relasi];
   return (
     <Box>
@@ -827,10 +833,10 @@ export function VisualPasangan({
           bg={kiriBg}
           fontWeight={800}
           fontSize="lg"
-          textDecoration={relasi === 'baku' ? 'line-through' : undefined}
+          textDecoration={salah ? 'line-through' : undefined}
           style={{ animation: anim(0) }}
         >
-          {relasi === 'baku' && '✗ '}
+          {salah && '✗ '}
           {kiri}
         </Box>
         <Text
@@ -849,7 +855,7 @@ export function VisualPasangan({
           fontSize="lg"
           style={{ animation: anim(2, 400) }}
         >
-          {relasi === 'baku' && '✓ '}
+          {salah && '✓ '}
           {kanan}
         </Box>
       </Flex>
