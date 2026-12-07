@@ -24,10 +24,21 @@ type PageMetaInput = {
   noIndex?: boolean;
 };
 
+/** Encode karakter seperti spasi; aman untuk URL yang sudah ter-encode. */
+const safeEncode = (url: string) => {
+  try {
+    return encodeURI(decodeURI(url));
+  } catch {
+    return url.replace(/ /g, '%20');
+  }
+};
+
 const toAbsolute = (url: string) =>
-  /^https?:\/\//i.test(url)
-    ? url
-    : `${SITE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
+  safeEncode(
+    /^https?:\/\//i.test(url)
+      ? url
+      : `${SITE_URL}${url.startsWith('/') ? '' : '/'}${url}`
+  );
 
 /** Buang tag HTML & spasi berlebih, potong ke `max` karakter. */
 export const plainText = (html: string | null | undefined, max = 160) => {
