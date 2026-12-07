@@ -5,6 +5,7 @@ import TurnstileGate from '~/app/components/TurnstileGate';
 import Providers from '~/app/providers';
 import { AppProvider } from '~/lib/context/app';
 import { Layout } from '~/lib/layout';
+import { pageMetadata, SITE_NAME, SITE_URL } from '~/lib/seo';
 import { GATE_COOKIE, isLocalHost, verifyGate } from '~/lib/turnstile';
 
 type RootLayoutProps = {
@@ -17,8 +18,9 @@ const CF_ANALYTICS_TOKEN =
   '315ac31b5a594fafbae561ca64e15029';
 
 export const metadata: Metadata = {
-  title: { default: APP_NAME, template: '%s | poskubogor' },
-  description: 'Website Persatuan Orangtua Santri Kuttab Al-Fatih Bogor',
+  ...pageMetadata(),
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
   applicationName: APP_NAME,
   appleWebApp: {
     capable: true,
@@ -27,11 +29,6 @@ export const metadata: Metadata = {
   },
   formatDetection: {
     telephone: false,
-  },
-  openGraph: {
-    url: 'https://poskubogor.com',
-    title: 'poskubogor',
-    description: 'Website Persatuan Orangtua Santri Kuttab Al-Fatih Bogor',
   },
 };
 
